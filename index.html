@@ -2329,7 +2329,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       const model = localStorage.getItem(AI_MODEL_LS) || 'gemini-2.5-flash';
       try {
         const headers = { 'Content-Type': 'application/json' };
-        if (auth.type === 'oauth') headers['Authorization'] = `Bearer ${auth.token}`;
+        if (auth.type === 'oauth') { headers['Authorization'] = `Bearer ${auth.token}`; headers['x-goog-user-project'] = '858243470196'; }
         else headers['x-goog-api-key'] = auth.key;
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: 'POST',
@@ -2717,7 +2717,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
           provider: 'google',
           options: {
             redirectTo,
-            scopes: 'https://www.googleapis.com/auth/generative-language',
+            scopes: 'https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/generative-language.peruserquota',
             queryParams: { access_type: 'offline', prompt: 'consent' }
           }
         });
