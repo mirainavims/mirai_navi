@@ -24,6 +24,12 @@
     .card-flip {
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    #flashcard-inner {
+      touch-action: pan-y;
+    }
+    #flashcard-stage {
+      will-change: transform;
+    }
     /* 赤シートマスク */
     .red-sheet-on .red-mask {
       background-color: #e11d48;
@@ -145,8 +151,10 @@
         <button id="btn-reset-filter" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">フィルターを解除</button>
       </div>
 
-      <div id="flashcard-stage" class="perspective-1000">
-        <div id="flashcard-inner" class="relative w-full min-h-[340px] sm:min-h-[380px] preserve-3d card-flip cursor-pointer">
+      <div id="flashcard-stage" class="perspective-1000 relative">
+        <div id="swipe-badge-mastered" class="absolute top-4 left-4 z-10 pointer-events-none opacity-0 text-sm font-extrabold text-emerald-700 bg-emerald-100 border-2 border-emerald-500 rounded-xl px-3 py-1.5 -rotate-6">覚えた！</div>
+        <div id="swipe-badge-review" class="absolute top-4 right-4 z-10 pointer-events-none opacity-0 text-sm font-extrabold text-rose-700 bg-rose-100 border-2 border-rose-500 rounded-xl px-3 py-1.5 rotate-6">要復習</div>
+        <div id="flashcard-inner" class="relative w-full min-h-[430px] sm:min-h-[480px] preserve-3d card-flip cursor-pointer">
           <!-- 表面 -->
           <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-slate-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
@@ -169,7 +177,7 @@
               <span id="card-back-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-slate-200">公式・解法</span>
               <span class="text-xs text-slate-400">クリックで問題に戻る</span>
             </div>
-            <div class="my-auto py-3 space-y-3 overflow-y-auto max-h-[270px]">
+            <div class="my-auto py-3 space-y-3 overflow-y-auto max-h-[360px]">
               <div id="card-back-formula" class="text-base sm:text-lg font-semibold text-center bg-white/10 rounded-2xl p-4"></div>
               <div id="card-back-diagram" class="hidden flex justify-center bg-white rounded-2xl p-2.5 text-slate-900"></div>
               <div id="card-back-note" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></div>
@@ -177,6 +185,8 @@
           </div>
         </div>
       </div>
+
+      <p class="text-center text-[11px] text-slate-400">カードを指で左右にスワイプでも記録できます（左：要復習 ／ 右：覚えた！）</p>
 
       <!-- カード操作ボタン -->
       <div id="flashcard-controls" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1854,6 +1864,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
 
     document.getElementById('flashcard-inner').addEventListener('click', (e) => {
       if (e.target.closest('#btn-show-hint')) return;
+      if (window.__suppressCardClickUntil && Date.now() < window.__suppressCardClickUntil) return;
       flipCard();
     });
     document.getElementById('btn-show-hint').addEventListener('click', (e) => {
@@ -1875,6 +1886,78 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
     });
     document.getElementById('btn-mark-mastered').addEventListener('click', () => markCard('mastered'));
     document.getElementById('btn-mark-review').addEventListener('click', () => markCard('review'));
+
+    // === カードのスワイプ（指だけ：左＝要復習 / 右＝覚えた） ===
+    (function initCardSwipe() {
+      const inner = document.getElementById('flashcard-inner');
+      const stage = document.getElementById('flashcard-stage');
+      const badgeM = document.getElementById('swipe-badge-mastered');
+      const badgeR = document.getElementById('swipe-badge-review');
+      const THRESHOLD = 90;
+      let sw = null;
+
+      function setVisual(dx) {
+        stage.style.transform = `translateX(${dx}px) rotate(${dx / 28}deg)`;
+        const o = Math.min(Math.abs(dx) / THRESHOLD, 1);
+        badgeM.style.opacity = dx > 0 ? o : 0;
+        badgeR.style.opacity = dx < 0 ? o : 0;
+      }
+      function resetVisual(animate) {
+        stage.style.transition = animate ? 'transform 0.25s ease, opacity 0.25s ease' : 'none';
+        stage.style.transform = '';
+        stage.style.opacity = '';
+        badgeM.style.opacity = 0;
+        badgeR.style.opacity = 0;
+        if (animate) setTimeout(() => { stage.style.transition = ''; }, 260);
+      }
+
+      inner.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch') return; // 指だけ（ペン・マウスは対象外）
+        if (typeof drawState !== 'undefined' && drawState.active) return; // 手書き中は無効
+        if (e.target.closest('button')) return;
+        sw = { id: e.pointerId, startX: e.clientX, startY: e.clientY, dx: 0, horizontal: false, decided: false };
+        stage.style.transition = 'none';
+      });
+      inner.addEventListener('pointermove', (e) => {
+        if (!sw || e.pointerId !== sw.id) return;
+        const dx = e.clientX - sw.startX;
+        const dy = e.clientY - sw.startY;
+        if (!sw.decided) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          sw.horizontal = Math.abs(dx) > Math.abs(dy);
+          sw.decided = true;
+          if (sw.horizontal) {
+            try { inner.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+        }
+        if (!sw.horizontal) return;
+        sw.dx = dx;
+        setVisual(dx);
+      });
+      function finishSwipe(commit) {
+        if (!sw) return;
+        const dx = sw.dx;
+        const wasDrag = sw.decided && sw.horizontal && Math.abs(dx) > 8;
+        sw = null;
+        if (wasDrag) window.__suppressCardClickUntil = Date.now() + 350;
+        if (commit && wasDrag && Math.abs(dx) >= THRESHOLD) {
+          const status = dx > 0 ? 'mastered' : 'review';
+          stage.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+          stage.style.transform = `translateX(${dx > 0 ? 480 : -480}px) rotate(${dx > 0 ? 14 : -14}deg)`;
+          stage.style.opacity = '0';
+          badgeM.style.opacity = 0;
+          badgeR.style.opacity = 0;
+          setTimeout(() => {
+            markCard(status);
+            resetVisual(false);
+          }, 200);
+        } else {
+          resetVisual(true);
+        }
+      }
+      inner.addEventListener('pointerup', () => finishSwipe(true));
+      inner.addEventListener('pointercancel', () => finishSwipe(false));
+    })();
 
     document.getElementById('btn-review-only').addEventListener('click', function () {
       state.reviewOnly = !state.reviewOnly;
