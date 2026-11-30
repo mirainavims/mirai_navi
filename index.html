@@ -1944,7 +1944,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       let sw = null;
 
       function setVisual(dx) {
-        stage.style.transform = `translateX(${dx}px)`;
+        stage.style.transform = `translateX(${dx}px) rotate(${dx / 28}deg)`;
         const o = Math.min(Math.abs(dx) / THRESHOLD, 1);
         badgeM.style.opacity = dx > 0 ? o : 0;
         badgeR.style.opacity = dx < 0 ? o : 0;
@@ -1989,23 +1989,14 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
         if (wasDrag) window.__suppressCardClickUntil = Date.now() + 350;
         if (commit && wasDrag && Math.abs(dx) >= THRESHOLD) {
           const status = dx > 0 ? 'mastered' : 'review';
-          const dir = dx > 0 ? 1 : -1;
           stage.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
-          stage.style.transform = `translateX(${dir * 480}px)`;
+          stage.style.transform = `translateX(${dx > 0 ? 480 : -480}px) rotate(${dx > 0 ? 14 : -14}deg)`;
           stage.style.opacity = '0';
           badgeM.style.opacity = 0;
           badgeR.style.opacity = 0;
           setTimeout(() => {
             markCard(status);
-            // 次のカードは反対側からスライドイン
-            stage.style.transition = 'none';
-            stage.style.transform = `translateX(${-dir * 60}px)`;
-            stage.style.opacity = '0';
-            void stage.offsetWidth;
-            stage.style.transition = 'transform 0.25s ease, opacity 0.25s ease';
-            stage.style.transform = '';
-            stage.style.opacity = '';
-            setTimeout(() => { stage.style.transition = ''; }, 260);
+            resetVisual(false);
           }, 200);
         } else {
           resetVisual(true);
