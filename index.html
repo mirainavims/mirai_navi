@@ -175,15 +175,15 @@
           </div>
 
           <!-- 裏面 -->
-          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-slate-900 text-white rounded-3xl shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white text-slate-900 border border-slate-200 rounded-3xl shadow-md p-6 sm:p-8 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
-              <span id="card-back-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-slate-200">公式・解法</span>
+              <span id="card-back-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">公式・解法</span>
               <span class="text-xs text-slate-400">クリックで問題に戻る</span>
             </div>
             <div id="card-back-scroll" class="my-auto py-3 space-y-3 overflow-y-auto max-h-[360px]">
-              <div id="card-back-formula" class="text-base sm:text-lg font-semibold text-center bg-white/10 rounded-2xl p-4"></div>
-              <div id="card-back-diagram" class="hidden flex justify-center bg-white rounded-2xl p-2.5 text-slate-900"></div>
-              <div id="card-back-note" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></div>
+              <div id="card-back-formula" class="text-base sm:text-lg font-semibold text-center bg-indigo-50 rounded-2xl p-4"></div>
+              <div id="card-back-diagram" class="hidden flex justify-center bg-slate-50 border border-slate-100 rounded-2xl p-2.5 text-slate-900"></div>
+              <div id="card-back-note" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></div>
             </div>
           </div>
         </div>
@@ -346,7 +346,6 @@
       <i data-lucide="eraser" class="w-3.5 h-3.5"></i>消しゴム
     </button>
     <button id="btn-draw-size" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">太さ: 細</button>
-    <button id="btn-draw-palm" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition" title="ONにするとApple Pencil等のペンのみ反応し、手のひらや指を無視します">ペン専用: 自動</button>
     <button id="btn-draw-undo" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
       <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>戻す
     </button>
@@ -1556,8 +1555,49 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       }
     }
 
+    // === カードの途中再開（進捗データ内に保存し、クラウド同期にも乗せる） ===
+    let cardSessionRestoredFor = null;
+    function restoreCardSessionIfNeeded() {
+      if (cardSessionRestoredFor === currentUserId) return;
+      cardSessionRestoredFor = currentUserId;
+      const s = progress && progress.__cardSession;
+      if (!s) return;
+      if (typeof s.chapter === 'string') state.chapter = s.chapter;
+      state.reviewOnly = !!s.reviewOnly;
+      if (Array.isArray(s.cardOrder) && s.cardOrder.length === CARDS.length &&
+          s.cardOrder.every(n => Number.isInteger(n) && n >= 0 && n < CARDS.length) &&
+          new Set(s.cardOrder).size === CARDS.length) {
+        state.cardOrder = s.cardOrder.slice();
+      }
+      if (Number.isInteger(s.cardIdx) && s.cardIdx >= 0) state.cardIdx = s.cardIdx;
+      state.isFlipped = false;
+      document.querySelectorAll('.chap-btn').forEach(btn => {
+        const active = btn.dataset.chapter === state.chapter;
+        btn.className = active
+          ? 'chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-900 text-white'
+          : 'chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+      const reviewBtn = document.getElementById('btn-review-only');
+      if (reviewBtn) {
+        reviewBtn.classList.toggle('bg-rose-50', state.reviewOnly);
+        reviewBtn.classList.toggle('text-rose-700', state.reviewOnly);
+        reviewBtn.classList.toggle('border-rose-200', state.reviewOnly);
+      }
+    }
+    function saveCardSession() {
+      if (!progress) return;
+      progress.__cardSession = {
+        chapter: state.chapter,
+        reviewOnly: state.reviewOnly,
+        cardIdx: state.cardIdx,
+        cardOrder: state.cardOrder.slice()
+      };
+      persistAll();
+    }
+
     // === 1. 暗記カード描画 ===
     function renderFlashcard() {
+      restoreCardSessionIfNeeded();
       const list = getFilteredCardIndices();
       const stage = document.getElementById('flashcard-stage');
       const controls = document.getElementById('flashcard-controls');
@@ -1569,6 +1609,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
         empty.classList.remove('hidden');
         document.getElementById('card-counter').textContent = '0 / 0';
         document.getElementById('card-status-pill').textContent = '-';
+        saveCardSession();
         return;
       }
 
@@ -1578,6 +1619,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
 
       if (state.cardIdx >= list.length) state.cardIdx = 0;
       if (state.cardIdx < 0) state.cardIdx = list.length - 1;
+      saveCardSession();
 
       const card = CARDS[list[state.cardIdx]];
       const st = progress[card.id] || 'unseen';
@@ -2068,8 +2110,6 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       color: '#0f172a',
       size: 2.5,
       eraser: false,
-      palmMode: 'auto', // 'auto' | 'pen' | 'all'
-      penDetected: false,
       strokes: [],
       currentStroke: null
     };
@@ -2118,22 +2158,6 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       drawCanvas.width = window.innerWidth;
       drawCanvas.height = window.innerHeight;
       redrawAllStrokes();
-    }
-
-    function updatePalmButton() {
-      const btn = document.getElementById('btn-draw-palm');
-      if (drawState.palmMode === 'pen') {
-        btn.textContent = 'ペン専用: ON';
-        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-100 text-indigo-700 transition';
-      } else if (drawState.palmMode === 'all') {
-        btn.textContent = '指でも書ける';
-        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition';
-      } else {
-        btn.textContent = drawState.penDetected ? 'ペン専用(自動ON)' : 'ペン専用: 自動';
-        btn.className = drawState.penDetected
-          ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-100 text-indigo-700 transition'
-          : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition';
-      }
     }
 
     function setDrawMode(on) {
@@ -2187,13 +2211,6 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       this.textContent = drawState.size === 2.5 ? '太さ: 細' : '太さ: 太';
     });
 
-    document.getElementById('btn-draw-palm').addEventListener('click', () => {
-      if (drawState.palmMode === 'auto') drawState.palmMode = 'pen';
-      else if (drawState.palmMode === 'pen') drawState.palmMode = 'all';
-      else drawState.palmMode = 'auto';
-      updatePalmButton();
-    });
-
     document.getElementById('btn-draw-undo').addEventListener('click', () => {
       if (drawState.strokes.length === 0) return;
       drawState.strokes.pop();
@@ -2209,16 +2226,8 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
     });
 
     function shouldIgnorePointer(e) {
-      if (e.pointerType === 'pen') {
-        if (!drawState.penDetected) {
-          drawState.penDetected = true;
-          updatePalmButton();
-        }
-        return false;
-      }
-      if (e.pointerType === 'touch') {
-        if (drawState.palmMode === 'pen') return true;
-        if (drawState.palmMode === 'auto' && drawState.penDetected) return true;
+      // ペン専用モードは廃止：ペンでも指でも書ける。描画中の別ポインタだけ無視する
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
         if (drawState.drawing && drawState.activePointerId !== e.pointerId) return true;
       }
       return false;
