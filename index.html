@@ -302,7 +302,7 @@
 
       <div id="ai-key-box" class="hidden space-y-2 bg-amber-50 border border-amber-200 rounded-2xl p-4">
         <p class="text-sm font-bold text-slate-800">Gemini APIキーを設定してください</p>
-        <p class="text-xs text-slate-600 leading-relaxed">Google AI Studio（aistudio.google.com/apikey）で無料で発行できます。キーはこの端末の中にだけ保存され、使える量やモデルはあなたのGoogleアカウントの枠にしたがいます。</p>
+        <p class="text-xs text-slate-600 leading-relaxed">Google AI Studio（aistudio.google.com/apikey）で無料で発行できます。キーはあなた専用で、他の利用者と共有されることはありません。Googleログイン中はあなたのアカウントに保存され、別の端末でもそのまま使えます。使える量やモデルはあなたのGoogleアカウントの枠にしたがいます。</p>
         <div class="flex gap-2">
           <input id="ai-key-input" type="password" placeholder="AIza..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm" autocomplete="off">
           <button id="btn-ai-key-save" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">保存</button>
@@ -2130,7 +2130,9 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       document.getElementById('reset-modal').classList.add('hidden');
     });
     document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      const keepAiKey = progress && progress.__aiKey;
       progress = {};
+      if (keepAiKey) progress.__aiKey = keepAiKey;
       saveProgress();
       document.getElementById('reset-modal').classList.add('hidden');
       renderProgressView();
@@ -2162,6 +2164,19 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
     let aiHistory = [];
     let aiContext = '';
     let aiBusy = false;
+
+    // APIキーは本人の進捗データ内に保存し、ログインに紐付ける（他人とは共有しない）
+    function getAiKey() {
+      if (progress && progress.__aiKey) return progress.__aiKey;
+      return localStorage.getItem(AI_KEY_LS) || '';
+    }
+    function setAiKey(v) {
+      if (progress) {
+        progress.__aiKey = v;
+        saveProgress();
+      }
+      localStorage.setItem(AI_KEY_LS, v);
+    }
 
     function stripHtml(html) {
       const d = document.createElement('div');
@@ -2219,7 +2234,12 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       } else {
         label.classList.add('hidden');
       }
-      const hasKey = !!localStorage.getItem(AI_KEY_LS);
+      // 端末にだけあるキーは、ログイン中のアカウントへ引き継ぐ
+      if (progress && !progress.__aiKey && localStorage.getItem(AI_KEY_LS)) {
+        progress.__aiKey = localStorage.getItem(AI_KEY_LS);
+        saveProgress();
+      }
+      const hasKey = !!getAiKey();
       document.getElementById('ai-key-box').classList.toggle('hidden', hasKey);
       const sel = document.getElementById('ai-model-select');
       sel.value = localStorage.getItem(AI_MODEL_LS) || 'gemini-2.5-flash';
@@ -2235,7 +2255,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       const input = document.getElementById('ai-input');
       const text = (textOverride != null ? textOverride : input.value).trim();
       if (!text) return;
-      const key = localStorage.getItem(AI_KEY_LS);
+      const key = getAiKey();
       if (!key) {
         document.getElementById('ai-key-box').classList.remove('hidden');
         showToast('先にGemini APIキーを設定してください');
@@ -2303,10 +2323,10 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
     document.getElementById('btn-ai-key-save').addEventListener('click', () => {
       const v = document.getElementById('ai-key-input').value.trim();
       if (!v) { showToast('キーを入力してください'); return; }
-      localStorage.setItem(AI_KEY_LS, v);
+      setAiKey(v);
       document.getElementById('ai-key-input').value = '';
       document.getElementById('ai-key-box').classList.add('hidden');
-      showToast('APIキーを保存しました');
+      showToast(googleUser ? 'APIキーをアカウントに保存しました' : 'APIキーを保存しました');
     });
     document.getElementById('btn-ai-key-change').addEventListener('click', () => {
       document.getElementById('ai-key-box').classList.remove('hidden');
