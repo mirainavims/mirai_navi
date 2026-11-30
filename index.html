@@ -157,11 +157,11 @@
       <div id="flashcard-stage" class="perspective-1000 relative">
         <div id="swipe-badge-mastered" class="absolute top-4 left-4 z-10 pointer-events-none opacity-0 text-sm font-extrabold text-emerald-700 bg-emerald-100 border-2 border-emerald-500 rounded-xl px-3 py-1.5 -rotate-6">覚えた！</div>
         <div id="swipe-badge-review" class="absolute top-4 right-4 z-10 pointer-events-none opacity-0 text-sm font-extrabold text-rose-700 bg-rose-100 border-2 border-rose-500 rounded-xl px-3 py-1.5 rotate-6">要復習</div>
-        <div id="flashcard-inner" class="relative w-full min-h-[430px] sm:min-h-[480px] preserve-3d card-flip cursor-pointer">
+        <div id="flashcard-inner" class="relative w-full min-h-[480px] sm:min-h-[560px] preserve-3d card-flip cursor-pointer">
           <!-- 表面 -->
           <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-slate-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
-              <span id="card-front-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">三角関数 §1</span>
+              <span id="card-front-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">三角関数 1</span>
               <span class="text-xs text-slate-400 flex items-center gap-1"><i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>クリック / Space で答えを表示</span>
             </div>
             <div class="my-auto py-4 text-center space-y-3">
@@ -180,7 +180,7 @@
               <span id="card-back-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">公式・解法</span>
               <span class="text-xs text-slate-400">クリックで問題に戻る</span>
             </div>
-            <div id="card-back-scroll" class="my-auto py-3 space-y-3 overflow-y-auto max-h-[360px]">
+            <div id="card-back-scroll" class="my-auto py-3 space-y-3 overflow-y-auto max-h-[440px]">
               <div id="card-back-formula" class="text-base sm:text-lg font-semibold text-center bg-indigo-50 rounded-2xl p-4"></div>
               <div id="card-back-diagram" class="hidden flex justify-center bg-slate-50 border border-slate-100 rounded-2xl p-2.5 text-slate-900"></div>
               <div id="card-back-note" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></div>
@@ -191,19 +191,19 @@
 
       <p class="text-center text-[11px] text-slate-400">カードを指で左右にスワイプでも記録できます（左：要復習 ／ 右：覚えた！）</p>
 
-      <!-- カード操作ボタン -->
-      <div id="flashcard-controls" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <button id="btn-prev-card" class="flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
-          <i data-lucide="chevron-left" class="w-4 h-4"></i>前へ
+      <!-- カード操作ボタン（記号中心の細い1行バー） -->
+      <div id="flashcard-controls" class="flex items-stretch gap-2">
+        <button id="btn-prev-card" title="前へ（戻る）" aria-label="前へ" class="w-11 shrink-0 flex items-center justify-center py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
         </button>
-        <button id="btn-mark-review" class="flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-sm hover:bg-rose-100 transition">
+        <button id="btn-mark-review" class="flex-1 flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-xs sm:text-sm hover:bg-rose-100 transition">
           <i data-lucide="bookmark" class="w-4 h-4"></i>要復習
         </button>
-        <button id="btn-mark-mastered" class="flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition shadow-sm">
+        <button id="btn-mark-mastered" class="flex-1 flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-emerald-600 text-white font-semibold text-xs sm:text-sm hover:bg-emerald-700 transition shadow-sm">
           <i data-lucide="check" class="w-4 h-4"></i>覚えた！
         </button>
-        <button id="btn-next-card" class="flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
-          次へ<i data-lucide="chevron-right" class="w-4 h-4"></i>
+        <button id="btn-next-card" title="次へ（進む）" aria-label="次へ" class="w-11 shrink-0 flex items-center justify-center py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
         </button>
       </div>
     </section>
@@ -567,7 +567,7 @@
     const CARDS = [
       // === 第Ⅳ章 三角関数 (15) ===
       {
-        id: 't1', chapter: 'trig', section: '§1 弧度法',
+        id: 't1', chapter: 'trig', section: '1 弧度法',
         title: '度数法と弧度法の関係',
         front: R`$1^\circ$ と $1$ ラジアンはそれぞれどう表せるか？また $30^\circ, 45^\circ, 60^\circ, 90^\circ$ のラジアンは？`,
         back: R`$$1^\circ = \frac{\pi}{180}\text{ ラジアン}, \quad 1\text{ ラジアン} = \frac{180^\circ}{\pi} \approx 57.3^\circ$$`,
@@ -575,7 +575,7 @@
         hint: R`$180^\circ = \pi$ ラジアンを基準にする`
       },
       {
-        id: 't2', chapter: 'trig', section: '§1 弧度法',
+        id: 't2', chapter: 'trig', section: '1 弧度法',
         title: '扇形の弧の長さと面積',
         front: R`半径 $r$、中心角 $\theta$（ラジアン）の扇形の弧の長さ $l$ と面積 $S$ は？`,
         back: R`$$l = r\theta, \quad S = \frac{1}{2}r^2\theta = \frac{1}{2}lr$$`,
@@ -583,7 +583,7 @@
         hint: R`面積は「$1/2 \times$ 弧 $\times$ 半径」で三角形と似ている`
       },
       {
-        id: 't3', chapter: 'trig', section: '§2 定義とグラフ',
+        id: 't3', chapter: 'trig', section: '2 定義とグラフ',
         title: '単位円による三角関数の定義',
         front: R`単位円（原点中心・半径 $1$）上の点 $\mathrm{P}(x, y)$ と動径の角 $\theta$ について、$\sin\theta, \cos\theta, \tan\theta$ は？`,
         back: R`$$\sin\theta = y, \quad \cos\theta = x, \quad \tan\theta = \frac{y}{x} \ (x \neq 0)$$`,
@@ -591,7 +591,7 @@
         hint: R`$\cos$ が横($x$)、$\sin$ が縦($y$)`
       },
       {
-        id: 't4', chapter: 'trig', section: '§3 三角関数の性質',
+        id: 't4', chapter: 'trig', section: '3 三角関数の性質',
         title: '三角関数の相互関係（3公式）',
         front: R`$\sin\theta, \cos\theta, \tan\theta$ の間に成り立つ3つの相互関係式は？`,
         back: R`$$\tan\theta = \frac{\sin\theta}{\cos\theta}, \quad \sin^2\theta + \cos^2\theta = 1, \quad 1 + \tan^2\theta = \frac{1}{\cos^2\theta}$$`,
@@ -599,7 +599,7 @@
         hint: R`2番目の式を $\cos^2\theta$ で割る`
       },
       {
-        id: 't5', chapter: 'trig', section: '§3 三角関数の性質',
+        id: 't5', chapter: 'trig', section: '3 三角関数の性質',
         title: '周期性と偶関数・奇関数',
         front: R`$\sin\theta, \cos\theta, \tan\theta$ の基本周期と、$-\theta$ に対する公式（偶・奇）は？`,
         back: R`$$\sin(-\theta) = -\sin\theta,\quad \cos(-\theta) = \cos\theta,\quad \tan(-\theta) = -\tan\theta$$`,
@@ -607,7 +607,7 @@
         hint: R`$\cos$ だけマイナスを飲み込む（偶関数）`
       },
       {
-        id: 't6', chapter: 'trig', section: '§3 三角関数の性質',
+        id: 't6', chapter: 'trig', section: '3 三角関数の性質',
         title: 'θ+π と θ+π/2 の三角関数',
         front: R`$\sin(\theta+\pi),\ \cos(\theta+\pi),\ \tan(\theta+\pi)$ と $\sin(\theta+\frac{\pi}{2}),\ \cos(\theta+\frac{\pi}{2}),\ \tan(\theta+\frac{\pi}{2})$ は？`,
         back: R`$$\sin(\theta+\pi)=-\sin\theta,\ \cos(\theta+\pi)=-\cos\theta,\ \tan(\theta+\pi)=\tan\theta$$
@@ -616,7 +616,7 @@ $$\sin\left(\theta+\frac{\pi}{2}\right)=\cos\theta,\ \cos\left(\theta+\frac{\pi}
         hint: R`$\frac{\pi}{2}$ を足すと $\sin$ と $\cos$ が入れ替わる`
       },
       {
-        id: 't7', chapter: 'trig', section: '§4 加法定理',
+        id: 't7', chapter: 'trig', section: '4 加法定理',
         title: '三角関数の加法定理',
         front: R`$\sin(\alpha\pm\beta),\ \cos(\alpha\pm\beta),\ \tan(\alpha\pm\beta)$ の公式は？`,
         back: R`$$\sin(\alpha\pm\beta) = \sin\alpha\cos\beta \pm \cos\alpha\sin\beta$$
@@ -626,7 +626,7 @@ $$\tan(\alpha\pm\beta) = \frac{\tan\alpha \pm \tan\beta}{1 \mp \tan\alpha\tan\be
         hint: R`咲いたコスモス・コスモス咲いた / コスモスコスモス・咲いた咲いた`
       },
       {
-        id: 't8', chapter: 'trig', section: '§4 加法定理',
+        id: 't8', chapter: 'trig', section: '4 加法定理',
         title: '2倍角の公式',
         front: R`$\sin 2\alpha,\ \cos 2\alpha$（3通り）$,\ \tan 2\alpha$ の公式は？`,
         back: R`$$\sin 2\alpha = 2\sin\alpha\cos\alpha$$
@@ -636,7 +636,7 @@ $$\tan 2\alpha = \frac{2\tan\alpha}{1 - \tan^2\alpha}$$`,
         hint: R`加法定理で $\beta=\alpha$ を代入`
       },
       {
-        id: 't9', chapter: 'trig', section: '§4 加法定理',
+        id: 't9', chapter: 'trig', section: '4 加法定理',
         title: '半角の公式（次数下げ）',
         front: R`$\sin^2\frac{\alpha}{2},\ \cos^2\frac{\alpha}{2}$ の公式は？`,
         back: R`$$\sin^2\frac{\alpha}{2} = \frac{1 - \cos\alpha}{2}, \quad \cos^2\frac{\alpha}{2} = \frac{1 + \cos\alpha}{2}$$`,
@@ -644,7 +644,7 @@ $$\tan 2\alpha = \frac{2\tan\alpha}{1 - \tan^2\alpha}$$`,
         hint: R`$\sin^2$ はマイナス、$\cos^2$ はプラス`
       },
       {
-        id: 't10', chapter: 'trig', section: '§4 加法定理',
+        id: 't10', chapter: 'trig', section: '4 加法定理',
         title: '3倍角の公式',
         front: R`$\sin 3\alpha,\ \cos 3\alpha$ の公式は？`,
         back: R`$$\sin 3\alpha = 3\sin\alpha - 4\sin^3\alpha, \quad \cos 3\alpha = 4\cos^3\alpha - 3\cos\alpha$$`,
@@ -652,7 +652,7 @@ $$\tan 2\alpha = \frac{2\tan\alpha}{1 - \tan^2\alpha}$$`,
         hint: R`$\sin$ は $3s - 4s^3$、$\cos$ は $4c^3 - 3c$`
       },
       {
-        id: 't11', chapter: 'trig', section: '§5 加法定理の応用',
+        id: 't11', chapter: 'trig', section: '5 加法定理の応用',
         title: '2直線のなす角',
         front: R`2直線 $y=m_1x+n_1,\ y=m_2x+n_2$ のなす角 $\theta$ ($0\le\theta\le\frac{\pi}{2}$) を求める式は？`,
         back: R`$$m_1 m_2 \neq -1\text{ のとき } \tan\theta = \left|\frac{m_1 - m_2}{1 + m_1 m_2}\right|,\quad m_1 m_2 = -1\text{ のとき } \theta = \frac{\pi}{2}$$`,
@@ -660,7 +660,7 @@ $$\tan 2\alpha = \frac{2\tan\alpha}{1 - \tan^2\alpha}$$`,
         hint: R`$\tan(\theta_1 - \theta_2)$ に絶対値をつける`
       },
       {
-        id: 't12', chapter: 'trig', section: '§5 加法定理の応用',
+        id: 't12', chapter: 'trig', section: '5 加法定理の応用',
         title: '積→和・和→積の公式（発展）',
         front: R`$\sin\alpha\cos\beta,\ \sin A + \sin B,\ \cos A - \cos B$ などの積和・和積公式の導き方と形は？`,
         back: R`$$\sin\alpha\cos\beta = \frac{1}{2}\{\sin(\alpha+\beta)+\sin(\alpha-\beta)\},\quad \sin\alpha\sin\beta = -\frac{1}{2}\{\cos(\alpha+\beta)-\cos(\alpha-\beta)\}$$
@@ -669,7 +669,7 @@ $$\sin A+\sin B = 2\sin\frac{A+B}{2}\cos\frac{A-B}{2},\quad \cos A-\cos B = -2\s
         hint: R`加法定理の辺々を足すか引くかで作る`
       },
       {
-        id: 't13', chapter: 'trig', section: '§6 三角関数の合成',
+        id: 't13', chapter: 'trig', section: '6 三角関数の合成',
         title: '三角関数の合成',
         front: R`$a\sin\theta + b\cos\theta$ ($a^2+b^2\neq 0$) を $\sin$ に合成する公式は？`,
         back: R`$$a\sin\theta + b\cos\theta = \sqrt{a^2+b^2}\sin(\theta+\alpha)$$
@@ -678,7 +678,7 @@ $$\sin A+\sin B = 2\sin\frac{A+B}{2}\cos\frac{A-B}{2},\quad \cos A-\cos B = -2\s
         hint: R`$\sin$ の係数 $a$ が $x$ 座標、$\cos$ の係数 $b$ が $y$ 座標`
       },
       {
-        id: 't14', chapter: 'trig', section: '§7 方程式・不等式',
+        id: 't14', chapter: 'trig', section: '7 方程式・不等式',
         title: '三角方程式の一般解',
         front: R`解の1つを $\theta_0$ とするとき、$\sin\theta=a,\ \cos\theta=a,\ \tan\theta=a$ の一般解は？`,
         back: R`$$\sin\theta=a \Rightarrow \theta = \theta_0+2n\pi,\ \pi-\theta_0+2n\pi$$
@@ -687,7 +687,7 @@ $$\cos\theta=a \Rightarrow \theta = \pm\theta_0+2n\pi, \quad \tan\theta=a \Right
         hint: R`$\sin$ は $\pi-\theta_0$、$\cos$ は $-\theta_0$ がもう1つの解`
       },
       {
-        id: 't15', chapter: 'trig', section: '§8 円の媒介変数表示',
+        id: 't15', chapter: 'trig', section: '8 円の媒介変数表示',
         title: '円の媒介変数表示と回転',
         front: R`中心 $(a, b)$・半径 $r$ の円の媒介変数表示と、原点まわりの角 $\theta$ 回転の式は？`,
         back: R`$$x = a + r\cos\theta, \quad y = b + r\sin\theta$$
@@ -698,7 +698,7 @@ $$\cos\theta=a \Rightarrow \theta = \pm\theta_0+2n\pi, \quad \tan\theta=a \Right
 
       // === 第Ⅵ章 微分法 (12) ===
       {
-        id: 'd1', chapter: 'diff', section: '§1 微分係数と導関数',
+        id: 'd1', chapter: 'diff', section: '1 微分係数と導関数',
         title: '平均変化率と微分係数',
         front: R`$x$ が $a$ から $b$ まで変化するときの平均変化率と、$x=a$ における微分係数 $f'(a)$ の定義は？`,
         back: R`$$\text{平均変化率：}\frac{f(b)-f(a)}{b-a}, \quad f'(a) = \lim_{h\to 0}\frac{f(a+h)-f(a)}{h}$$`,
@@ -706,16 +706,16 @@ $$\cos\theta=a \Rightarrow \theta = \pm\theta_0+2n\pi, \quad \tan\theta=a \Right
         hint: R`平均変化率の極限（$b\to a$ または $h\to 0$）`
       },
       {
-        id: 'd2', chapter: 'diff', section: '§1 微分係数と導関数',
+        id: 'd2', chapter: 'diff', section: '1 微分係数と導関数',
         title: '導関数の基本公式と積の微分',
         front: R`$(c)'$, $(x^n)'$, $\{(x+a)^n\}'$ および積の微分 $\{f(x)g(x)\}'$ は？`,
         back: R`$$(c)'=0, \quad (x^n)'=nx^{n-1}, \quad \{(x+a)^n\}'=n(x+a)^{n-1}$$
 $$\{f(x)g(x)\}' = f'(x)g(x) + f(x)g'(x)$$`,
-        note: R`積の微分は本来数学Ⅲの内容だが、$(x-\alpha)^2$ で割った余りの証明（§7）で活用できる。`,
+        note: R`積の微分は本来数学Ⅲの内容だが、$(x-\alpha)^2$ で割った余りの証明（7）で活用できる。`,
         hint: R`「前微分・後ろそのまま ＋ 前そのまま・後ろ微分」`
       },
       {
-        id: 'd3', chapter: 'diff', section: '§2 接線の方程式',
+        id: 'd3', chapter: 'diff', section: '2 接線の方程式',
         title: '曲線上の点における接線の方程式',
         front: R`曲線 $y=f(x)$ 上の点 $(a, f(a))$ における接線の方程式は？`,
         back: R`$$y - f(a) = f'(a)(x - a)$$`,
@@ -723,7 +723,7 @@ $$\{f(x)g(x)\}' = f'(x)g(x) + f(x)g'(x)$$`,
         hint: R`傾き $f'(a)$ で点 $(a, f(a))$ を通る直線`
       },
       {
-        id: 'd4', chapter: 'diff', section: '§2 関数の増減',
+        id: 'd4', chapter: 'diff', section: '2 関数の増減',
         title: '導関数の符号と関数の増減',
         front: R`ある区間 $I$ で $f'(x)$ の符号と関数 $f(x)$ の増減の関係は？`,
         back: R`$$\text{つねに } f'(x) > 0 \Rightarrow \text{単調に増加}, \quad \text{つねに } f'(x) < 0 \Rightarrow \text{単調に減少}$$`,
@@ -731,7 +731,7 @@ $$\{f(x)g(x)\}' = f'(x)g(x) + f(x)g'(x)$$`,
         hint: R`傾きがプラスなら右上がり、マイナスなら右下がり`
       },
       {
-        id: 'd5', chapter: 'diff', section: '§3 関数の極値',
+        id: 'd5', chapter: 'diff', section: '3 関数の極値',
         title: '極値と導関数の符号変化',
         front: R`多項式関数 $f(x)$ において、$f(a)$ が極値となるための条件と注意点は？`,
         back: R`$$f'(a)=0 \text{ かつ } x=a \text{ の前後で } f'(x) \text{ の符号が変化する}$$
@@ -740,7 +740,7 @@ $$\text{「}f(a)\text{ が極値」} \Longrightarrow f'(a)=0 \text{ （逆は不
         hint: R`増減表で $f'(x)$ の符号が $+$ から $-$、または $-$ から $+$ に変わることが必要`
       },
       {
-        id: 'd6', chapter: 'diff', section: '§3 3次関数のグラフ',
+        id: 'd6', chapter: 'diff', section: '3 3次関数のグラフ',
         title: '3次関数 $y=ax^3+bx^2+cx+d$ ($a>0$) の概形分類',
         front: R`2次方程式 $f'(x)=0$ の判別式 $D$ によって、3次関数のグラフはどのように3分類されるか？`,
         back: R`$D>0$：異なる2つの実数解 $\alpha<\beta$ をもち、極大値・極小値を1つずつもつ。
@@ -750,7 +750,7 @@ $D<0$：実数解をもたず、極値をもたない（つねに増加）。`,
         hint: R`導関数 $f'(x)$ は2次式なので判別式 $D$ で決まる`
       },
       {
-        id: 'd7', chapter: 'diff', section: '§4 関数の極値とグラフ',
+        id: 'd7', chapter: 'diff', section: '4 関数の極値とグラフ',
         title: '3次関数が極値をもつ条件',
         front: R`3次関数 $f(x)$ が極値をもつための必要十分条件は？`,
         back: R`$$\text{2次方程式 } f'(x)=0 \text{ の判別式 } D > 0$$`,
@@ -758,7 +758,7 @@ $D<0$：実数解をもたず、極値をもたない（つねに増加）。`,
         hint: R`極値をもたない条件は $D \le 0$`
       },
       {
-        id: 'd8', chapter: 'diff', section: '§5 微分法の応用',
+        id: 'd8', chapter: 'diff', section: '5 微分法の応用',
         title: '方程式 $f(x)=0$ の解の存在（中間値の定理的な判定）',
         front: R`区間 $a<x<b$ で $f(x)=0$ が「少なくとも1つ」および「ただ1つ」の実数解をもつ条件は？`,
         back: R`少なくとも1つ：$f(a)f(b) < 0$
@@ -767,17 +767,17 @@ $D<0$：実数解をもたず、極値をもたない（つねに増加）。`,
         hint: R`両端で異符号なら少なくとも1回横切る`
       },
       {
-        id: 'd9', chapter: 'diff', section: '§5 微分法の応用',
+        id: 'd9', chapter: 'diff', section: '5 微分法の応用',
         title: '3次方程式 $f(x)=0$ の異なる実数解の個数',
         front: R`3次方程式 $f(x)=0$ の実数解が1個、2個、3個になる条件は？`,
         back: R`1個：極値をもたない、または $(\text{極大値})\cdot(\text{極小値}) > 0$
 2個（1個は重解）：$(\text{極大値})\cdot(\text{極小値}) = 0$
 3個：$(\text{極大値})\cdot(\text{極小値}) < 0$`,
-        note: R`極大値と極小値が異符号（積 $<0$）のとき、$x$ 軸を3回横切る。文字定数を含む場合は定数分離法（§6）も有効。`,
+        note: R`極大値と極小値が異符号（積 $<0$）のとき、$x$ 軸を3回横切る。文字定数を含む場合は定数分離法（6）も有効。`,
         hint: R`極大値と極小値の積の符号に注目`
       },
       {
-        id: 'd10', chapter: 'diff', section: '§6 微分法の応用',
+        id: 'd10', chapter: 'diff', section: '6 微分法の応用',
         title: '定数分離法と不等式の証明',
         front: R`定数 $a$ を含む方程式の実数解の個数を調べる定数分離法と、不等式 $f(x)>g(x)$ の証明法は？`,
         back: R`定数分離：$f(x)=a$ の形にし、曲線 $y=f(x)$ と水平線 $y=a$ の共有点の個数を数える。
@@ -786,7 +786,7 @@ $D<0$：実数解をもたず、極値をもたない（つねに増加）。`,
         hint: R`水平線 $y=a$ を上下に動かして交点を見る`
       },
       {
-        id: 'd11', chapter: 'diff', section: '§7【研究】除法への応用',
+        id: 'd11', chapter: 'diff', section: '7【研究】除法への応用',
         title: '$(x-\alpha)^2$ で割った余りと割り切れる条件',
         front: R`多項式 $f(x)$ を $(x-\alpha)^2$ で割ったときの余りと、割り切れる条件は？`,
         back: R`$$\text{余り} = f'(\alpha)(x-\alpha) + f(\alpha)$$
@@ -795,7 +795,7 @@ $$f(x) \text{ が } (x-\alpha)^2 \text{ で割り切れる} \Longleftrightarrow 
         hint: R`もとの式と微分した式の両方に $x=\alpha$ を代入`
       },
       {
-        id: 'd12', chapter: 'diff', section: '§7【研究】除法への応用',
+        id: 'd12', chapter: 'diff', section: '7【研究】除法への応用',
         title: '曲線の接線と方程式の重解',
         front: R`曲線 $y=f(x)$ と直線 $y=px+q$ が点 $(\alpha, f(\alpha))$ で接するための、方程式を用いた言い換えは？`,
         back: R`$$\text{方程式 } f(x)-(px+q)=0 \text{ が } x=\alpha \text{ を重解にもつ}$$`,
@@ -805,7 +805,7 @@ $$f(x) \text{ が } (x-\alpha)^2 \text{ で割り切れる} \Longleftrightarrow 
 
       // === 第Ⅶ章 積分法 (10) ===
       {
-        id: 'i1', chapter: 'int', section: '§1 不定積分と定積分',
+        id: 'i1', chapter: 'int', section: '1 不定積分と定積分',
         title: 'べき乗の不定積分',
         front: R`$\int x^n\,dx$ および $\int (x+a)^n\,dx$（$n$ は0以上の整数）の公式は？`,
         back: R`$$\int x^n\,dx = \frac{x^{n+1}}{n+1}+C, \quad \int (x+a)^n\,dx = \frac{(x+a)^{n+1}}{n+1}+C$$`,
@@ -813,7 +813,7 @@ $$f(x) \text{ が } (x-\alpha)^2 \text{ で割り切れる} \Longleftrightarrow 
         hint: R`次数を1つ上げて、新しい次数で割る`
       },
       {
-        id: 'i2', chapter: 'int', section: '§1 不定積分と定積分',
+        id: 'i2', chapter: 'int', section: '1 不定積分と定積分',
         title: '定積分の定義と基本性質',
         front: R`$\int_a^b f(x)\,dx$ の計算式と、積分区間に関する4つの性質は？`,
         back: R`$$\int_a^b f(x)\,dx = \left[F(x)\right]_a^b = F(b)-F(a)$$
@@ -822,7 +822,7 @@ $$\int_a^a f(x)\,dx = 0,\quad \int_a^b f(x)\,dx = -\int_b^a f(x)\,dx,\quad \int_
         hint: R`上端を代入した値から下端を代入した値を引く`
       },
       {
-        id: 'i3', chapter: 'int', section: '§2 定積分と面積',
+        id: 'i3', chapter: 'int', section: '2 定積分と面積',
         title: '曲線と x 軸、2曲線間の面積',
         front: R`区間 $a\le x\le b$ で $f(x)\ge g(x)$ のとき、2曲線 $y=f(x), y=g(x)$ と $x=a, x=b$ で囲まれた面積 $S$ は？`,
         back: R`$$S = \int_a^b \{f(x) - g(x)\}\,dx$$`,
@@ -830,7 +830,7 @@ $$\int_a^a f(x)\,dx = 0,\quad \int_a^b f(x)\,dx = -\int_b^a f(x)\,dx,\quad \int_
         hint: R`常に（上の式）$-$（下の式）`
       },
       {
-        id: 'i4', chapter: 'int', section: '§3 1/6公式',
+        id: 'i4', chapter: 'int', section: '3 1/6公式',
         title: '$-\\frac{1}{6}(\\beta-\\alpha)^3$ の公式',
         front: R`$\int_\alpha^\beta (x-\alpha)(x-\beta)\,dx$ の値と、2次関数で囲まれる面積 $S$ の公式は？`,
         back: R`$$\int_\alpha^\beta (x-\alpha)(x-\beta)\,dx = -\frac{1}{6}(\beta-\alpha)^3$$
@@ -839,7 +839,7 @@ $$S = \frac{|a|}{6}(\beta-\alpha)^3 \quad (\alpha < \beta)$$`,
         hint: R`積分区間が2解 $\alpha, \beta$ に一致するときだけ使える`
       },
       {
-        id: 'i5', chapter: 'int', section: '§4 3次関数の面積',
+        id: 'i5', chapter: 'int', section: '4 3次関数の面積',
         title: '3次関数と接線で囲まれる面積（1/12公式）',
         front: R`$\int_\alpha^\beta (x-\alpha)(x-\beta)^2\,dx$ の公式は？（3次関数と接線で囲まれた面積）`,
         back: R`$$\int_\alpha^\beta (x-\alpha)(x-\beta)^2\,dx = \frac{1}{12}(\beta-\alpha)^4$$`,
@@ -847,7 +847,7 @@ $$S = \frac{|a|}{6}(\beta-\alpha)^3 \quad (\alpha < \beta)$$`,
         hint: R`分母が12で、$(\beta-\alpha)$ の4乗`
       },
       {
-        id: 'i6', chapter: 'int', section: '§5 定積分の計算',
+        id: 'i6', chapter: 'int', section: '5 定積分の計算',
         title: '偶関数と奇関数の定積分',
         front: R`積分区間が $[-a, a]$ のとき、偶関数 $f(-x)=f(x)$ と奇関数 $f(-x)=-f(x)$ の定積分はどう簡単になるか？`,
         back: R`$$\text{偶関数：}\int_{-a}^a f(x)\,dx = 2\int_0^a f(x)\,dx, \quad \text{奇関数：}\int_{-a}^a f(x)\,dx = 0$$`,
@@ -855,7 +855,7 @@ $$S = \frac{|a|}{6}(\beta-\alpha)^3 \quad (\alpha < \beta)$$`,
         hint: R`奇数乗は0になり、偶数乗は0から $a$ の2倍`
       },
       {
-        id: 'i7', chapter: 'int', section: '§5 定積分の計算',
+        id: 'i7', chapter: 'int', section: '5 定積分の計算',
         title: '絶対値記号を含む関数の積分',
         front: R`$\int_0^2 |x^2-1|\,dx$ のような絶対値を含む定積分はどう計算するか？`,
         back: R`絶対値の中身の正負で積分区間を分割して絶対値記号を外す。
@@ -864,7 +864,7 @@ $$S = \frac{|a|}{6}(\beta-\alpha)^3 \quad (\alpha < \beta)$$`,
         hint: R`中身が0になる点（境界）で区間を分ける`
       },
       {
-        id: 'i8', chapter: 'int', section: '§5 定積分の計算',
+        id: 'i8', chapter: 'int', section: '5 定積分の計算',
         title: '未知関数の定積分を含む等式',
         front: R`$f(x) = 3x^2 - x + \int_0^2 f(t)\,dt$ のように、右辺に定数の定積分を含む等式の解き方は？`,
         back: R`$$\int_0^2 f(t)\,dt = a \text{（定数）とおいて } f(x) \text{ を表し、元の定積分に代入して } a \text{ を求める}$$`,
@@ -872,7 +872,7 @@ $$S = \frac{|a|}{6}(\beta-\alpha)^3 \quad (\alpha < \beta)$$`,
         hint: R`定積分全体を1つの文字 $a$ でおきかえる`
       },
       {
-        id: 'i9', chapter: 'int', section: '§6 微分・積分総合',
+        id: 'i9', chapter: 'int', section: '6 微分・積分総合',
         title: '微分と積分の関係（微積分の基本定理）',
         front: R`$a$ が定数のとき、$\frac{d}{dx}\int_a^x f(t)\,dt$ は何に等しいか？`,
         back: R`$$\frac{d}{dx}\int_a^x f(t)\,dt = f(x)$$`,
@@ -880,7 +880,7 @@ $$S = \frac{|a|}{6}(\beta-\alpha)^3 \quad (\alpha < \beta)$$`,
         hint: R`積分してから微分すると元の関数に戻る（$t$ が $x$ に変わる）`
       },
       {
-        id: 'i10', chapter: 'int', section: '§6 微分・積分総合',
+        id: 'i10', chapter: 'int', section: '6 微分・積分総合',
         title: '積分区間に $x$ を含む等式の2ステップ解法',
         front: R`$\int_a^x f(t)\,dt = x^2 - x - 2$ のような等式から定数 $a$ と関数 $f(x)$ を求める手順は？`,
         back: R`① 両辺に $x = a$ を代入する（左辺 $= 0$ を利用して $a$ を求める）。
@@ -891,7 +891,7 @@ $$S = \frac{|a|}{6}(\beta-\alpha)^3 \quad (\alpha < \beta)$$`,
 
       // === 第Ⅷ章 数列 (15) ===
       {
-        id: 's1', chapter: 'seq', section: '§1 等差数列',
+        id: 's1', chapter: 'seq', section: '1 等差数列',
         title: '等差数列の一般項・等差中項・和',
         front: R`初項 $a$、公差 $d$ の等差数列の一般項 $a_n$、和 $S_n$、および $a,b,c$ が等差数列をなす条件は？`,
         back: R`$$a_n = a + (n-1)d, \quad S_n = \frac{1}{2}n(a_1+a_n) = \frac{1}{2}n\{2a+(n-1)d\}$$
@@ -900,7 +900,7 @@ $$\text{等差中項：} a + c = 2b$$`,
         hint: R`公差 $d$ を足す回数は $(n-1)$ 回`
       },
       {
-        id: 's2', chapter: 'seq', section: '§2 等比数列',
+        id: 's2', chapter: 'seq', section: '2 等比数列',
         title: '等比数列の一般項・等比中項・和',
         front: R`初項 $a$、公比 $r$ の等比数列の一般項 $a_n$、和 $S_n$、および $a,b,c$ ($abc\neq 0$) が等比数列をなす条件は？`,
         back: R`$$a_n = ar^{n-1}, \quad S_n = \begin{cases} \frac{a(1-r^n)}{1-r} = \frac{a(r^n-1)}{r-1} & (r \neq 1) \\ na & (r = 1) \end{cases}$$
@@ -909,7 +909,7 @@ $$\text{等比中項：} ac = b^2$$`,
         hint: R`和の公式は $r=1$ の場合分けに注意`
       },
       {
-        id: 's3', chapter: 'seq', section: '§3 Σ記号と和',
+        id: 's3', chapter: 'seq', section: '3 Σ記号と和',
         title: '代表的な和の公式（Σ公式 4つ）',
         front: R`$\sum_{k=1}^n 1,\ \sum_{k=1}^n k,\ \sum_{k=1}^n k^2,\ \sum_{k=1}^n k^3$ の公式は？`,
         back: R`$$\sum_{k=1}^n 1 = n, \quad \sum_{k=1}^n k = \frac{1}{2}n(n+1)$$
@@ -918,7 +918,7 @@ $$\sum_{k=1}^n k^2 = \frac{1}{6}n(n+1)(2n+1), \quad \sum_{k=1}^n k^3 = \left\{\f
         hint: R`$k^3$ の和は $k$ の和の2乗になる`
       },
       {
-        id: 's4', chapter: 'seq', section: '§3 Σ記号と和',
+        id: 's4', chapter: 'seq', section: '3 Σ記号と和',
         title: '(等差)×(等比) の数列の和',
         front: R`$S_n = 1 + 2r + 3r^2 + \cdots + nr^{n-1}$ ($r\neq 1$) のような「等差 $\times$ 等比」の和の求め方は？`,
         back: R`$$S_n - r S_n \text{ を計算する（1つずらして引く）}$$`,
@@ -926,7 +926,7 @@ $$\sum_{k=1}^n k^2 = \frac{1}{6}n(n+1)(2n+1), \quad \sum_{k=1}^n k^3 = \left\{\f
         hint: R`公比 $r$ を掛けて1項ずらして引く`
       },
       {
-        id: 's5', chapter: 'seq', section: '§4 階差数列',
+        id: 's5', chapter: 'seq', section: '4 階差数列',
         title: '階差数列を用いた一般項の求め方',
         front: R`数列 $\{a_n\}$ の階差数列を $\{b_n\}$（$b_n = a_{n+1}-a_n$）とするとき、$a_n$ を求める公式と注意点は？`,
         back: R`$$a_n = a_1 + \sum_{k=1}^{n-1} b_k \quad (n \ge 2)$$`,
@@ -934,7 +934,7 @@ $$\sum_{k=1}^n k^2 = \frac{1}{6}n(n+1)(2n+1), \quad \sum_{k=1}^n k^3 = \left\{\f
         hint: R`上端は $n-1$、$n\ge 2$ の条件と $n=1$ の確認が必須`
       },
       {
-        id: 's6', chapter: 'seq', section: '§4 階差数列',
+        id: 's6', chapter: 'seq', section: '4 階差数列',
         title: '階差を用いた和（部分分数分解・有理化）',
         front: R`$\sum_{k=1}^n \frac{1}{k(k+1)}$ や $\sum_{k=1}^n \frac{1}{\sqrt{k}+\sqrt{k+1}}$ の和の求め方は？`,
         back: R`$$\frac{1}{k(k+1)} = \frac{1}{k} - \frac{1}{k+1}, \quad \frac{1}{\sqrt{k}+\sqrt{k+1}} = \sqrt{k+1}-\sqrt{k}$$
@@ -943,7 +943,7 @@ $f(k+1)-f(k)$ の形にすると途中がすべて打ち消し合い、$f(n+1)-f
         hint: R`差の形を作ってドミノ倒しで消す`
       },
       {
-        id: 's7', chapter: 'seq', section: '§5 和と一般項',
+        id: 's7', chapter: 'seq', section: '5 和と一般項',
         title: '和 $S_n$ と一般項 $a_n$ の関係',
         front: R`初項から第 $n$ 項までの和 $S_n$ が与えられたとき、一般項 $a_n$ を求める式と注意点は？`,
         back: R`$$a_1 = S_1, \quad a_n = S_n - S_{n-1} \ (n \ge 2)$$`,
@@ -951,7 +951,7 @@ $f(k+1)-f(k)$ の形にすると途中がすべて打ち消し合い、$f(n+1)-f
         hint: R`$n=1$ は $S_1$ で別に求め、$n\ge 2$ の式と一致するか確認`
       },
       {
-        id: 's8', chapter: 'seq', section: '§5 格子点の個数',
+        id: 's8', chapter: 'seq', section: '5 格子点の個数',
         title: '領域に含まれる格子点の個数',
         front: R`座標平面上の領域 $D$ に含まれる格子点（$x, y$ 座標がともに整数）の個数を数える手順は？`,
         back: R`直線 $x=k$（または $y=k$）上にある格子点の個数 $N(k)$ を $k$ の式で表し、$\sum_{k=m}^n N(k)$ を計算する。`,
@@ -959,7 +959,7 @@ $f(k+1)-f(k)$ の形にすると途中がすべて打ち消し合い、$f(n+1)-f
         hint: R`縦線 $x=k$ で切って、その上の点の数を $\sum$ する`
       },
       {
-        id: 's9', chapter: 'seq', section: '§6 群数列',
+        id: 's9', chapter: 'seq', section: '6 群数列',
         title: '群数列の攻略ポイント',
         front: R`群数列で「ある項が第何項か」「第100項は何か」を求めるときの基本方針は？`,
         back: R`$$\text{第 } n \text{ 群の末項は、初項から数えて } \sum_{k=1}^n (\text{第 } k \text{ 群の項数}) \text{ 番目の項}$$`,
@@ -967,7 +967,7 @@ $f(k+1)-f(k)$ の形にすると途中がすべて打ち消し合い、$f(n+1)-f
         hint: R`各群の「末項」が通算何番目かを $\sum$ で出す`
       },
       {
-        id: 's10', chapter: 'seq', section: '§7 漸化式(1)',
+        id: 's10', chapter: 'seq', section: '7 漸化式(1)',
         title: '2項間漸化式：$a_{n+1}=pa_n+q$ 型',
         front: R`漸化式 $a_{n+1} = pa_n + q$ ($p\neq 0, p\neq 1$) の解法は？`,
         back: R`特性方程式 $\alpha = p\alpha + q$ を解き、$a_{n+1} - \alpha = p(a_n - \alpha)$ に変形する。
@@ -976,7 +976,7 @@ $f(k+1)-f(k)$ の形にすると途中がすべて打ち消し合い、$f(n+1)-f
         hint: R`$a_{n+1}$ と $a_n$ を $\alpha$ に置き換えた特性方程式を解く`
       },
       {
-        id: 's11', chapter: 'seq', section: '§7 漸化式(1)',
+        id: 's11', chapter: 'seq', section: '7 漸化式(1)',
         title: '2項間漸化式：$a_{n+1}=pa_n+qr^n$ 型',
         front: R`漸化式 $a_{n+1} = pa_n + qr^n$ ($p\neq 1, q\neq 0, r\neq 0$) の解法は？`,
         back: R`両辺を $r^{n+1}$ で割り、$b_n = \frac{a_n}{r^n}$ とおくと、$b_{n+1} = \frac{p}{r}b_n + \frac{q}{r}$ の特性方程式型に帰着する。`,
@@ -984,7 +984,7 @@ $f(k+1)-f(k)$ の形にすると途中がすべて打ち消し合い、$f(n+1)-f
         hint: R`両辺を $r^{n+1}$ で割って添え字を揃える`
       },
       {
-        id: 's12', chapter: 'seq', section: '§8 漸化式(2)',
+        id: 's12', chapter: 'seq', section: '8 漸化式(2)',
         title: '2項間漸化式：$a_{n+1}=pa_n+qn+r$ 型 / $f(n)a_n$ 型',
         front: R`$a_{n+1}=pa_n+qn+r$ 型と $a_{n+1}=\frac{n+1}{n}a_n$ 型（$f(n)a_n$型）の解法は？`,
         back: R`$qn+r$ 型：$a_{n+1}-\alpha(n+1)-\beta = p(a_n-\alpha n-\beta)$ と変形するか、番号を1つずらした式を引いて階差に帰着させる。
@@ -993,7 +993,7 @@ $f(n)a_n$ 型：$a_n = \frac{f(n-1)}{1}\cdots a_1$ と辺々掛けるか、両�
         hint: R`1次式型は $a_{n+2}-a_{n+1}$ で $n$ を消すこともできる`
       },
       {
-        id: 's13', chapter: 'seq', section: '§9 漸化式(3)',
+        id: 's13', chapter: 'seq', section: '9 漸化式(3)',
         title: '3項間漸化式：$a_{n+2}-pa_{n+1}+qa_n=0$',
         front: R`3項間漸化式 $a_{n+2}-pa_{n+1}+qa_n=0$ の解法は？（異なる2解のとき／重解のとき）`,
         back: R`特性方程式 $t^2-pt+q=0$ の2解を $\alpha, \beta$ とすると：
@@ -1002,7 +1002,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
         hint: R`$a_{n+2}, a_{n+1}, a_n$ を $t^2, t, 1$ においた2次方程式を解く`
       },
       {
-        id: 's14', chapter: 'seq', section: '§10・11 漸化式(4)(5)',
+        id: 's14', chapter: 'seq', section: '10・11 漸化式(4)(5)',
         title: '連立漸化式と分数漸化式',
         front: R`連立漸化式 $\begin{cases} a_{n+1}=pa_n+qb_n \\ b_{n+1}=ra_n+sb_n \end{cases}$ と分数漸化式 $a_{n+1}=\frac{a_n}{a_n+2}$ の解法は？`,
         back: R`連立：対称なら和・差をとる。一般には $a_{n+1}+kb_{n+1}=\lambda(a_n+kb_n)$ を作るか、$b_n$ を消去して3項間漸化式にする。
@@ -1011,7 +1011,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
         hint: R`分子・分母に定数項がなければ逆数をとる`
       },
       {
-        id: 's15', chapter: 'seq', section: '§12・13 数学的帰納法',
+        id: 's15', chapter: 'seq', section: '12・13 数学的帰納法',
         title: '数学的帰納法の基本と応用パターン',
         front: R`すべての自然数 $n$ で命題 $P$ が成り立つことを示す基本手順と、3項間漸化式での変形パターンは？`,
         back: R`基本：[Ⅰ] $n=1$ のとき成立。[Ⅱ] $n=k$ で仮定し、$n=k+1$ での成立を示す。
