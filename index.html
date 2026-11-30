@@ -25,6 +25,9 @@
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #flashcard-inner {
+      touch-action: none;
+    }
+    #card-back-scroll {
       touch-action: pan-y;
     }
     #flashcard-stage {
@@ -177,7 +180,7 @@
               <span id="card-back-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-slate-200">公式・解法</span>
               <span class="text-xs text-slate-400">クリックで問題に戻る</span>
             </div>
-            <div class="my-auto py-3 space-y-3 overflow-y-auto max-h-[360px]">
+            <div id="card-back-scroll" class="my-auto py-3 space-y-3 overflow-y-auto max-h-[360px]">
               <div id="card-back-formula" class="text-base sm:text-lg font-semibold text-center bg-white/10 rounded-2xl p-4"></div>
               <div id="card-back-diagram" class="hidden flex justify-center bg-white rounded-2xl p-2.5 text-slate-900"></div>
               <div id="card-back-note" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></div>
@@ -1893,7 +1896,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       const stage = document.getElementById('flashcard-stage');
       const badgeM = document.getElementById('swipe-badge-mastered');
       const badgeR = document.getElementById('swipe-badge-review');
-      const THRESHOLD = 90;
+      const THRESHOLD = 75;
       let sw = null;
 
       function setVisual(dx) {
@@ -1915,22 +1918,22 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
         if (e.pointerType !== 'touch') return; // 指だけ（ペン・マウスは対象外）
         if (typeof drawState !== 'undefined' && drawState.active) return; // 手書き中は無効
         if (e.target.closest('button')) return;
+        if (e.target.closest('#card-back-scroll')) return; // 裏面のスクロール領域ではスワイプしない
         sw = { id: e.pointerId, startX: e.clientX, startY: e.clientY, dx: 0, horizontal: false, decided: false };
         stage.style.transition = 'none';
+        try { inner.setPointerCapture(e.pointerId); } catch (err) {}
       });
       inner.addEventListener('pointermove', (e) => {
         if (!sw || e.pointerId !== sw.id) return;
         const dx = e.clientX - sw.startX;
         const dy = e.clientY - sw.startY;
         if (!sw.decided) {
-          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
           sw.horizontal = Math.abs(dx) > Math.abs(dy);
           sw.decided = true;
-          if (sw.horizontal) {
-            try { inner.setPointerCapture(e.pointerId); } catch (err) {}
-          }
         }
         if (!sw.horizontal) return;
+        if (e.cancelable) e.preventDefault();
         sw.dx = dx;
         setVisual(dx);
       });
