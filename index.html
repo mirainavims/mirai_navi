@@ -346,6 +346,7 @@
       <i data-lucide="eraser" class="w-3.5 h-3.5"></i>消しゴム
     </button>
     <button id="btn-draw-size" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">太さ: 細</button>
+    <button id="btn-draw-input" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-100 text-indigo-700 transition" title="タップで切り替え：ペン専用では指や手のひらを無視し、タッチ専用ではペンを無視します">ペン専用</button>
     <button id="btn-draw-undo" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
       <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>戻す
     </button>
@@ -2110,6 +2111,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       color: '#0f172a',
       size: 2.5,
       eraser: false,
+      inputMode: 'pen', // 'pen'（ペン専用） | 'touch'（タッチ専用） ※自動モードなし
       strokes: [],
       currentStroke: null
     };
@@ -2211,6 +2213,23 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       this.textContent = drawState.size === 2.5 ? '太さ: 細' : '太さ: 太';
     });
 
+    function updateInputButton() {
+      const btn = document.getElementById('btn-draw-input');
+      if (!btn) return;
+      if (drawState.inputMode === 'pen') {
+        btn.textContent = 'ペン専用';
+        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-100 text-indigo-700 transition';
+      } else {
+        btn.textContent = 'タッチ専用';
+        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-100 text-teal-700 transition';
+      }
+    }
+    document.getElementById('btn-draw-input').addEventListener('click', () => {
+      drawState.inputMode = drawState.inputMode === 'pen' ? 'touch' : 'pen';
+      updateInputButton();
+      showToast(drawState.inputMode === 'pen' ? 'ペン専用に切り替えました' : 'タッチ専用に切り替えました', { small: true });
+    });
+
     document.getElementById('btn-draw-undo').addEventListener('click', () => {
       if (drawState.strokes.length === 0) return;
       drawState.strokes.pop();
@@ -2226,10 +2245,11 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
     });
 
     function shouldIgnorePointer(e) {
-      // ペン専用モードは廃止：ペンでも指でも書ける。描画中の別ポインタだけ無視する
-      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
-        if (drawState.drawing && drawState.activePointerId !== e.pointerId) return true;
-      }
+      // 入力はペン専用／タッチ専用の2択のみ（自動モードなし）
+      if (e.pointerType === 'touch' && drawState.inputMode === 'pen') return true;
+      if (e.pointerType === 'pen' && drawState.inputMode === 'touch') return true;
+      if ((e.pointerType === 'touch' || e.pointerType === 'pen') &&
+          drawState.drawing && drawState.activePointerId !== e.pointerId) return true;
       return false;
     }
 
