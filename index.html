@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数学Ⅱ・B 暗記＆演習マスター（三角関数・微積分・数列）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .perspective-1000 { perspective: 1000px; }
+    .preserve-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .card-flip {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* 赤シートマスク */
+    .red-sheet-on .red-mask {
+      background-color: #e11d48;
+      color: transparent !important;
+      border-radius: 6px;
+      padding: 2px 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+      display: inline-block;
+    }
+    .red-sheet-on .red-mask * {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .red-sheet-on .red-mask.revealed {
+      background-color: #ffe4e6;
+      color: #be123c !important;
+    }
+    .red-sheet-on .red-mask.revealed * {
+      opacity: 1;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+      margin: 0.4rem 0;
+    }
+    body.drawing-active,
+    body.drawing-active * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    #draw-canvas {
+      touch-action: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="sigma" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">数学Ⅱ・B 暗記＆演習マスター</h1>
+          <p class="text-xs text-slate-500">第Ⅳ章 三角関数 ／ 第Ⅵ・Ⅶ章 微積分 ／ 第Ⅷ章 数列</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-account" type="button" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i><span id="header-user-label">ゲスト</span>
+          <span id="cloud-sync-dot" class="hidden w-2 h-2 rounded-full bg-emerald-500" title="クラウドDB接続中"></span>
+        </button>
+        <button id="btn-toggle-draw" type="button" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition">
+          <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i><span>手書きメモ</span>
+        </button>
+        <span id="header-progress-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+          習得 0 / 52
+        </span>
+      </div>
+    </div>
+
+    <!-- ナビゲーションタブ & 章フィルター -->
+    <div class="max-w-5xl mx-auto px-4 pb-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto" aria-label="学習モード">
+        <button data-tab="cards" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-white text-indigo-600 shadow-sm">
+          <i data-lucide="layers" class="w-4 h-4"></i>暗記カード
+        </button>
+        <button data-tab="quiz" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>4択クイズ
+        </button>
+        <button data-tab="sheet" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900">
+          <i data-lucide="book-open" class="w-4 h-4"></i>公式シート
+        </button>
+        <button data-tab="progress" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>進捗管理
+        </button>
+      </nav>
+
+      <div id="chapter-filter-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button data-chapter="all" class="chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-900 text-white">全範囲</button>
+        <button data-chapter="trig" class="chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700">三角関数</button>
+        <button data-chapter="diff" class="chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-700">微分法</button>
+        <button data-chapter="int" class="chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-violet-50 hover:text-violet-700">積分法</button>
+        <button data-chapter="seq" class="chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700">数列</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+    <!-- 1. 暗記カードビュー -->
+    <section id="view-cards" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span id="card-counter" class="text-sm font-bold text-slate-700">1 / 52</span>
+          <span id="card-status-pill" class="text-xs px-2.5 py-0.5 rounded-full font-medium bg-slate-100 text-slate-600">未学習</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-review-only" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>要復習のみ
+          </button>
+          <button id="btn-shuffle-cards" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>シャッフル
+          </button>
+        </div>
+      </div>
+
+      <!-- フラッシュカード本体 -->
+      <div id="flashcard-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+        <p class="text-slate-600 font-medium">該当するカードがありません。</p>
+        <button id="btn-reset-filter" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">フィルターを解除</button>
+      </div>
+
+      <div id="flashcard-stage" class="perspective-1000">
+        <div id="flashcard-inner" class="relative w-full min-h-[340px] sm:min-h-[380px] preserve-3d card-flip cursor-pointer">
+          <!-- 表面 -->
+          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-slate-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span id="card-front-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">三角関数 §1</span>
+              <span class="text-xs text-slate-400 flex items-center gap-1"><i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>クリック / Space で答えを表示</span>
+            </div>
+            <div class="my-auto py-4 text-center space-y-3">
+              <h2 id="card-front-title" class="text-lg sm:text-xl font-bold text-slate-900"></h2>
+              <div id="card-front-body" class="text-sm sm:text-base text-slate-600 leading-relaxed"></div>
+            </div>
+            <div id="card-hint-box" class="text-center">
+              <button id="btn-show-hint" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-3 py-1 rounded-lg hover:bg-indigo-50 transition">ヒントを見る</button>
+              <p id="card-hint-text" class="hidden text-xs text-slate-500 mt-1 bg-slate-50 p-2 rounded-lg"></p>
+            </div>
+          </div>
+
+          <!-- 裏面 -->
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-slate-900 text-white rounded-3xl shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span id="card-back-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-slate-200">公式・解法</span>
+              <span class="text-xs text-slate-400">クリックで問題に戻る</span>
+            </div>
+            <div class="my-auto py-3 space-y-3 overflow-y-auto max-h-[270px]">
+              <div id="card-back-formula" class="text-base sm:text-lg font-semibold text-center bg-white/10 rounded-2xl p-4"></div>
+              <div id="card-back-diagram" class="hidden flex justify-center bg-white rounded-2xl p-2.5 text-slate-900"></div>
+              <div id="card-back-note" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- カード操作ボタン -->
+      <div id="flashcard-controls" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <button id="btn-prev-card" class="flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>前へ
+        </button>
+        <button id="btn-mark-review" class="flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-sm hover:bg-rose-100 transition">
+          <i data-lucide="bookmark" class="w-4 h-4"></i>要復習
+        </button>
+        <button id="btn-mark-mastered" class="flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition shadow-sm">
+          <i data-lucide="check" class="w-4 h-4"></i>覚えた！
+        </button>
+        <button id="btn-next-card" class="flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+          次へ<i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 4択クイズビュー -->
+    <section id="view-quiz" class="hidden space-y-4">
+      <div id="quiz-start-panel" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center space-y-5">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+          <i data-lucide="zap" class="w-6 h-6"></i>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-xl font-bold text-slate-900">定着確認 4択クイズ</h2>
+          <p class="text-sm text-slate-500">上部の章フィルターで選んだ範囲から出題します。間違えた項目のカードは自動で「要復習」に入ります。</p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="btn-start-quiz-5" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition shadow-sm">5問テストを始める</button>
+          <button id="btn-start-quiz-all" class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">選択範囲の全問に挑戦</button>
+        </div>
+      </div>
+
+      <div id="quiz-play-panel" class="hidden space-y-4">
+        <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200">
+          <span id="quiz-progress-text" class="text-sm font-bold text-slate-700">第 1 問 / 5</span>
+          <span id="quiz-score-text" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">正解 0</span>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-5">
+          <span id="quiz-chap-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700"></span>
+          <div id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></div>
+          <div id="quiz-choices" class="grid grid-cols-1 gap-2.5"></div>
+          <div id="quiz-feedback" class="hidden rounded-2xl p-4 space-y-2">
+            <p id="quiz-feedback-title" class="font-bold text-sm"></p>
+            <div id="quiz-feedback-exp" class="text-xs sm:text-sm leading-relaxed"></div>
+            <div class="pt-1">
+              <button id="btn-quiz-next" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition">次の問題へ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-result-panel" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center space-y-5">
+        <h2 class="text-xl font-bold text-slate-900">テスト結果</h2>
+        <div id="quiz-final-score" class="text-4xl font-extrabold text-indigo-600"></div>
+        <p id="quiz-final-comment" class="text-sm text-slate-600"></p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="btn-quiz-retry" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">もう一度挑戦</button>
+          <button id="btn-quiz-to-review" class="px-5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-sm hover:bg-rose-100 transition">要復習カードを復習する</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 公式シートビュー -->
+    <section id="view-sheet" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="relative flex-1 min-w-[200px]">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="sheet-search" type="text" placeholder="公式名やキーワードで検索（例: 倍角, 1/6, 漸化式）" class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button id="btn-red-sheet" class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+          <i data-lucide="eye-off" class="w-4 h-4"></i><span>赤シート OFF</span>
+        </button>
+      </div>
+
+      <div id="sheet-list" class="space-y-3"></div>
+    </section>
+
+    <!-- 4. 進捗管理ビュー -->
+    <section id="view-progress" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900">章別 暗記達成率</h2>
+          <button id="btn-open-reset-modal" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition">進捗をリセット</button>
+        </div>
+        <div id="progress-bars" class="space-y-4"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900">要復習リスト</h3>
+          <span id="review-count-label" class="text-xs font-semibold text-rose-600">0 件</span>
+        </div>
+        <div id="review-items-list" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- アカウント・データ管理モーダル -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">アカウント（ゲスト / Google）</h3>
+        <button id="btn-close-account" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="account-logged-in-box" class="hidden bg-indigo-50 border border-indigo-100 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs text-indigo-600 font-semibold">ログイン中</p>
+          <p id="account-current-id" class="text-base font-bold text-slate-900"></p>
+        </div>
+        <button id="btn-auth-logout" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition">ログアウト</button>
+      </div>
+
+      <div id="google-auth-box" class="space-y-2.5">
+        <button id="btn-google-login" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white border border-slate-300 text-slate-800 text-sm font-bold hover:bg-slate-50 transition flex items-center justify-center gap-2 shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 8.9 0 11.1 0 13.5s.6 4.6 1.6 6.5l3.7-2.8z" transform="translate(0 -1.2)"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+          Googleでログイン
+        </button>
+        <p id="google-auth-note" class="text-[11px] text-slate-500 text-center">ゲストのまま利用するか、Googleアカウントでログインすると進捗と手書きメモを自動保存できます。</p>
+        <p id="auth-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-lg"></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 進捗リセット確認モーダル -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">学習進捗をリセットしますか？</h3>
+      <p class="text-sm text-slate-600">「覚えた」「要復習」の記録がすべて未学習に戻ります。</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-reset" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">キャンセル</button>
+        <button id="btn-confirm-reset" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 透明手書きメモオーバーレイ -->
+  <canvas id="draw-canvas" class="hidden fixed inset-0 z-40 pointer-events-none" style="touch-action: none;"></canvas>
+
+  <!-- 手書きツールバー -->
+  <div id="draw-toolbar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-white border border-slate-200 shadow-xl rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2 max-w-[95vw]">
+    <div class="flex items-center gap-1 pr-2 border-r border-slate-200">
+      <button type="button" data-color="#0f172a" class="draw-color-btn w-6 h-6 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-indigo-500" title="黒"></button>
+      <button type="button" data-color="#e11d48" class="draw-color-btn w-6 h-6 rounded-full bg-rose-600" title="赤"></button>
+      <button type="button" data-color="#2563eb" class="draw-color-btn w-6 h-6 rounded-full bg-blue-600" title="青"></button>
+    </div>
+    <button id="btn-draw-eraser" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+      <i data-lucide="eraser" class="w-3.5 h-3.5"></i>消しゴム
+    </button>
+    <button id="btn-draw-size" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">太さ: 細</button>
+    <button id="btn-draw-palm" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition" title="ONにするとApple Pencil等のペンのみ反応し、手のひらや指を無視します">ペン専用: 自動</button>
+    <button id="btn-draw-undo" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+      <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>戻す
+    </button>
+    <button id="btn-draw-clear" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>全消去
+    </button>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const R = String.raw;
+
+
+    const DIAGRAMS = {
+      t2: `<svg viewBox="0 0 200 130" class="w-48 h-32">
+        <path d="M 40 105 L 155 105 A 115 115 0 0 0 118 20 Z" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+        <text x="26" y="112" font-size="11" fill="#334155">O</text>
+        <text x="92" y="118" font-size="11" fill="#334155" font-style="italic">r</text>
+        <text x="64" y="92" font-size="12" fill="#059669" font-weight="bold">θ</text>
+        <text x="148" y="60" font-size="12" fill="#059669" font-weight="bold">l = rθ</text>
+        <text x="95" y="75" font-size="13" fill="#065f46" font-weight="bold">S</text>
+      </svg>`,
+      t3: `<svg viewBox="0 0 180 150" class="w-44 h-36">
+        <line x1="15" y1="80" x2="165" y2="80" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="90" y1="10" x2="90" y2="145" stroke="#94a3b8" stroke-width="1.2"/>
+        <circle cx="90" cy="80" r="48" fill="none" stroke="#334155" stroke-width="1.8"/>
+        <line x1="90" y1="80" x2="124" y2="46" stroke="#059669" stroke-width="2"/>
+        <line x1="124" y1="46" x2="124" y2="80" stroke="#059669" stroke-dasharray="3 2" stroke-width="1.5"/>
+        <circle cx="124" cy="46" r="3.5" fill="#059669"/>
+        <text x="128" y="42" font-size="10" fill="#059669" font-weight="bold">P(cosθ, sinθ)</text>
+        <text x="103" y="73" font-size="10" fill="#334155">θ</text>
+        <text x="142" y="92" font-size="10" fill="#64748b">1</text>
+        <text x="76" y="30" font-size="10" fill="#64748b">1</text>
+      </svg>`,
+      t5: `<svg viewBox="0 0 240 120" class="w-56 h-28">
+        <line x1="10" y1="60" x2="230" y2="60" stroke="#94a3b8" stroke-width="1"/>
+        <line x1="80" y1="10" x2="80" y2="110" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M 20 60 Q 50 100 80 60 T 140 60 T 200 60" fill="none" stroke="#059669" stroke-width="2"/>
+        <path d="M 20 60 Q 50 20 80 20 T 140 100 T 200 20" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 2"/>
+        <text x="142" y="25" font-size="10" fill="#059669" font-weight="bold">sinθ (奇)</text>
+        <text x="172" y="106" font-size="10" fill="#2563eb" font-weight="bold">cosθ (偶)</text>
+        <text x="70" y="72" font-size="10" fill="#475569">O</text>
+      </svg>`,
+      t6: `<svg viewBox="0 0 180 140" class="w-44 h-34">
+        <line x1="20" y1="70" x2="160" y2="70" stroke="#94a3b8" stroke-width="1"/>
+        <line x1="90" y1="10" x2="90" y2="130" stroke="#94a3b8" stroke-width="1"/>
+        <circle cx="90" cy="70" r="45" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="90" y1="70" x2="128" y2="46" stroke="#059669" stroke-width="2"/>
+        <line x1="90" y1="70" x2="66" y2="32" stroke="#2563eb" stroke-width="2"/>
+        <line x1="90" y1="70" x2="52" y2="94" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="3 2"/>
+        <circle cx="128" cy="46" r="3" fill="#059669"/>
+        <circle cx="66" cy="32" r="3" fill="#2563eb"/>
+        <circle cx="52" cy="94" r="3" fill="#e11d48"/>
+        <text x="132" y="46" font-size="10" fill="#059669">θ (x, y)</text>
+        <text x="28" y="28" font-size="10" fill="#2563eb">θ+π/2 (-y, x)</text>
+        <text x="14" y="110" font-size="10" fill="#e11d48">θ+π (-x, -y)</text>
+      </svg>`,
+      t13: `<svg viewBox="0 0 180 135" class="w-44 h-32">
+        <line x1="20" y1="105" x2="165" y2="105" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="40" y1="15" x2="40" y2="125" stroke="#94a3b8" stroke-width="1.2"/>
+        <polygon points="40,105 130,105 130,35" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <circle cx="130" cy="35" r="3.5" fill="#059669"/>
+        <text x="134" y="34" font-size="10" fill="#059669" font-weight="bold">P(a, b)</text>
+        <text x="82" y="118" font-size="11" fill="#334155">a</text>
+        <text x="135" y="74" font-size="11" fill="#334155">b</text>
+        <text x="64" y="64" font-size="10" fill="#047857" font-weight="bold">√(a²+b²)</text>
+        <text x="58" y="99" font-size="10" fill="#059669">α</text>
+      </svg>`,
+      t14: `<svg viewBox="0 0 180 135" class="w-44 h-32">
+        <line x1="20" y1="70" x2="160" y2="70" stroke="#94a3b8" stroke-width="1"/>
+        <line x1="90" y1="10" x2="90" y2="130" stroke="#94a3b8" stroke-width="1"/>
+        <circle cx="90" cy="70" r="45" fill="none" stroke="#334155" stroke-width="1.5"/>
+        <line x1="30" y1="45" x2="150" y2="45" stroke="#e11d48" stroke-width="1.5"/>
+        <line x1="90" y1="70" x2="127" y2="45" stroke="#059669" stroke-width="1.8"/>
+        <line x1="90" y1="70" x2="53" y2="45" stroke="#059669" stroke-width="1.8"/>
+        <text x="131" y="42" font-size="10" fill="#059669">θ₀</text>
+        <text x="26" y="42" font-size="10" fill="#059669">π-θ₀</text>
+        <text x="148" y="41" font-size="10" fill="#e11d48">y=a</text>
+      </svg>`,
+      d1: `<svg viewBox="0 0 190 130" class="w-48 h-32">
+        <line x1="20" y1="110" x2="175" y2="110" stroke="#94a3b8" stroke-width="1"/>
+        <line x1="30" y1="15" x2="30" y2="120" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M 40 95 Q 100 90 155 25" fill="none" stroke="#2563eb" stroke-width="2"/>
+        <line x1="55" y1="100" x2="145" y2="45" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="65" y1="105" x2="150" y2="25" stroke="#94a3b8" stroke-dasharray="3 2" stroke-width="1.2"/>
+        <circle cx="80" cy="84" r="3" fill="#2563eb"/>
+        <circle cx="135" cy="48" r="3" fill="#64748b"/>
+        <text x="76" y="122" font-size="10" fill="#334155">a</text>
+        <text x="128" y="122" font-size="10" fill="#64748b">a+h</text>
+        <text x="140" y="42" font-size="10" fill="#2563eb">接線の傾き f'(a)</text>
+      </svg>`,
+      d3: `<svg viewBox="0 0 190 130" class="w-48 h-32">
+        <line x1="20" y1="110" x2="175" y2="110" stroke="#94a3b8" stroke-width="1"/>
+        <line x1="30" y1="15" x2="30" y2="120" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M 35 100 Q 95 85 155 20" fill="none" stroke="#2563eb" stroke-width="2"/>
+        <line x1="45" y1="102" x2="155" y2="38" stroke="#e11d48" stroke-width="1.8"/>
+        <circle cx="100" cy="70" r="3.5" fill="#e11d48"/>
+        <text x="95" y="122" font-size="10" fill="#334155">a</text>
+        <text x="104" y="65" font-size="10" fill="#e11d48" font-weight="bold">(a, f(a))</text>
+        <text x="145" y="55" font-size="10" fill="#e11d48">接線</text>
+      </svg>`,
+      d6: `<svg viewBox="0 0 240 110" class="w-56 h-26">
+        <path d="M 15 90 C 30 15, 45 15, 55 55 C 65 95, 80 95, 90 20" fill="none" stroke="#2563eb" stroke-width="2"/>
+        <text x="36" y="105" font-size="10" fill="#2563eb" font-weight="bold">D &gt; 0</text>
+        <path d="M 105 90 C 125 60, 125 55, 135 55 C 145 55, 145 50, 165 20" fill="none" stroke="#64748b" stroke-width="2"/>
+        <text x="120" y="105" font-size="10" fill="#475569" font-weight="bold">D = 0</text>
+        <path d="M 180 90 C 195 65, 210 45, 225 20" fill="none" stroke="#94a3b8" stroke-width="2"/>
+        <text x="188" y="105" font-size="10" fill="#64748b" font-weight="bold">D &lt; 0</text>
+      </svg>`,
+      d9: `<svg viewBox="0 0 240 110" class="w-56 h-26">
+        <line x1="10" y1="60" x2="75" y2="60" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M 15 90 C 28 20, 42 20, 48 55 C 54 90, 62 90, 72 20" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="24" y="105" font-size="10" fill="#2563eb" font-weight="bold">3個(積&lt;0)</text>
+        <line x1="90" y1="78" x2="155" y2="78" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M 95 90 C 108 20, 122 20, 128 55 C 134 86, 142 86, 152 20" fill="none" stroke="#059669" stroke-width="1.8"/>
+        <text x="100" y="105" font-size="10" fill="#059669" font-weight="bold">2個(積=0)</text>
+        <line x1="170" y1="88" x2="230" y2="88" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M 175 95 C 188 20, 202 20, 208 48 C 214 75, 220 75, 228 20" fill="none" stroke="#e11d48" stroke-width="1.8"/>
+        <text x="178" y="105" font-size="10" fill="#e11d48" font-weight="bold">1個(積&gt;0)</text>
+      </svg>`,
+      i3: `<svg viewBox="0 0 190 130" class="w-48 h-32">
+        <path d="M 45 25 Q 95 10 150 40 L 150 95 Q 95 115 45 85 Z" fill="#ede9fe" stroke="none"/>
+        <path d="M 25 35 Q 95 5 165 45" fill="none" stroke="#7c3aed" stroke-width="2"/>
+        <path d="M 25 75 Q 95 120 165 88" fill="none" stroke="#334155" stroke-width="1.8"/>
+        <line x1="45" y1="20" x2="45" y2="115" stroke="#64748b" stroke-dasharray="3 2" stroke-width="1.3"/>
+        <line x1="150" y1="20" x2="150" y2="115" stroke="#64748b" stroke-dasharray="3 2" stroke-width="1.3"/>
+        <text x="42" y="125" font-size="10" fill="#334155">a</text>
+        <text x="147" y="125" font-size="10" fill="#334155">b</text>
+        <text x="92" y="65" font-size="13" fill="#6d28d9" font-weight="bold">S</text>
+        <text x="118" y="20" font-size="10" fill="#7c3aed">y=f(x)</text>
+        <text x="118" y="112" font-size="10" fill="#334155">y=g(x)</text>
+      </svg>`,
+      i4: `<svg viewBox="0 0 190 130" class="w-48 h-32">
+        <path d="M 45 80 Q 95 140 145 55 Z" fill="#ede9fe" stroke="none"/>
+        <line x1="25" y1="88" x2="165" y2="48" stroke="#334155" stroke-width="1.8"/>
+        <path d="M 30 50 Q 95 160 160 30" fill="none" stroke="#7c3aed" stroke-width="2"/>
+        <line x1="45" y1="82" x2="45" y2="118" stroke="#94a3b8" stroke-dasharray="3 2"/>
+        <line x1="145" y1="54" x2="145" y2="118" stroke="#94a3b8" stroke-dasharray="3 2"/>
+        <text x="41" y="128" font-size="10" fill="#334155">α</text>
+        <text x="141" y="128" font-size="10" fill="#334155">β</text>
+        <text x="88" y="92" font-size="12" fill="#6d28d9" font-weight="bold">S</text>
+      </svg>`,
+      i5: `<svg viewBox="0 0 190 130" class="w-48 h-32">
+        <path d="M 50 90 C 80 15, 110 85, 145 45 L 50 90 Z" fill="#ede9fe" stroke="none"/>
+        <path d="M 30 115 C 65 5, 105 95, 160 20" fill="none" stroke="#7c3aed" stroke-width="2"/>
+        <line x1="35" y1="97" x2="165" y2="35" stroke="#e11d48" stroke-width="1.6"/>
+        <circle cx="50" cy="90" r="3" fill="#334155"/>
+        <circle cx="135" cy="50" r="3" fill="#e11d48"/>
+        <text x="45" y="112" font-size="10" fill="#334155">α(交点)</text>
+        <text x="130" y="70" font-size="10" fill="#e11d48">β(接点)</text>
+        <text x="84" y="65" font-size="12" fill="#6d28d9" font-weight="bold">S</text>
+      </svg>`,
+      i6: `<svg viewBox="0 0 240 110" class="w-56 h-26">
+        <line x1="10" y1="80" x2="110" y2="80" stroke="#94a3b8" stroke-width="1"/>
+        <line x1="60" y1="10" x2="60" y2="95" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M 25 25 Q 60 85 95 25 L 95 80 L 25 80 Z" fill="#ede9fe"/>
+        <path d="M 20 18 Q 60 90 100 18" fill="none" stroke="#7c3aed" stroke-width="2"/>
+        <text x="20" y="92" font-size="9" fill="#334155">-a</text>
+        <text x="92" y="92" font-size="9" fill="#334155">a</text>
+        <text x="32" y="106" font-size="10" fill="#7c3aed" font-weight="bold">偶関数(2倍)</text>
+        <line x1="130" y1="55" x2="230" y2="55" stroke="#94a3b8" stroke-width="1"/>
+        <line x1="180" y1="10" x2="180" y2="95" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M 145 85 Q 165 65 180 55 L 145 55 Z" fill="#fee2e2"/>
+        <path d="M 180 55 Q 195 45 215 25 L 215 55 Z" fill="#dbeafe"/>
+        <path d="M 140 90 Q 180 55 220 20" fill="none" stroke="#334155" stroke-width="2"/>
+        <text x="150" y="106" font-size="10" fill="#e11d48" font-weight="bold">奇関数(相殺=0)</text>
+      </svg>`,
+      s5: `<svg viewBox="0 0 220 100" class="w-52 h-24">
+        <g font-size="12" font-weight="bold" fill="#0f172a">
+          <text x="18" y="30">a₁</text>
+          <text x="58" y="30">a₂</text>
+          <text x="98" y="30">a₃</text>
+          <text x="138" y="30">a₄</text>
+          <text x="182" y="30">… aₙ</text>
+        </g>
+        <path d="M 26 38 Q 45 58 64 38" fill="none" stroke="#d97706" stroke-width="1.6"/>
+        <path d="M 66 38 Q 85 58 104 38" fill="none" stroke="#d97706" stroke-width="1.6"/>
+        <path d="M 106 38 Q 125 58 144 38" fill="none" stroke="#d97706" stroke-width="1.6"/>
+        <g font-size="11" fill="#b45309" font-weight="bold">
+          <text x="38" y="65">b₁</text>
+          <text x="78" y="65">b₂</text>
+          <text x="118" y="65">b₃</text>
+          <text x="155" y="65">… bₙ₋₁</text>
+        </g>
+        <text x="30" y="88" font-size="10" fill="#475569">aₙ = a₁ + (b₁ + b₂ + … + bₙ₋₁)</text>
+      </svg>`,
+      s8: `<svg viewBox="0 0 180 130" class="w-44 h-32">
+        <line x1="20" y1="110" x2="165" y2="110" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="30" y1="15" x2="30" y2="120" stroke="#94a3b8" stroke-width="1.2"/>
+        <polygon points="30,110 140,110 30,25" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+        <line x1="80" y1="20" x2="80" y2="110" stroke="#e11d48" stroke-dasharray="3 2" stroke-width="1.6"/>
+        <circle cx="80" cy="110" r="2.8" fill="#e11d48"/>
+        <circle cx="80" cy="95" r="2.8" fill="#e11d48"/>
+        <circle cx="80" cy="80" r="2.8" fill="#e11d48"/>
+        <circle cx="80" cy="64" r="2.8" fill="#e11d48"/>
+        <text x="72" y="124" font-size="10" fill="#e11d48" font-weight="bold">x=k</text>
+        <text x="86" y="75" font-size="10" fill="#b45309" font-weight="bold">N(k)個</text>
+      </svg>`,
+      s9: `<svg viewBox="0 0 240 85" class="w-56 h-22">
+        <rect x="10" y="18" width="32" height="32" rx="6" fill="#fef3c7" stroke="#d97706"/>
+        <rect x="48" y="18" width="52" height="32" rx="6" fill="#fef3c7" stroke="#d97706"/>
+        <rect x="106" y="18" width="76" height="32" rx="6" fill="#fef3c7" stroke="#d97706"/>
+        <text x="14" y="38" font-size="10" fill="#92400e">第1群</text>
+        <text x="60" y="38" font-size="10" fill="#92400e">第2群</text>
+        <text x="128" y="38" font-size="10" fill="#92400e">第3群 …</text>
+        <text x="18" y="68" font-size="9" fill="#475569">末項までの合計項数 = Σ(各群の項数)</text>
+      </svg>`
+    };
+
+    const CHAPTERS = {
+      trig: { name: '三角関数', badge: 'bg-emerald-50 text-emerald-700', bar: 'bg-emerald-500' },
+      diff: { name: '微分法', badge: 'bg-blue-50 text-blue-700', bar: 'bg-blue-500' },
+      int:  { name: '積分法', badge: 'bg-violet-50 text-violet-700', bar: 'bg-violet-500' },
+      seq:  { name: '数列', badge: 'bg-amber-50 text-amber-700', bar: 'bg-amber-500' }
+    };
+
+    const CARDS = [
+      // === 第Ⅳ章 三角関数 (15) ===
+      {
+        id: 't1', chapter: 'trig', section: '§1 弧度法',
+        title: '度数法と弧度法の関係',
+        front: R`$1^\circ$ と $1$ ラジアンはそれぞれどう表せるか？また $30^\circ, 45^\circ, 60^\circ, 90^\circ$ のラジアンは？`,
+        back: R`$$1^\circ = \frac{\pi}{180}\text{ ラジアン}, \quad 1\text{ ラジアン} = \frac{180^\circ}{\pi} \approx 57.3^\circ$$`,
+        note: R`$30^\circ=\frac{\pi}{6},\ 45^\circ=\frac{\pi}{4},\ 60^\circ=\frac{\pi}{3},\ 90^\circ=\frac{\pi}{2},\ 180^\circ=\pi,\ 360^\circ=2\pi$。弧度法では「ラジアン」を省略して書く。`,
+        hint: R`$180^\circ = \pi$ ラジアンを基準にする`
+      },
+      {
+        id: 't2', chapter: 'trig', section: '§1 弧度法',
+        title: '扇形の弧の長さと面積',
+        front: R`半径 $r$、中心角 $\theta$（ラジアン）の扇形の弧の長さ $l$ と面積 $S$ は？`,
+        back: R`$$l = r\theta, \quad S = \frac{1}{2}r^2\theta = \frac{1}{2}lr$$`,
+        note: R`円全体の中心角 $2\pi$ に対する割合 $\frac{\theta}{2\pi}$ を面積 $\pi r^2$ に掛けると導ける。円錐の側面積でも頻出。`,
+        hint: R`面積は「$1/2 \times$ 弧 $\times$ 半径」で三角形と似ている`
+      },
+      {
+        id: 't3', chapter: 'trig', section: '§2 定義とグラフ',
+        title: '単位円による三角関数の定義',
+        front: R`単位円（原点中心・半径 $1$）上の点 $\mathrm{P}(x, y)$ と動径の角 $\theta$ について、$\sin\theta, \cos\theta, \tan\theta$ は？`,
+        back: R`$$\sin\theta = y, \quad \cos\theta = x, \quad \tan\theta = \frac{y}{x} \ (x \neq 0)$$`,
+        note: R`$\tan\theta$ は直線 $\mathrm{OP}$ の傾きを表す。$y=\tan\theta$ の漸近線は $x = \frac{\pi}{2} + n\pi$（$n$ は整数）。`,
+        hint: R`$\cos$ が横($x$)、$\sin$ が縦($y$)`
+      },
+      {
+        id: 't4', chapter: 'trig', section: '§3 三角関数の性質',
+        title: '三角関数の相互関係（3公式）',
+        front: R`$\sin\theta, \cos\theta, \tan\theta$ の間に成り立つ3つの相互関係式は？`,
+        back: R`$$\tan\theta = \frac{\sin\theta}{\cos\theta}, \quad \sin^2\theta + \cos^2\theta = 1, \quad 1 + \tan^2\theta = \frac{1}{\cos^2\theta}$$`,
+        note: R`3つ目の式は $\sin^2\theta + \cos^2\theta = 1$ の両辺を $\cos^2\theta$ で割るとすぐに導ける。`,
+        hint: R`2番目の式を $\cos^2\theta$ で割る`
+      },
+      {
+        id: 't5', chapter: 'trig', section: '§3 三角関数の性質',
+        title: '周期性と偶関数・奇関数',
+        front: R`$\sin\theta, \cos\theta, \tan\theta$ の基本周期と、$-\theta$ に対する公式（偶・奇）は？`,
+        back: R`$$\sin(-\theta) = -\sin\theta,\quad \cos(-\theta) = \cos\theta,\quad \tan(-\theta) = -\tan\theta$$`,
+        note: R`基本周期は $\sin, \cos$ が $2\pi$、$\tan$ が $\pi$。$\cos\theta$ のみ偶関数（$y$軸対称）、$\sin\theta, \tan\theta$ は奇関数（原点対称）。$y=\sin(a\theta+b)$ の周期は $\frac{2\pi}{|a|}$。`,
+        hint: R`$\cos$ だけマイナスを飲み込む（偶関数）`
+      },
+      {
+        id: 't6', chapter: 'trig', section: '§3 三角関数の性質',
+        title: 'θ+π と θ+π/2 の三角関数',
+        front: R`$\sin(\theta+\pi),\ \cos(\theta+\pi),\ \tan(\theta+\pi)$ と $\sin(\theta+\frac{\pi}{2}),\ \cos(\theta+\frac{\pi}{2}),\ \tan(\theta+\frac{\pi}{2})$ は？`,
+        back: R`$$\sin(\theta+\pi)=-\sin\theta,\ \cos(\theta+\pi)=-\cos\theta,\ \tan(\theta+\pi)=\tan\theta$$
+$$\sin\left(\theta+\frac{\pi}{2}\right)=\cos\theta,\ \cos\left(\theta+\frac{\pi}{2}\right)=-\sin\theta,\ \tan\left(\theta+\frac{\pi}{2}\right)=-\frac{1}{\tan\theta}$$`,
+        note: R`単位円上で原点対称（$+\pi$）や $90^\circ$ 回転（$+\frac{\pi}{2}$）の座標 $(x,y) \to (-x,-y), (-y,x)$ をイメージすると符号ミスを防げる。`,
+        hint: R`$\frac{\pi}{2}$ を足すと $\sin$ と $\cos$ が入れ替わる`
+      },
+      {
+        id: 't7', chapter: 'trig', section: '§4 加法定理',
+        title: '三角関数の加法定理',
+        front: R`$\sin(\alpha\pm\beta),\ \cos(\alpha\pm\beta),\ \tan(\alpha\pm\beta)$ の公式は？`,
+        back: R`$$\sin(\alpha\pm\beta) = \sin\alpha\cos\beta \pm \cos\alpha\sin\beta$$
+$$\cos(\alpha\pm\beta) = \cos\alpha\cos\beta \mp \sin\alpha\sin\beta$$
+$$\tan(\alpha\pm\beta) = \frac{\tan\alpha \pm \tan\beta}{1 \mp \tan\alpha\tan\beta}$$`,
+        note: R`複号同順。$\cos$ は符号が逆（$\mp$）になることに注意。`,
+        hint: R`咲いたコスモス・コスモス咲いた / コスモスコスモス・咲いた咲いた`
+      },
+      {
+        id: 't8', chapter: 'trig', section: '§4 加法定理',
+        title: '2倍角の公式',
+        front: R`$\sin 2\alpha,\ \cos 2\alpha$（3通り）$,\ \tan 2\alpha$ の公式は？`,
+        back: R`$$\sin 2\alpha = 2\sin\alpha\cos\alpha$$
+$$\cos 2\alpha = \cos^2\alpha - \sin^2\alpha = 1 - 2\sin^2\alpha = 2\cos^2\alpha - 1$$
+$$\tan 2\alpha = \frac{2\tan\alpha}{1 - \tan^2\alpha}$$`,
+        note: R`加法定理で $\beta = \alpha$ とおけば導ける。$\cos 2\alpha$ の3通りの使い分けが方程式・不等式で重要。`,
+        hint: R`加法定理で $\beta=\alpha$ を代入`
+      },
+      {
+        id: 't9', chapter: 'trig', section: '§4 加法定理',
+        title: '半角の公式（次数下げ）',
+        front: R`$\sin^2\frac{\alpha}{2},\ \cos^2\frac{\alpha}{2}$ の公式は？`,
+        back: R`$$\sin^2\frac{\alpha}{2} = \frac{1 - \cos\alpha}{2}, \quad \cos^2\frac{\alpha}{2} = \frac{1 + \cos\alpha}{2}$$`,
+        note: R`$\cos 2\theta$ の2倍角公式で $\theta = \frac{\alpha}{2}$ とおいて変形したもの。$\sin^2\theta = \frac{1-\cos 2\theta}{2}$ の形で「次数下げ」にも使う。`,
+        hint: R`$\sin^2$ はマイナス、$\cos^2$ はプラス`
+      },
+      {
+        id: 't10', chapter: 'trig', section: '§4 加法定理',
+        title: '3倍角の公式',
+        front: R`$\sin 3\alpha,\ \cos 3\alpha$ の公式は？`,
+        back: R`$$\sin 3\alpha = 3\sin\alpha - 4\sin^3\alpha, \quad \cos 3\alpha = 4\cos^3\alpha - 3\cos\alpha$$`,
+        note: R`$\sin$ は「サンシャイン引いて夜風」、$\cos$ は「4乗3乗（よんこさんこ）」。$3\alpha = 2\alpha + \alpha$ として加法定理からも導出可能。`,
+        hint: R`$\sin$ は $3s - 4s^3$、$\cos$ は $4c^3 - 3c$`
+      },
+      {
+        id: 't11', chapter: 'trig', section: '§5 加法定理の応用',
+        title: '2直線のなす角',
+        front: R`2直線 $y=m_1x+n_1,\ y=m_2x+n_2$ のなす角 $\theta$ ($0\le\theta\le\frac{\pi}{2}$) を求める式は？`,
+        back: R`$$m_1 m_2 \neq -1\text{ のとき } \tan\theta = \left|\frac{m_1 - m_2}{1 + m_1 m_2}\right|,\quad m_1 m_2 = -1\text{ のとき } \theta = \frac{\pi}{2}$$`,
+        note: R`傾き $m = \tan\alpha$ より $\tan(\alpha_1 - \alpha_2)$ に絶対値をつけて鋭角を求める。`,
+        hint: R`$\tan(\theta_1 - \theta_2)$ に絶対値をつける`
+      },
+      {
+        id: 't12', chapter: 'trig', section: '§5 加法定理の応用',
+        title: '積→和・和→積の公式（発展）',
+        front: R`$\sin\alpha\cos\beta,\ \sin A + \sin B,\ \cos A - \cos B$ などの積和・和積公式の導き方と形は？`,
+        back: R`$$\sin\alpha\cos\beta = \frac{1}{2}\{\sin(\alpha+\beta)+\sin(\alpha-\beta)\},\quad \sin\alpha\sin\beta = -\frac{1}{2}\{\cos(\alpha+\beta)-\cos(\alpha-\beta)\}$$
+$$\sin A+\sin B = 2\sin\frac{A+B}{2}\cos\frac{A-B}{2},\quad \cos A-\cos B = -2\sin\frac{A+B}{2}\sin\frac{A-B}{2}$$`,
+        note: R`$\alpha+\beta=A,\ \alpha-\beta=B$ とおくと $\alpha=\frac{A+B}{2},\ \beta=\frac{A-B}{2}$ となり、積和と和積が相互に変換できる。`,
+        hint: R`加法定理の辺々を足すか引くかで作る`
+      },
+      {
+        id: 't13', chapter: 'trig', section: '§6 三角関数の合成',
+        title: '三角関数の合成',
+        front: R`$a\sin\theta + b\cos\theta$ ($a^2+b^2\neq 0$) を $\sin$ に合成する公式は？`,
+        back: R`$$a\sin\theta + b\cos\theta = \sqrt{a^2+b^2}\sin(\theta+\alpha)$$
+ただし $\cos\alpha = \frac{a}{\sqrt{a^2+b^2}},\ \sin\alpha = \frac{b}{\sqrt{a^2+b^2}}$`,
+        note: R`座標平面上に点 $\mathrm{P}(a, b)$ をとり、$x$軸の正の向きとのなす角を $\alpha$ とすると迷わない。$\sin\theta\cos\theta+\cos^2\theta$ 等は2倍角・半角で角度を $2\theta$ に揃えてから合成。`,
+        hint: R`$\sin$ の係数 $a$ が $x$ 座標、$\cos$ の係数 $b$ が $y$ 座標`
+      },
+      {
+        id: 't14', chapter: 'trig', section: '§7 方程式・不等式',
+        title: '三角方程式の一般解',
+        front: R`解の1つを $\theta_0$ とするとき、$\sin\theta=a,\ \cos\theta=a,\ \tan\theta=a$ の一般解は？`,
+        back: R`$$\sin\theta=a \Rightarrow \theta = \theta_0+2n\pi,\ \pi-\theta_0+2n\pi$$
+$$\cos\theta=a \Rightarrow \theta = \pm\theta_0+2n\pi, \quad \tan\theta=a \Rightarrow \theta = \theta_0+n\pi$$`,
+        note: R`（$n$ は整数）。範囲 $0\le\theta<2\pi$ が指定され、$\sin(\theta+\frac{\pi}{4})$ のように平行移動しているときは先に $\theta+\frac{\pi}{4}$ の範囲を出す。`,
+        hint: R`$\sin$ は $\pi-\theta_0$、$\cos$ は $-\theta_0$ がもう1つの解`
+      },
+      {
+        id: 't15', chapter: 'trig', section: '§8 円の媒介変数表示',
+        title: '円の媒介変数表示と回転',
+        front: R`中心 $(a, b)$・半径 $r$ の円の媒介変数表示と、原点まわりの角 $\theta$ 回転の式は？`,
+        back: R`$$x = a + r\cos\theta, \quad y = b + r\sin\theta$$
+回転：$(r\cos\alpha,\ r\sin\alpha) \longrightarrow (r\cos(\alpha+\theta),\ r\sin(\alpha+\theta))$`,
+        note: R`原点中心なら $a=b=0$。動く点同士の距離の最大・最小問題で威力を発揮する。`,
+        hint: R`中心の座標 $(a, b)$ に $(r\cos\theta, r\sin\theta)$ を足す`
+      },
+
+      // === 第Ⅵ章 微分法 (12) ===
+      {
+        id: 'd1', chapter: 'diff', section: '§1 微分係数と導関数',
+        title: '平均変化率と微分係数',
+        front: R`$x$ が $a$ から $b$ まで変化するときの平均変化率と、$x=a$ における微分係数 $f'(a)$ の定義は？`,
+        back: R`$$\text{平均変化率：}\frac{f(b)-f(a)}{b-a}, \quad f'(a) = \lim_{h\to 0}\frac{f(a+h)-f(a)}{h}$$`,
+        note: R`$f'(a)$ は曲線 $y=f(x)$ 上の点 $(a, f(a))$ における接線の傾きを表す。`,
+        hint: R`平均変化率の極限（$b\to a$ または $h\to 0$）`
+      },
+      {
+        id: 'd2', chapter: 'diff', section: '§1 微分係数と導関数',
+        title: '導関数の基本公式と積の微分',
+        front: R`$(c)'$, $(x^n)'$, $\{(x+a)^n\}'$ および積の微分 $\{f(x)g(x)\}'$ は？`,
+        back: R`$$(c)'=0, \quad (x^n)'=nx^{n-1}, \quad \{(x+a)^n\}'=n(x+a)^{n-1}$$
+$$\{f(x)g(x)\}' = f'(x)g(x) + f(x)g'(x)$$`,
+        note: R`積の微分は本来数学Ⅲの内容だが、$(x-\alpha)^2$ で割った余りの証明（§7）で活用できる。`,
+        hint: R`「前微分・後ろそのまま ＋ 前そのまま・後ろ微分」`
+      },
+      {
+        id: 'd3', chapter: 'diff', section: '§2 接線の方程式',
+        title: '曲線上の点における接線の方程式',
+        front: R`曲線 $y=f(x)$ 上の点 $(a, f(a))$ における接線の方程式は？`,
+        back: R`$$y - f(a) = f'(a)(x - a)$$`,
+        note: R`曲線外の点 $(p, q)$ を通る接線を求めるときは、接点の座標を $(t, f(t))$ とおいて接線を作り、$(p, q)$ を代入して $t$ を求める。`,
+        hint: R`傾き $f'(a)$ で点 $(a, f(a))$ を通る直線`
+      },
+      {
+        id: 'd4', chapter: 'diff', section: '§2 関数の増減',
+        title: '導関数の符号と関数の増減',
+        front: R`ある区間 $I$ で $f'(x)$ の符号と関数 $f(x)$ の増減の関係は？`,
+        back: R`$$\text{つねに } f'(x) > 0 \Rightarrow \text{単調に増加}, \quad \text{つねに } f'(x) < 0 \Rightarrow \text{単調に減少}$$`,
+        note: R`つねに増加・減少する条件（例：3次関数がつねに増加）では、$f'(x) \ge 0$（等号は孤立点のみ）となる条件 $D \le 0$ を使う。`,
+        hint: R`傾きがプラスなら右上がり、マイナスなら右下がり`
+      },
+      {
+        id: 'd5', chapter: 'diff', section: '§3 関数の極値',
+        title: '極値と導関数の符号変化',
+        front: R`多項式関数 $f(x)$ において、$f(a)$ が極値となるための条件と注意点は？`,
+        back: R`$$f'(a)=0 \text{ かつ } x=a \text{ の前後で } f'(x) \text{ の符号が変化する}$$
+$$\text{「}f(a)\text{ が極値」} \Longrightarrow f'(a)=0 \text{ （逆は不成立）}$$`,
+        note: R`正→負なら極大値、負→正なら極小値。反例：$f(x)=x^3$ は $f'(0)=0$ だが前後で符号がずっと $+$ のため極値ではない。`,
+        hint: R`増減表で $f'(x)$ の符号が $+$ から $-$、または $-$ から $+$ に変わることが必要`
+      },
+      {
+        id: 'd6', chapter: 'diff', section: '§3 3次関数のグラフ',
+        title: '3次関数 $y=ax^3+bx^2+cx+d$ ($a>0$) の概形分類',
+        front: R`2次方程式 $f'(x)=0$ の判別式 $D$ によって、3次関数のグラフはどのように3分類されるか？`,
+        back: R`$D>0$：異なる2つの実数解 $\alpha<\beta$ をもち、極大値・極小値を1つずつもつ。
+$D=0$：重解 $\alpha$ をもち、極値をもたない（つねに増加）。
+$D<0$：実数解をもたず、極値をもたない（つねに増加）。`,
+        note: R`$a<0$ のときは増減が逆になる。`,
+        hint: R`導関数 $f'(x)$ は2次式なので判別式 $D$ で決まる`
+      },
+      {
+        id: 'd7', chapter: 'diff', section: '§4 関数の極値とグラフ',
+        title: '3次関数が極値をもつ条件',
+        front: R`3次関数 $f(x)$ が極値をもつための必要十分条件は？`,
+        back: R`$$\text{2次方程式 } f'(x)=0 \text{ の判別式 } D > 0$$`,
+        note: R`「極値をもつ $\iff$ 極大値と極小値を1つずつもつ $\iff f'(x)=0$ が異なる2つの実数解をもつ $\iff D>0$」。`,
+        hint: R`極値をもたない条件は $D \le 0$`
+      },
+      {
+        id: 'd8', chapter: 'diff', section: '§5 微分法の応用',
+        title: '方程式 $f(x)=0$ の解の存在（中間値の定理的な判定）',
+        front: R`区間 $a<x<b$ で $f(x)=0$ が「少なくとも1つ」および「ただ1つ」の実数解をもつ条件は？`,
+        back: R`少なくとも1つ：$f(a)f(b) < 0$
+ただ1つ：区間でつねに $f'(x)>0$（または $<0$）かつ $f(a)f(b)<0$`,
+        note: R`単調増加・単調減少で両端の符号が異なれば、$x$ 軸とちょうど1回交わる。`,
+        hint: R`両端で異符号なら少なくとも1回横切る`
+      },
+      {
+        id: 'd9', chapter: 'diff', section: '§5 微分法の応用',
+        title: '3次方程式 $f(x)=0$ の異なる実数解の個数',
+        front: R`3次方程式 $f(x)=0$ の実数解が1個、2個、3個になる条件は？`,
+        back: R`1個：極値をもたない、または $(\text{極大値})\cdot(\text{極小値}) > 0$
+2個（1個は重解）：$(\text{極大値})\cdot(\text{極小値}) = 0$
+3個：$(\text{極大値})\cdot(\text{極小値}) < 0$`,
+        note: R`極大値と極小値が異符号（積 $<0$）のとき、$x$ 軸を3回横切る。文字定数を含む場合は定数分離法（§6）も有効。`,
+        hint: R`極大値と極小値の積の符号に注目`
+      },
+      {
+        id: 'd10', chapter: 'diff', section: '§6 微分法の応用',
+        title: '定数分離法と不等式の証明',
+        front: R`定数 $a$ を含む方程式の実数解の個数を調べる定数分離法と、不等式 $f(x)>g(x)$ の証明法は？`,
+        back: R`定数分離：$f(x)=a$ の形にし、曲線 $y=f(x)$ と水平線 $y=a$ の共有点の個数を数える。
+不等式：$h(x)=f(x)-g(x)$ とおき、指定区間における $h(x)$ の最小値 $>0$ を示す。`,
+        note: R`文字 $a$ が1次のときに定数分離が非常に有効。`,
+        hint: R`水平線 $y=a$ を上下に動かして交点を見る`
+      },
+      {
+        id: 'd11', chapter: 'diff', section: '§7【研究】除法への応用',
+        title: '$(x-\alpha)^2$ で割った余りと割り切れる条件',
+        front: R`多項式 $f(x)$ を $(x-\alpha)^2$ で割ったときの余りと、割り切れる条件は？`,
+        back: R`$$\text{余り} = f'(\alpha)(x-\alpha) + f(\alpha)$$
+$$f(x) \text{ が } (x-\alpha)^2 \text{ で割り切れる} \Longleftrightarrow f(\alpha) = f'(\alpha) = 0$$`,
+        note: R`$f(x)=(x-\alpha)^2 Q(x)+ax+b$ の両辺を $x$ で微分して $x=\alpha$ を代入すると導ける。`,
+        hint: R`もとの式と微分した式の両方に $x=\alpha$ を代入`
+      },
+      {
+        id: 'd12', chapter: 'diff', section: '§7【研究】除法への応用',
+        title: '曲線の接線と方程式の重解',
+        front: R`曲線 $y=f(x)$ と直線 $y=px+q$ が点 $(\alpha, f(\alpha))$ で接するための、方程式を用いた言い換えは？`,
+        back: R`$$\text{方程式 } f(x)-(px+q)=0 \text{ が } x=\alpha \text{ を重解にもつ}$$`,
+        note: R`3次関数の別の接点を求めるとき、3次方程式の解と係数の関係（$-1+\beta+\beta = \dots$）を使うと計算が圧倒的に速い。`,
+        hint: R`接する $\iff$ 差の式が $(x-\alpha)^2$ を因数にもつ`
+      },
+
+      // === 第Ⅶ章 積分法 (10) ===
+      {
+        id: 'i1', chapter: 'int', section: '§1 不定積分と定積分',
+        title: 'べき乗の不定積分',
+        front: R`$\int x^n\,dx$ および $\int (x+a)^n\,dx$（$n$ は0以上の整数）の公式は？`,
+        back: R`$$\int x^n\,dx = \frac{x^{n+1}}{n+1}+C, \quad \int (x+a)^n\,dx = \frac{(x+a)^{n+1}}{n+1}+C$$`,
+        note: R`$C$ は積分定数。不定積分では $C$ の書き忘れに注意。`,
+        hint: R`次数を1つ上げて、新しい次数で割る`
+      },
+      {
+        id: 'i2', chapter: 'int', section: '§1 不定積分と定積分',
+        title: '定積分の定義と基本性質',
+        front: R`$\int_a^b f(x)\,dx$ の計算式と、積分区間に関する4つの性質は？`,
+        back: R`$$\int_a^b f(x)\,dx = \left[F(x)\right]_a^b = F(b)-F(a)$$
+$$\int_a^a f(x)\,dx = 0,\quad \int_a^b f(x)\,dx = -\int_b^a f(x)\,dx,\quad \int_a^b f(x)\,dx = \int_a^c f(x)\,dx + \int_c^b f(x)\,dx$$`,
+        note: R`上端と下端を入れ替えると符号が反転する。定積分の値は積分変数（$x$ か $t$ か）によらない。`,
+        hint: R`上端を代入した値から下端を代入した値を引く`
+      },
+      {
+        id: 'i3', chapter: 'int', section: '§2 定積分と面積',
+        title: '曲線と x 軸、2曲線間の面積',
+        front: R`区間 $a\le x\le b$ で $f(x)\ge g(x)$ のとき、2曲線 $y=f(x), y=g(x)$ と $x=a, x=b$ で囲まれた面積 $S$ は？`,
+        back: R`$$S = \int_a^b \{f(x) - g(x)\}\,dx$$`,
+        note: R`「上側の関数 $-$ 下側の関数」を左端から右端まで積分する。途中で上下が入れ替わるときは区間を分けて積分する。`,
+        hint: R`常に（上の式）$-$（下の式）`
+      },
+      {
+        id: 'i4', chapter: 'int', section: '§3 1/6公式',
+        title: '$-\\frac{1}{6}(\\beta-\\alpha)^3$ の公式',
+        front: R`$\int_\alpha^\beta (x-\alpha)(x-\beta)\,dx$ の値と、2次関数で囲まれる面積 $S$ の公式は？`,
+        back: R`$$\int_\alpha^\beta (x-\alpha)(x-\beta)\,dx = -\frac{1}{6}(\beta-\alpha)^3$$
+$$S = \frac{|a|}{6}(\beta-\alpha)^3 \quad (\alpha < \beta)$$`,
+        note: R`放物線 $y=ax^2+\dots$ と $x$ 軸、放物線と直線、2つの放物線（$a$ は $x^2$ の係数の差）で囲まれる面積にすべて使える。`,
+        hint: R`積分区間が2解 $\alpha, \beta$ に一致するときだけ使える`
+      },
+      {
+        id: 'i5', chapter: 'int', section: '§4 3次関数の面積',
+        title: '3次関数と接線で囲まれる面積（1/12公式）',
+        front: R`$\int_\alpha^\beta (x-\alpha)(x-\beta)^2\,dx$ の公式は？（3次関数と接線で囲まれた面積）`,
+        back: R`$$\int_\alpha^\beta (x-\alpha)(x-\beta)^2\,dx = \frac{1}{12}(\beta-\alpha)^4$$`,
+        note: R`3次曲線 $y=ax^3+\dots$ と接線で囲まれた面積は $S = \frac{|a|}{12}(\beta-\alpha)^4$（$\alpha<\beta$）。計算検算にも非常に便利。`,
+        hint: R`分母が12で、$(\beta-\alpha)$ の4乗`
+      },
+      {
+        id: 'i6', chapter: 'int', section: '§5 定積分の計算',
+        title: '偶関数と奇関数の定積分',
+        front: R`積分区間が $[-a, a]$ のとき、偶関数 $f(-x)=f(x)$ と奇関数 $f(-x)=-f(x)$ の定積分はどう簡単になるか？`,
+        back: R`$$\text{偶関数：}\int_{-a}^a f(x)\,dx = 2\int_0^a f(x)\,dx, \quad \text{奇関数：}\int_{-a}^a f(x)\,dx = 0$$`,
+        note: R`$x^{2n}$ と定数項は偶関数、$x^{2n+1}$ は奇関数。積分区間が $-a$ から $a$ ならまず奇数の次数をすべて消す。`,
+        hint: R`奇数乗は0になり、偶数乗は0から $a$ の2倍`
+      },
+      {
+        id: 'i7', chapter: 'int', section: '§5 定積分の計算',
+        title: '絶対値記号を含む関数の積分',
+        front: R`$\int_0^2 |x^2-1|\,dx$ のような絶対値を含む定積分はどう計算するか？`,
+        back: R`絶対値の中身の正負で積分区間を分割して絶対値記号を外す。
+例：$\int_0^2 |x^2-1|\,dx = \int_0^1 -(x^2-1)\,dx + \int_1^2 (x^2-1)\,dx$`,
+        note: R`定積分の区間内に積分変数と別の文字 $x$ が入っている場合（例：$\int_0^2 t|t-x|\,dt$）も、$t$ の値と $x$ の大小で区間 $[0, x]$ と $[x, 2]$ に分ける。`,
+        hint: R`中身が0になる点（境界）で区間を分ける`
+      },
+      {
+        id: 'i8', chapter: 'int', section: '§5 定積分の計算',
+        title: '未知関数の定積分を含む等式',
+        front: R`$f(x) = 3x^2 - x + \int_0^2 f(t)\,dt$ のように、右辺に定数の定積分を含む等式の解き方は？`,
+        back: R`$$\int_0^2 f(t)\,dt = a \text{（定数）とおいて } f(x) \text{ を表し、元の定積分に代入して } a \text{ を求める}$$`,
+        note: R`上下端が定数（例：$0$ と $2$）の定積分は「定数」になることがポイント。`,
+        hint: R`定積分全体を1つの文字 $a$ でおきかえる`
+      },
+      {
+        id: 'i9', chapter: 'int', section: '§6 微分・積分総合',
+        title: '微分と積分の関係（微積分の基本定理）',
+        front: R`$a$ が定数のとき、$\frac{d}{dx}\int_a^x f(t)\,dt$ は何に等しいか？`,
+        back: R`$$\frac{d}{dx}\int_a^x f(t)\,dt = f(x)$$`,
+        note: R`原始関数を $F(t)$ とすると $\int_a^x f(t)\,dt = F(x)-F(a)$ であり、$x$ で微分すると定数 $F(a)$ が消えて $F'(x)=f(x)$ となる。`,
+        hint: R`積分してから微分すると元の関数に戻る（$t$ が $x$ に変わる）`
+      },
+      {
+        id: 'i10', chapter: 'int', section: '§6 微分・積分総合',
+        title: '積分区間に $x$ を含む等式の2ステップ解法',
+        front: R`$\int_a^x f(t)\,dt = x^2 - x - 2$ のような等式から定数 $a$ と関数 $f(x)$ を求める手順は？`,
+        back: R`① 両辺に $x = a$ を代入する（左辺 $= 0$ を利用して $a$ を求める）。
+② 両辺を $x$ で微分する（左辺 $= f(x)$ となる）。`,
+        note: R`例題6では $0=a^2-a-2$ より $a=-1, 2$、微分より $f(x)=2x-1$。`,
+        hint: R`「$x=a$ 代入」と「両辺を $x$ で微分」の2点セット`
+      },
+
+      // === 第Ⅷ章 数列 (15) ===
+      {
+        id: 's1', chapter: 'seq', section: '§1 等差数列',
+        title: '等差数列の一般項・等差中項・和',
+        front: R`初項 $a$、公差 $d$ の等差数列の一般項 $a_n$、和 $S_n$、および $a,b,c$ が等差数列をなす条件は？`,
+        back: R`$$a_n = a + (n-1)d, \quad S_n = \frac{1}{2}n(a_1+a_n) = \frac{1}{2}n\{2a+(n-1)d\}$$
+$$\text{等差中項：} a + c = 2b$$`,
+        note: R`和は「$\frac{1}{2}\times(\text{項数})\times(\text{初項}+\text{末項})$」で覚えると忘れにくい。`,
+        hint: R`公差 $d$ を足す回数は $(n-1)$ 回`
+      },
+      {
+        id: 's2', chapter: 'seq', section: '§2 等比数列',
+        title: '等比数列の一般項・等比中項・和',
+        front: R`初項 $a$、公比 $r$ の等比数列の一般項 $a_n$、和 $S_n$、および $a,b,c$ ($abc\neq 0$) が等比数列をなす条件は？`,
+        back: R`$$a_n = ar^{n-1}, \quad S_n = \begin{cases} \frac{a(1-r^n)}{1-r} = \frac{a(r^n-1)}{r-1} & (r \neq 1) \\ na & (r = 1) \end{cases}$$
+$$\text{等比中項：} ac = b^2$$`,
+        note: R`文字 $r$ が1になる可能性があるときは $r=1$ と $r\neq 1$ の場合分けを忘れないこと。`,
+        hint: R`和の公式は $r=1$ の場合分けに注意`
+      },
+      {
+        id: 's3', chapter: 'seq', section: '§3 Σ記号と和',
+        title: '代表的な和の公式（Σ公式 4つ）',
+        front: R`$\sum_{k=1}^n 1,\ \sum_{k=1}^n k,\ \sum_{k=1}^n k^2,\ \sum_{k=1}^n k^3$ の公式は？`,
+        back: R`$$\sum_{k=1}^n 1 = n, \quad \sum_{k=1}^n k = \frac{1}{2}n(n+1)$$
+$$\sum_{k=1}^n k^2 = \frac{1}{6}n(n+1)(2n+1), \quad \sum_{k=1}^n k^3 = \left\{\frac{1}{2}n(n+1)\right\}^2$$`,
+        note: R`注意：$\sum a_k b_k \neq (\sum a_k)(\sum b_k)$。また $\sum_{k=1}^n c = nc$（定数 $c$ を $n$ 回足すので $c$ ではなく $nc$）。`,
+        hint: R`$k^3$ の和は $k$ の和の2乗になる`
+      },
+      {
+        id: 's4', chapter: 'seq', section: '§3 Σ記号と和',
+        title: '(等差)×(等比) の数列の和',
+        front: R`$S_n = 1 + 2r + 3r^2 + \cdots + nr^{n-1}$ ($r\neq 1$) のような「等差 $\times$ 等比」の和の求め方は？`,
+        back: R`$$S_n - r S_n \text{ を計算する（1つずらして引く）}$$`,
+        note: R`引いた結果の $(1-r)S_n = (1+r+r^2+\cdots+r^{n-1}) - nr^n$ のカッコ内を等比数列の和の公式でまとめる。`,
+        hint: R`公比 $r$ を掛けて1項ずらして引く`
+      },
+      {
+        id: 's5', chapter: 'seq', section: '§4 階差数列',
+        title: '階差数列を用いた一般項の求め方',
+        front: R`数列 $\{a_n\}$ の階差数列を $\{b_n\}$（$b_n = a_{n+1}-a_n$）とするとき、$a_n$ を求める公式と注意点は？`,
+        back: R`$$a_n = a_1 + \sum_{k=1}^{n-1} b_k \quad (n \ge 2)$$`,
+        note: R`$\sum$ の上端が $n-1$ になることと、$n\ge 2$ で求めた式に $n=1$ を代入して $a_1$ と一致するか必ず確認すること。`,
+        hint: R`上端は $n-1$、$n\ge 2$ の条件と $n=1$ の確認が必須`
+      },
+      {
+        id: 's6', chapter: 'seq', section: '§4 階差数列',
+        title: '階差を用いた和（部分分数分解・有理化）',
+        front: R`$\sum_{k=1}^n \frac{1}{k(k+1)}$ や $\sum_{k=1}^n \frac{1}{\sqrt{k}+\sqrt{k+1}}$ の和の求め方は？`,
+        back: R`$$\frac{1}{k(k+1)} = \frac{1}{k} - \frac{1}{k+1}, \quad \frac{1}{\sqrt{k}+\sqrt{k+1}} = \sqrt{k+1}-\sqrt{k}$$
+$f(k+1)-f(k)$ の形にすると途中がすべて打ち消し合い、$f(n+1)-f(1)$ が残る。`,
+        note: R`$\sum_{k=1}^n k(k+1) = \frac{1}{3}\sum_{k=1}^n \{k(k+1)(k+2)-(k-1)k(k+1)\} = \frac{1}{3}n(n+1)(n+2)$ も同じ原理。`,
+        hint: R`差の形を作ってドミノ倒しで消す`
+      },
+      {
+        id: 's7', chapter: 'seq', section: '§5 和と一般項',
+        title: '和 $S_n$ と一般項 $a_n$ の関係',
+        front: R`初項から第 $n$ 項までの和 $S_n$ が与えられたとき、一般項 $a_n$ を求める式と注意点は？`,
+        back: R`$$a_1 = S_1, \quad a_n = S_n - S_{n-1} \ (n \ge 2)$$`,
+        note: R`$S_0$ は定義されていないため、$a_1 = S_1 - S_0$ としてはいけない。$n\ge 2$ で求めた式が $n=1$ でも成り立つか必ず確認する。`,
+        hint: R`$n=1$ は $S_1$ で別に求め、$n\ge 2$ の式と一致するか確認`
+      },
+      {
+        id: 's8', chapter: 'seq', section: '§5 格子点の個数',
+        title: '領域に含まれる格子点の個数',
+        front: R`座標平面上の領域 $D$ に含まれる格子点（$x, y$ 座標がともに整数）の個数を数える手順は？`,
+        back: R`直線 $x=k$（または $y=k$）上にある格子点の個数 $N(k)$ を $k$ の式で表し、$\sum_{k=m}^n N(k)$ を計算する。`,
+        note: R`$y=0, 1, 2, \dots, M$ のとき個数は $M+1$ 個（$0$ の分 $+1$ を忘れない）。`,
+        hint: R`縦線 $x=k$ で切って、その上の点の数を $\sum$ する`
+      },
+      {
+        id: 's9', chapter: 'seq', section: '§6 群数列',
+        title: '群数列の攻略ポイント',
+        front: R`群数列で「ある項が第何項か」「第100項は何か」を求めるときの基本方針は？`,
+        back: R`$$\text{第 } n \text{ 群の末項は、初項から数えて } \sum_{k=1}^n (\text{第 } k \text{ 群の項数}) \text{ 番目の項}$$`,
+        note: R`第 $N$ 群に含まれる条件は「$(\text{第 } N-1 \text{ 群までの項数}) < (\text{番号}) \le (\text{第 } N \text{ 群までの項数})$」の不等式で求める。`,
+        hint: R`各群の「末項」が通算何番目かを $\sum$ で出す`
+      },
+      {
+        id: 's10', chapter: 'seq', section: '§7 漸化式(1)',
+        title: '2項間漸化式：$a_{n+1}=pa_n+q$ 型',
+        front: R`漸化式 $a_{n+1} = pa_n + q$ ($p\neq 0, p\neq 1$) の解法は？`,
+        back: R`特性方程式 $\alpha = p\alpha + q$ を解き、$a_{n+1} - \alpha = p(a_n - \alpha)$ に変形する。
+数列 $\{a_n - \alpha\}$ は初項 $a_1-\alpha$、公比 $p$ の等比数列。`,
+        note: R`また $a_{n+1}=a_n+f(n)$ 型は階差数列なので $a_n = a_1 + \sum_{k=1}^{n-1} f(k)$ ($n\ge 2$)。`,
+        hint: R`$a_{n+1}$ と $a_n$ を $\alpha$ に置き換えた特性方程式を解く`
+      },
+      {
+        id: 's11', chapter: 'seq', section: '§7 漸化式(1)',
+        title: '2項間漸化式：$a_{n+1}=pa_n+qr^n$ 型',
+        front: R`漸化式 $a_{n+1} = pa_n + qr^n$ ($p\neq 1, q\neq 0, r\neq 0$) の解法は？`,
+        back: R`両辺を $r^{n+1}$ で割り、$b_n = \frac{a_n}{r^n}$ とおくと、$b_{n+1} = \frac{p}{r}b_n + \frac{q}{r}$ の特性方程式型に帰着する。`,
+        note: R`$p=r$ のときは $b_{n+1}=b_n+\frac{q}{r}$ となり等差数列になる。`,
+        hint: R`両辺を $r^{n+1}$ で割って添え字を揃える`
+      },
+      {
+        id: 's12', chapter: 'seq', section: '§8 漸化式(2)',
+        title: '2項間漸化式：$a_{n+1}=pa_n+qn+r$ 型 / $f(n)a_n$ 型',
+        front: R`$a_{n+1}=pa_n+qn+r$ 型と $a_{n+1}=\frac{n+1}{n}a_n$ 型（$f(n)a_n$型）の解法は？`,
+        back: R`$qn+r$ 型：$a_{n+1}-\alpha(n+1)-\beta = p(a_n-\alpha n-\beta)$ と変形するか、番号を1つずらした式を引いて階差に帰着させる。
+$f(n)a_n$ 型：$a_n = \frac{f(n-1)}{1}\cdots a_1$ と辺々掛けるか、両辺を $n+1$ で割って $\frac{a_{n+1}}{n+1}=\frac{a_n}{n}$ にする。`,
+        note: R`階差をとる解法（解答2）は計算ミスが少なく汎用的。`,
+        hint: R`1次式型は $a_{n+2}-a_{n+1}$ で $n$ を消すこともできる`
+      },
+      {
+        id: 's13', chapter: 'seq', section: '§9 漸化式(3)',
+        title: '3項間漸化式：$a_{n+2}-pa_{n+1}+qa_n=0$',
+        front: R`3項間漸化式 $a_{n+2}-pa_{n+1}+qa_n=0$ の解法は？（異なる2解のとき／重解のとき）`,
+        back: R`特性方程式 $t^2-pt+q=0$ の2解を $\alpha, \beta$ とすると：
+$$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1} = \alpha(a_{n+1}-\beta a_n)$$`,
+        note: R`$\alpha\neq\beta$ なら2式から $a_{n+1}$ を消去して $a_n$ を求める。重解 $\alpha=\beta$ なら $a_{n+1}-\alpha a_n = c\alpha^{n-1}$ となり、両辺を $\alpha^{n+1}$ で割る。`,
+        hint: R`$a_{n+2}, a_{n+1}, a_n$ を $t^2, t, 1$ においた2次方程式を解く`
+      },
+      {
+        id: 's14', chapter: 'seq', section: '§10・11 漸化式(4)(5)',
+        title: '連立漸化式と分数漸化式',
+        front: R`連立漸化式 $\begin{cases} a_{n+1}=pa_n+qb_n \\ b_{n+1}=ra_n+sb_n \end{cases}$ と分数漸化式 $a_{n+1}=\frac{a_n}{a_n+2}$ の解法は？`,
+        back: R`連立：対称なら和・差をとる。一般には $a_{n+1}+kb_{n+1}=\lambda(a_n+kb_n)$ を作るか、$b_n$ を消去して3項間漸化式にする。
+分数（定数項 $0$）：逆数をとり $b_n = \frac{1}{a_n}$ とおくと 2項間漸化式になる。`,
+        note: R`一般の分数漸化式では $a_1, a_2, a_3, \dots$ を計算して一般項を推測し、数学的帰納法で証明するのも定石。`,
+        hint: R`分子・分母に定数項がなければ逆数をとる`
+      },
+      {
+        id: 's15', chapter: 'seq', section: '§12・13 数学的帰納法',
+        title: '数学的帰納法の基本と応用パターン',
+        front: R`すべての自然数 $n$ で命題 $P$ が成り立つことを示す基本手順と、3項間漸化式での変形パターンは？`,
+        back: R`基本：[Ⅰ] $n=1$ のとき成立。[Ⅱ] $n=k$ で仮定し、$n=k+1$ での成立を示す。
+3項間：[Ⅰ] $n=1, 2$ のとき成立。[Ⅱ] $n=k, k+1$ で仮定し、$n=k+2$ での成立を示す。`,
+        note: R`「$n\ge 5$ のすべての整数」なら [Ⅰ] は $n=5$ から始める。不等式の証明では「左辺 $-$ 右辺 $>0$」の中で帰納法の仮定を使う。`,
+        hint: R`前の2つから次が決まるときは $n=1,2$ と $n=k,k+1$ を使う`
+      }
+    ];
+
+    const QUIZZES = [
+      // 三角関数 (6)
+      {
+        id: 'q_t1', chapter: 'trig', relatedCardId: 't2',
+        question: R`半径 $r=4$、中心角 $\theta=\frac{\pi}{3}$ の扇形の面積 $S$ はどれか？`,
+        choices: [R`$\frac{4}{3}\pi$`, R`$\frac{8}{3}\pi$`, R`$\frac{16}{3}\pi$`, R`$8\pi$`],
+        answerIndex: 1,
+        explanation: R`扇形の面積公式 $S = \frac{1}{2}r^2\theta$ より、$S = \frac{1}{2}\cdot 4^2 \cdot \frac{\pi}{3} = \frac{8}{3}\pi$。`
+      },
+      {
+        id: 'q_t2', chapter: 'trig', relatedCardId: 't6',
+        question: R`$\sin\left(\theta + \frac{\pi}{2}\right)$ と $\cos(\theta + \pi)$ の組み合わせとして正しいものはどれか？`,
+        choices: [
+          R`$\cos\theta$ と $-\cos\theta$`,
+          R`$-\cos\theta$ と $\cos\theta$`,
+          R`$\cos\theta$ と $\sin\theta$`,
+          R`$-\sin\theta$ と $-\cos\theta$`
+        ],
+        answerIndex: 0,
+        explanation: R`$\sin(\theta+\frac{\pi}{2})=\cos\theta$、$\cos(\theta+\pi)=-\cos\theta$ です。`
+      },
+      {
+        id: 'q_t3', chapter: 'trig', relatedCardId: 't8',
+        question: R`$\cos 2\alpha$ の表現として**誤っている**ものはどれか？`,
+        choices: [
+          R`$\cos^2\alpha - \sin^2\alpha$`,
+          R`$1 - 2\sin^2\alpha$`,
+          R`$2\cos^2\alpha - 1$`,
+          R`$1 - 2\cos^2\alpha$`
+        ],
+        answerIndex: 3,
+        explanation: R`正しいのは $2\cos^2\alpha - 1$ です。$1 - 2\cos^2\alpha$ は $-\cos 2\alpha$ になります。`
+      },
+      {
+        id: 'q_t4', chapter: 'trig', relatedCardId: 't9',
+        question: R`半角の公式 $\sin^2\frac{\alpha}{2}$ に等しいものはどれか？`,
+        choices: [
+          R`$\frac{1+\cos\alpha}{2}$`,
+          R`$\frac{1-\cos\alpha}{2}$`,
+          R`$\frac{1-\sin\alpha}{2}$`,
+          R`$\frac{1-\cos 2\alpha}{2}$`
+        ],
+        answerIndex: 1,
+        explanation: R`$\sin^2\frac{\alpha}{2} = \frac{1-\cos\alpha}{2}$ です（$\cos^2$ がプラス、$\sin^2$ がマイナス）。`
+      },
+      {
+        id: 'q_t5', chapter: 'trig', relatedCardId: 't13',
+        question: R`$\sin\theta - \sqrt{3}\cos\theta$ を合成した式はどれか？`,
+        choices: [
+          R`$2\sin\left(\theta - \frac{\pi}{3}\right)$`,
+          R`$2\sin\left(\theta + \frac{\pi}{3}\right)$`,
+          R`$2\sin\left(\theta - \frac{\pi}{6}\right)$`,
+          R`$\sqrt{2}\sin\left(\theta - \frac{\pi}{3}\right)$`
+        ],
+        answerIndex: 0,
+        explanation: R`点 $(1, -\sqrt{3})$ は原点からの距離が $2$、角が $-\frac{\pi}{3}$ なので $2\sin(\theta - \frac{\pi}{3})$。`
+      },
+      {
+        id: 'q_t6', chapter: 'trig', relatedCardId: 't11',
+        question: R`2直線 $y=3x$ と $y=\frac{1}{2}x+1$ のなす角 $\theta$ ($0<\theta<\frac{\pi}{2}$) はいくらか？`,
+        choices: [R`$\frac{\pi}{6}$`, R`$\frac{\pi}{4}$`, R`$\frac{\pi}{3}$`, R`$\frac{\pi}{2}$`],
+        answerIndex: 1,
+        explanation: R`$\tan\theta = \left|\frac{3 - \frac{1}{2}}{1 + 3\cdot\frac{1}{2}}\right| = \frac{5/2}{5/2} = 1$ より $\theta = \frac{\pi}{4}$。`
+      },
+
+      // 微分法 (6)
+      {
+        id: 'q_d1', chapter: 'diff', relatedCardId: 'd1',
+        question: R`微分係数 $f'(a)$ が図形的に表すものはどれか？`,
+        choices: [
+          R`点 $(a, f(a))$ と原点を結ぶ直線の傾き`,
+          R`点 $(a, f(a))$ における接線の傾き`,
+          R`区間 $[0, a]$ における面積`,
+          R`$f(x)=0$ の解の個数`
+        ],
+        answerIndex: 1,
+        explanation: R`$f'(a) = \lim_{h\to 0}\frac{f(a+h)-f(a)}{h}$ は曲線 $y=f(x)$ 上の点 $(a, f(a))$ における接線の傾きです。`
+      },
+      {
+        id: 'q_d2', chapter: 'diff', relatedCardId: 'd5',
+        question: R`「$f(a)$ が極値 $\Longrightarrow f'(a)=0$」について正しい記述はどれか？`,
+        choices: [
+          R`逆もつねに成り立つ`,
+          R`逆は一般には成り立たない（反例：$f(x)=x^3$ の $x=0$）`,
+          R`$f'(a)=0$ なら必ず極大値になる`,
+          R`多項式では極値は存在しない`
+        ],
+        answerIndex: 1,
+        explanation: R`$f(x)=x^3$ は $f'(0)=0$ ですが、$x=0$ の前後で $f'(x)=3x^2>0$ のまま符号が変わらないため極値ではありません。`
+      },
+      {
+        id: 'q_d3', chapter: 'diff', relatedCardId: 'd7',
+        question: R`3次関数 $f(x)$ が極値をもつための条件として正しいものはどれか？`,
+        choices: [
+          R`2次方程式 $f'(x)=0$ の判別式 $D > 0$`,
+          R`2次方程式 $f'(x)=0$ の判別式 $D \ge 0$`,
+          R`2次方程式 $f'(x)=0$ の判別式 $D < 0$`,
+          R`$f(0)=0$`
+        ],
+        answerIndex: 0,
+        explanation: R`3次関数が極値をもつ $\iff f'(x)=0$ が異なる2つの実数解をもつ $\iff D > 0$ です。`
+      },
+      {
+        id: 'q_d4', chapter: 'diff', relatedCardId: 'd9',
+        question: R`3次方程式 $f(x)=0$ が異なる3つの実数解をもつための必要十分条件は？`,
+        choices: [
+          R`$f(x)$ が極値をもち、$(\text{極大値})\cdot(\text{極小値}) > 0$`,
+          R`$f(x)$ が極値をもち、$(\text{極大値})\cdot(\text{極小値}) = 0$`,
+          R`$f(x)$ が極値をもち、$(\text{極大値})\cdot(\text{極小値}) < 0$`,
+          R`$f(x)$ が極値をもたない`
+        ],
+        answerIndex: 2,
+        explanation: R`極大値が正、極小値が負（異符号 $\iff$ 積 $<0$）のとき、グラフが $x$ 軸と3回交わります。`
+      },
+      {
+        id: 'q_d5', chapter: 'diff', relatedCardId: 'd11',
+        question: R`多項式 $f(x)$ が $(x-\alpha)^2$ で割り切れるための条件はどれか？`,
+        choices: [
+          R`$f(\alpha)=0$ のみ`,
+          R`$f'(\alpha)=0$ のみ`,
+          R`$f(\alpha)=0$ かつ $f'(\alpha)=0$`,
+          R`$f(\alpha) + f'(\alpha) = 0$`
+        ],
+        answerIndex: 2,
+        explanation: R`$(x-\alpha)^2$ で割った余りが $f'(\alpha)(x-\alpha)+f(\alpha)$ なので、余りが恒等的に0になる条件は $f(\alpha)=f'(\alpha)=0$ です。`
+      },
+      {
+        id: 'q_d6', chapter: 'diff', relatedCardId: 'd3',
+        question: R`曲線 $y=x^3-2x^2$ 上の点 $(1, -1)$ における接線の方程式は？`,
+        choices: [R`$y = -x$`, R`$y = x - 2$`, R`$y = -2x + 1$`, R`$y = 3x - 4$`],
+        answerIndex: 0,
+        explanation: R`$y' = 3x^2-4x$ より $x=1$ のとき傾き $3-4=-1$。よって $y-(-1) = -1(x-1) \Rightarrow y = -x$。`
+      },
+
+      // 積分法 (6)
+      {
+        id: 'q_i1', chapter: 'int', relatedCardId: 'i4',
+        question: R`放物線 $y=3x^2-6x$ と $x$ 軸で囲まれた図形の面積 $S$ はいくらか？`,
+        choices: [R`$2$`, R`$4$`, R`$6$`, R`$8$`],
+        answerIndex: 1,
+        explanation: R`交点は $x=0, 2$。1/6公式より $S = \frac{|3|}{6}(2-0)^3 = \frac{1}{2}\cdot 8 = 4$。`
+      },
+      {
+        id: 'q_i2', chapter: 'int', relatedCardId: 'i5',
+        question: R`定積分 $\int_\alpha^\beta (x-\alpha)(x-\beta)^2\,dx$ の公式はどれか？`,
+        choices: [
+          R`$-\frac{1}{6}(\beta-\alpha)^3$`,
+          R`$\frac{1}{6}(\beta-\alpha)^4$`,
+          R`$\frac{1}{12}(\beta-\alpha)^4$`,
+          R`$-\frac{1}{12}(\beta-\alpha)^4$`
+        ],
+        answerIndex: 2,
+        explanation: R`3次関数と接線の面積で頻出の公式は $\int_\alpha^\beta (x-\alpha)(x-\beta)^2\,dx = \frac{1}{12}(\beta-\alpha)^4$ です。`
+      },
+      {
+        id: 'q_i3', chapter: 'int', relatedCardId: 'i6',
+        question: R`$\int_{-2}^2 (5x^4 - 3x^3 - 6x^2 + 8x - 4)\,dx$ を計算するとき、0になる項はどれか？`,
+        choices: [
+          R`$5x^4 - 6x^2 - 4$`,
+          R`$-3x^3 + 8x$`,
+          R`$-4$ のみ`,
+          R`すべての項`
+        ],
+        answerIndex: 1,
+        explanation: R`積分区間が $[-2, 2]$ で対称なので、奇関数である $-3x^3 + 8x$ の定積分が $0$ になります。`
+      },
+      {
+        id: 'q_i4', chapter: 'int', relatedCardId: 'i9',
+        question: R`$\frac{d}{dx}\int_a^x f(t)\,dt$ ($a$ は定数) に等しいものはどれか？`,
+        choices: [R`$f(x) - f(a)$`, R`$f(x)$`, R`$f'(x)$`, R`$F(x)$`],
+        answerIndex: 1,
+        explanation: R`微積分の基本定理より、$\frac{d}{dx}\int_a^x f(t)\,dt = f(x)$ です。`
+      },
+      {
+        id: 'q_i5', chapter: 'int', relatedCardId: 'i10',
+        question: R`$\int_a^x f(t)\,dt = x^2 - x - 2$ が成り立つとき、定数 $a$ の値と $f(x)$ は？`,
+        choices: [
+          R`$a=-1, 2$ および $f(x)=2x-1$`,
+          R`$a=1, -2$ および $f(x)=2x-1$`,
+          R`$a=-1, 2$ および $f(x)=x^2-x-2$`,
+          R`$a=0$ および $f(x)=2x$`
+        ],
+        answerIndex: 0,
+        explanation: R`$x=a$ を代入して $a^2-a-2=0 \Rightarrow a=-1, 2$。両辺を $x$ で微分して $f(x)=2x-1$。`
+      },
+      {
+        id: 'q_i6', chapter: 'int', relatedCardId: 'i8',
+        question: R`$f(x) = 3x^2 - x + \int_0^2 f(t)\,dt$ を満たす $f(x)$ を求めるとき、最初に何をすべきか？`,
+        choices: [
+          R`両辺を $x$ で微分する`,
+          R`$\int_0^2 f(t)\,dt = a$（定数）とおく`,
+          R`$x=0$ と $x=2$ を代入する`,
+          R`1/6公式を使う`
+        ],
+        answerIndex: 1,
+        explanation: R`上下端が定数の定積分は定数になるため、$\int_0^2 f(t)\,dt = a$ とおいて $f(x)=3x^2-x+a$ を元の積分に代入します。`
+      },
+
+      // 数列 (6)
+      {
+        id: 'q_s1', chapter: 'seq', relatedCardId: 's3',
+        question: R`$\sum_{k=1}^n k^2$ の公式として正しいものはどれか？`,
+        choices: [
+          R`$\frac{1}{2}n(n+1)$`,
+          R`$\frac{1}{6}n(n+1)(2n+1)$`,
+          R`$\left\{\frac{1}{2}n(n+1)\right\}^2$`,
+          R`$\frac{1}{6}n(n-1)(2n-1)$`
+        ],
+        answerIndex: 1,
+        explanation: R`$\sum_{k=1}^n k^2 = \frac{1}{6}n(n+1)(2n+1)$ です。`
+      },
+      {
+        id: 'q_s2', chapter: 'seq', relatedCardId: 's5',
+        question: R`階差数列 $\{b_n\}$ ($b_n=a_{n+1}-a_n$) から $a_n$ を求める式 $a_n = a_1 + \sum_{k=1}^{n-1} b_k$ がそのまま使える範囲は？`,
+        choices: [R`$n \ge 1$`, R`$n \ge 2$`, R`$n \ge 3$`, R`$n = 1$ のみ`],
+        answerIndex: 1,
+        explanation: R`$\sum_{k=1}^{n-1}$ は $n \ge 2$ で定義されるため、まず $n \ge 2$ で求め、その後 $n=1$ のときも成り立つか確認します。`
+      },
+      {
+        id: 'q_s3', chapter: 'seq', relatedCardId: 's7',
+        question: R`和 $S_n = 2^n$ ($n=1,2,3,\dots$) が与えられたとき、$a_1$ の正しい求め方は？`,
+        choices: [
+          R`$a_1 = S_1 - S_0 = 2 - 1 = 1$`,
+          R`$a_1 = S_1 = 2$`,
+          R`$a_1 = S_2 - S_1 = 2$`,
+          R`$a_1 = 0$`
+        ],
+        answerIndex: 1,
+        explanation: R`$S_0$ は定義されていないので、必ず $a_1 = S_1 = 2$ で求めます（この例では $a_1=2$, $n\ge 2$ で $a_n=2^{n-1}$ となり $n=1$ とは一致しません）。`
+      },
+      {
+        id: 'q_s4', chapter: 'seq', relatedCardId: 's10',
+        question: R`漸化式 $a_1=1,\ a_{n+1}=2a_n+3$ の特性方程式 $\alpha = 2\alpha+3$ の解と、変形後の式は？`,
+        choices: [
+          R`$\alpha=-3,\quad a_{n+1}+3 = 2(a_n+3)$`,
+          R`$\alpha=3,\quad a_{n+1}-3 = 2(a_n-3)$`,
+          R`$\alpha=-1,\quad a_{n+1}+1 = 2(a_n+1)$`,
+          R`$\alpha=-3,\quad a_{n+1}-3 = 2(a_n-3)$`
+        ],
+        answerIndex: 0,
+        explanation: R`$\alpha = 2\alpha+3$ より $\alpha=-3$。$a_{n+1}-\alpha = 2(a_n-\alpha)$ に代入して $a_{n+1}+3 = 2(a_n+3)$。`
+      },
+      {
+        id: 'q_s5', chapter: 'seq', relatedCardId: 's11',
+        question: R`漸化式 $a_{n+1}=3a_n + 2^n$ を解くとき、両辺を何で割るのが定石か？`,
+        choices: [R`$2^n$`, R`$2^{n+1}$`, R`$3^n$`, R`$3^{n+1}$`],
+        answerIndex: 1,
+        explanation: R`右辺の指数部分 $2^n$ に合わせて、両辺を $2^{n+1}$ で割り $\frac{a_n}{2^n}=b_n$ とおきます。`
+      },
+      {
+        id: 'q_s6', chapter: 'seq', relatedCardId: 's13',
+        question: R`3項間漸化式 $a_{n+2}-5a_{n+1}+6a_n=0$ を解くための特性方程式はどれか？`,
+        choices: [
+          R`$t^2 + 5t + 6 = 0$`,
+          R`$t^2 - 5t + 6 = 0$`,
+          R`$t^2 - 5t - 6 = 0$`,
+          R`$5t^2 - 6t + 1 = 0$`
+        ],
+        answerIndex: 1,
+        explanation: R`$a_{n+2}, a_{n+1}, a_n$ を $t^2, t, 1$ で置き換えて $t^2-5t+6=0$（解 $t=2, 3$）を用います。`
+      }
+    ];
+
+    // === 状態管理（ユーザー認証・進捗＆手書きメモ保存） ===
+    const ACCOUNTS_KEY = 'math2b_accounts_v1';
+    const CURRENT_USER_KEY = 'math2b_current_user_v1';
+    const LEGACY_KEY = 'math2b_study_progress_v1';
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    let accounts = { guest: { passwordHash: '', progress: {}, strokes: [] } };
+    let currentUserId = 'guest';
+
+    try {
+      const savedAcc = localStorage.getItem(ACCOUNTS_KEY);
+      if (savedAcc) {
+        const parsed = JSON.parse(savedAcc);
+        if (parsed && typeof parsed === 'object') accounts = parsed;
+      } else {
+        const legacy = localStorage.getItem(LEGACY_KEY);
+        if (legacy) accounts.guest.progress = JSON.parse(legacy) || {};
+      }
+      if (!accounts.guest) accounts.guest = { passwordHash: '', progress: {}, strokes: [] };
+      const savedUid = localStorage.getItem(CURRENT_USER_KEY);
+      if (savedUid && accounts[savedUid]) currentUserId = savedUid;
+    } catch (e) {}
+
+    let progress = accounts[currentUserId].progress || {};
+
+    // ★公開時設定：GitHub Pages等で公開する際は、ここにSupabaseのURLとanon keyを記入してください
+    const SUPABASE_URL = 'https://bwpdilsfaizabnucwlth.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_05sZOeQ_c_Kc3k75mnYSKw_Grxq_0p1';
+    const cloudCfg = { url: SUPABASE_URL.trim(), key: SUPABASE_ANON_KEY.trim() };
+
+    function isCloudEnabled() {
+      return Boolean(cloudCfg.url && cloudCfg.url.startsWith('https://') && cloudCfg.key);
+    }
+
+    let sbClient = null;
+    let googleUser = null; // { id, email }
+
+    function initSupabaseClient() {
+      if (!isCloudEnabled() || typeof window.supabase === 'undefined') {
+        sbClient = null;
+        return null;
+      }
+      try {
+        sbClient = window.supabase.createClient(cloudCfg.url.replace(/\/$/, ''), cloudCfg.key);
+        return sbClient;
+      } catch (e) {
+        sbClient = null;
+        return null;
+      }
+    }
+
+    let cloudSyncTimer = null;
+    async function syncToCloudNow() {
+      if (!isCloudEnabled()) return;
+      if (googleUser && sbClient) {
+        try {
+          await sbClient.from('math2b_profiles').upsert({
+            user_id: googleUser.id,
+            email: googleUser.email || '',
+            progress: progress,
+            strokes: (typeof drawState !== 'undefined' && drawState.strokes) ? drawState.strokes : [],
+            updated_at: new Date().toISOString()
+          });
+        } catch (e) {}
+      }
+    }
+
+    function scheduleCloudSync() {
+      if (!isCloudEnabled() || !googleUser) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(syncToCloudNow, 600);
+    }
+
+    function persistAll() {
+      try {
+        accounts[currentUserId].progress = progress;
+        if (typeof drawState !== 'undefined') {
+          accounts[currentUserId].strokes = drawState.strokes || [];
+        }
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+        localStorage.setItem(CURRENT_USER_KEY, currentUserId);
+      } catch (e) {}
+      scheduleCloudSync();
+    }
+
+    function saveProgress() {
+      persistAll();
+    }
+
+    let state = {
+      activeTab: 'cards',
+      chapter: 'all',
+      reviewOnly: false,
+      cardOrder: CARDS.map((_, i) => i),
+      cardIdx: 0,
+      isFlipped: false,
+      redSheet: false,
+      searchQuery: '',
+      quizPool: [],
+      quizIdx: 0,
+      quizScore: 0,
+      quizAnswered: false
+    };
+
+    // === ユーティリティ ===
+    function texToReadable(tex) {
+      return tex
+        .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
+        .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+        .replace(/\\pi/g, 'π')
+        .replace(/\\theta/g, 'θ')
+        .replace(/\\alpha/g, 'α')
+        .replace(/\\beta/g, 'β')
+        .replace(/\\gamma/g, 'γ')
+        .replace(/\\pm/g, '±')
+        .replace(/\\mp/g, '∓')
+        .replace(/\\neq/g, '≠')
+        .replace(/\\le/g, '≦')
+        .replace(/\\ge/g, '≧')
+        .replace(/\\cdot/g, '·')
+        .replace(/\\times/g, '×')
+        .replace(/\^\\circ|\\circ/g, '°')
+        .replace(/\\sum/g, 'Σ')
+        .replace(/\\int/g, '∫')
+        .replace(/\\lim/g, 'lim')
+        .replace(/\\to/g, '→')
+        .replace(/\\Rightarrow|\\Longrightarrow/g, '⇒')
+        .replace(/\\iff|\\Longleftrightarrow/g, '⇔')
+        .replace(/\\sin/g, 'sin')
+        .replace(/\\cos/g, 'cos')
+        .replace(/\\tan/g, 'tan')
+        .replace(/\\text\{([^}]+)\}/g, '$1')
+        .replace(/\\left|\\right/g, '')
+        .replace(/\^\{([^}]+)\}/g, '^($1)')
+        .replace(/_\{([^}]+)\}/g, '_$1')
+        .replace(/[{}]/g, '');
+    }
+
+    function renderMathInString(html) {
+      const hasKatex = typeof katex !== 'undefined' && typeof katex.renderToString === 'function';
+      let out = html.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
+        if (hasKatex) {
+          try { return katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false }); } catch (e) {}
+        }
+        return '<div class="my-1 font-mono text-sm">' + texToReadable(tex.trim()) + '</div>';
+      });
+      out = out.replace(/\$([^$\n]+?)\$/g, (_, tex) => {
+        if (hasKatex) {
+          try { return katex.renderToString(tex.trim(), { displayMode: false, throwOnError: false }); } catch (e) {}
+        }
+        return '<span class="font-mono">' + texToReadable(tex.trim()) + '</span>';
+      });
+      return out;
+    }
+
+    function renderMath(el) {
+      if (!el) return;
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+      // まだ未変換の $...$ が残っている場合は直接変換（KaTeX またはフォールバック）
+      if (el.innerHTML.includes('$')) {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+          if (n.nodeValue && n.nodeValue.includes('$') && !n.parentElement.closest('.katex')) {
+            nodes.push(n);
+          }
+        }
+        nodes.forEach(node => {
+          const span = document.createElement('span');
+          span.innerHTML = renderMathInString(node.nodeValue);
+          node.parentNode.replaceChild(span, node);
+        });
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function getFilteredCardIndices() {
+      return state.cardOrder.filter(idx => {
+        const c = CARDS[idx];
+        if (state.chapter !== 'all' && c.chapter !== state.chapter) return false;
+        if (state.reviewOnly && progress[c.id] !== 'review') return false;
+        return true;
+      });
+    }
+
+    function updateHeaderBadge() {
+      const masteredCount = CARDS.filter(c => progress[c.id] === 'mastered').length;
+      document.getElementById('header-progress-badge').textContent = `習得 ${masteredCount} / ${CARDS.length}`;
+    }
+
+    // === タブ・章フィルター切替 ===
+    function setTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-white text-indigo-600 shadow-sm'
+          : 'tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900';
+      });
+      ['cards', 'quiz', 'sheet', 'progress'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'cards') renderFlashcard();
+      if (tab === 'sheet') renderSheet();
+      if (tab === 'progress') renderProgressView();
+    }
+
+    function setChapter(chap) {
+      state.chapter = chap;
+      state.cardIdx = 0;
+      state.isFlipped = false;
+      document.querySelectorAll('.chap-btn').forEach(btn => {
+        const active = btn.dataset.chapter === chap;
+        btn.className = active
+          ? 'chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-900 text-white'
+          : 'chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+      if (state.activeTab === 'cards') renderFlashcard();
+      if (state.activeTab === 'sheet') renderSheet();
+      if (state.activeTab === 'quiz') {
+        document.getElementById('quiz-start-panel').classList.remove('hidden');
+        document.getElementById('quiz-play-panel').classList.add('hidden');
+        document.getElementById('quiz-result-panel').classList.add('hidden');
+      }
+    }
+
+    // === 1. 暗記カード描画 ===
+    function renderFlashcard() {
+      const list = getFilteredCardIndices();
+      const stage = document.getElementById('flashcard-stage');
+      const controls = document.getElementById('flashcard-controls');
+      const empty = document.getElementById('flashcard-empty');
+
+      if (list.length === 0) {
+        stage.classList.add('hidden');
+        controls.classList.add('hidden');
+        empty.classList.remove('hidden');
+        document.getElementById('card-counter').textContent = '0 / 0';
+        document.getElementById('card-status-pill').textContent = '-';
+        return;
+      }
+
+      stage.classList.remove('hidden');
+      controls.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      if (state.cardIdx >= list.length) state.cardIdx = 0;
+      if (state.cardIdx < 0) state.cardIdx = list.length - 1;
+
+      const card = CARDS[list[state.cardIdx]];
+      const st = progress[card.id] || 'unseen';
+
+      document.getElementById('card-counter').textContent = `${state.cardIdx + 1} / ${list.length}`;
+      const pill = document.getElementById('card-status-pill');
+      if (st === 'mastered') {
+        pill.textContent = '覚えた！';
+        pill.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700';
+      } else if (st === 'review') {
+        pill.textContent = '要復習';
+        pill.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-rose-100 text-rose-700';
+      } else {
+        pill.textContent = '未学習';
+        pill.className = 'text-xs px-2.5 py-0.5 rounded-full font-medium bg-slate-100 text-slate-600';
+      }
+
+      const chapInfo = CHAPTERS[card.chapter];
+      const frontBadge = document.getElementById('card-front-badge');
+      frontBadge.textContent = `${chapInfo.name} ${card.section}`;
+      frontBadge.className = `text-xs font-bold px-2.5 py-1 rounded-lg ${chapInfo.badge}`;
+
+      document.getElementById('card-front-title').textContent = card.title;
+      document.getElementById('card-front-body').innerHTML = card.front;
+      document.getElementById('card-hint-text').textContent = '';
+      document.getElementById('card-hint-text').innerHTML = `ヒント：${card.hint}`;
+      document.getElementById('card-hint-text').classList.add('hidden');
+      document.getElementById('btn-show-hint').classList.remove('hidden');
+
+      document.getElementById('card-back-badge').textContent = `${card.title}（${card.section}）`;
+      document.getElementById('card-back-formula').innerHTML = card.back;
+      const diagEl = document.getElementById('card-back-diagram');
+      if (DIAGRAMS[card.id]) {
+        diagEl.innerHTML = DIAGRAMS[card.id];
+        diagEl.classList.remove('hidden');
+      } else {
+        diagEl.innerHTML = '';
+        diagEl.classList.add('hidden');
+      }
+      document.getElementById('card-back-note').innerHTML = card.note;
+
+      const inner = document.getElementById('flashcard-inner');
+      inner.classList.toggle('rotate-y-180', state.isFlipped);
+
+      renderMath(stage);
+      updateHeaderBadge();
+    }
+
+    function flipCard() {
+      state.isFlipped = !state.isFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', state.isFlipped);
+    }
+
+    function markCard(status) {
+      const list = getFilteredCardIndices();
+      if (list.length === 0) return;
+      const card = CARDS[list[state.cardIdx]];
+      progress[card.id] = status;
+      saveProgress();
+      showToast(status === 'mastered' ? '「覚えた！」に記録しました' : '「要復習」に追加しました');
+      state.isFlipped = false;
+      state.cardIdx = (state.cardIdx + 1) % Math.max(1, getFilteredCardIndices().length);
+      renderFlashcard();
+    }
+
+    // === 2. クイズ描画 ===
+    function startQuiz(limit) {
+      const pool = QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter);
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      state.quizPool = limit ? shuffled.slice(0, Math.min(limit, shuffled.length)) : shuffled;
+      state.quizIdx = 0;
+      state.quizScore = 0;
+      state.quizAnswered = false;
+
+      document.getElementById('quiz-start-panel').classList.add('hidden');
+      document.getElementById('quiz-result-panel').classList.add('hidden');
+      document.getElementById('quiz-play-panel').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quizPool[state.quizIdx];
+      state.quizAnswered = false;
+      document.getElementById('quiz-progress-text').textContent = `第 ${state.quizIdx + 1} 問 / ${state.quizPool.length}`;
+      document.getElementById('quiz-score-text').textContent = `正解 ${state.quizScore}`;
+
+      const chap = CHAPTERS[q.chapter];
+      const badge = document.getElementById('quiz-chap-badge');
+      badge.textContent = chap.name;
+      badge.className = `inline-block text-xs font-bold px-2.5 py-1 rounded-lg ${chap.badge}`;
+
+      document.getElementById('quiz-question-text').innerHTML = q.question;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+
+      const choicesEl = document.getElementById('quiz-choices');
+      choicesEl.innerHTML = '';
+      q.choices.forEach((choice, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-choice w-full text-left px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 transition text-sm sm:text-base font-medium flex items-center gap-3';
+        btn.innerHTML = `<span class="w-6 h-6 rounded-full bg-white border border-slate-300 text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span><span>${choice}</span>`;
+        btn.addEventListener('click', () => handleQuizAnswer(i));
+        choicesEl.appendChild(btn);
+      });
+
+      renderMath(document.getElementById('quiz-play-panel'));
+    }
+
+    function handleQuizAnswer(selectedIdx) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      const q = state.quizPool[state.quizIdx];
+      const isCorrect = selectedIdx === q.answerIndex;
+      if (isCorrect) {
+        state.quizScore++;
+      } else if (q.relatedCardId) {
+        progress[q.relatedCardId] = 'review';
+        saveProgress();
+        updateHeaderBadge();
+      }
+
+      document.getElementById('quiz-score-text').textContent = `正解 ${state.quizScore}`;
+      const buttons = document.querySelectorAll('.quiz-choice');
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.answerIndex) {
+          btn.className = 'quiz-choice w-full text-left px-4 py-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-sm sm:text-base font-semibold flex items-center gap-3';
+        } else if (i === selectedIdx) {
+          btn.className = 'quiz-choice w-full text-left px-4 py-3.5 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-900 text-sm sm:text-base font-medium flex items-center gap-3';
+        } else {
+          btn.className = 'quiz-choice w-full text-left px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 opacity-60 text-sm sm:text-base flex items-center gap-3';
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      fb.className = isCorrect
+        ? 'rounded-2xl p-4 space-y-2 bg-emerald-50 border border-emerald-200 text-emerald-900'
+        : 'rounded-2xl p-4 space-y-2 bg-rose-50 border border-rose-200 text-rose-900';
+      document.getElementById('quiz-feedback-title').textContent = isCorrect ? '正解！' : '不正解（関連カードを「要復習」に追加しました）';
+      document.getElementById('quiz-feedback-exp').innerHTML = q.explanation;
+
+      const nextBtn = document.getElementById('btn-quiz-next');
+      nextBtn.textContent = state.quizIdx + 1 < state.quizPool.length ? '次の問題へ' : '結果を見る';
+      renderMath(fb);
+    }
+
+    function showQuizResult() {
+      document.getElementById('quiz-play-panel').classList.add('hidden');
+      document.getElementById('quiz-result-panel').classList.remove('hidden');
+      const total = state.quizPool.length;
+      const pct = Math.round((state.quizScore / total) * 100);
+      document.getElementById('quiz-final-score').textContent = `${state.quizScore} / ${total} 問正解 (${pct}%)`;
+      document.getElementById('quiz-final-comment').textContent =
+        pct >= 80 ? '素晴らしい定着度です！この調子で次の章へ進みましょう。'
+        : pct >= 50 ? 'あと一歩！間違えた箇所を「要復習」カードで固めましょう。'
+        : '公式シートや暗記カードで基本公式を確認してから再挑戦しましょう。';
+    }
+
+    // === 3. 公式シート描画 ===
+    function renderSheet() {
+      const container = document.getElementById('sheet-list');
+      container.classList.toggle('red-sheet-on', state.redSheet);
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = CARDS.filter(c => {
+        if (state.chapter !== 'all' && c.chapter !== state.chapter) return false;
+        if (q) {
+          const hay = `${c.title} ${c.section} ${c.front} ${c.note}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">一致する公式が見つかりませんでした。</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.forEach(c => {
+        const chap = CHAPTERS[c.chapter];
+        const cardEl = document.createElement('div');
+        cardEl.className = 'bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5';
+        cardEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md ${chap.badge}">${chap.name} ${c.section}</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">${c.title}</h3>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 text-center">
+            <div class="red-mask inline-block w-full">${c.back}</div>
+          </div>
+          ${DIAGRAMS[c.id] ? `<div class="flex justify-center py-1">${DIAGRAMS[c.id]}</div>` : ''}
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${c.note}</p>
+        `;
+        cardEl.querySelector('.red-mask').addEventListener('click', function () {
+          if (state.redSheet) this.classList.toggle('revealed');
+        });
+        container.appendChild(cardEl);
+      });
+
+      renderMath(container);
+    }
+
+    // === 4. 進捗管理描画 ===
+    function renderProgressView() {
+      const barsEl = document.getElementById('progress-bars');
+      barsEl.innerHTML = '';
+
+      Object.keys(CHAPTERS).forEach(key => {
+        const chap = CHAPTERS[key];
+        const total = CARDS.filter(c => c.chapter === key).length;
+        const mastered = CARDS.filter(c => c.chapter === key && progress[c.id] === 'mastered').length;
+        const review = CARDS.filter(c => c.chapter === key && progress[c.id] === 'review').length;
+        const pct = Math.round((mastered / total) * 100);
+
+        const row = document.createElement('div');
+        row.className = 'space-y-1.5';
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="font-bold text-slate-800">${chap.name}</span>
+            <span class="text-slate-500">習得 <strong>${mastered}</strong> / ${total}（要復習 ${review}） ・ ${pct}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full ${chap.bar} transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        `;
+        barsEl.appendChild(row);
+      });
+
+      const reviewCards = CARDS.filter(c => progress[c.id] === 'review');
+      document.getElementById('review-count-label').textContent = `${reviewCards.length} 件`;
+      const revList = document.getElementById('review-items-list');
+      if (reviewCards.length === 0) {
+        revList.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">現在「要復習」のカードはありません。</p>`;
+      } else {
+        revList.innerHTML = '';
+        reviewCards.forEach(c => {
+          const chap = CHAPTERS[c.chapter];
+          const item = document.createElement('div');
+          item.className = 'py-3 flex items-center justify-between gap-3';
+          item.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md shrink-0 ${chap.badge}">${chap.name}</span>
+              <span class="text-sm font-medium text-slate-800 truncate">${c.title}</span>
+            </div>
+            <button class="jump-card-btn shrink-0 text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 transition">復習する</button>
+          `;
+          item.querySelector('.jump-card-btn').addEventListener('click', () => {
+            state.chapter = 'all';
+            state.reviewOnly = true;
+            document.getElementById('btn-review-only').classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+            const list = getFilteredCardIndices();
+            const targetIdx = list.findIndex(idx => CARDS[idx].id === c.id);
+            state.cardIdx = targetIdx >= 0 ? targetIdx : 0;
+            state.isFlipped = false;
+            setChapter('all');
+            setTab('cards');
+          });
+          revList.appendChild(item);
+        });
+      }
+      updateHeaderBadge();
+    }
+
+    // === イベント登録 ===
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('.chap-btn').forEach(btn => {
+      btn.addEventListener('click', () => setChapter(btn.dataset.chapter));
+    });
+
+    document.getElementById('flashcard-inner').addEventListener('click', (e) => {
+      if (e.target.closest('#btn-show-hint')) return;
+      flipCard();
+    });
+    document.getElementById('btn-show-hint').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('card-hint-text').classList.remove('hidden');
+      document.getElementById('btn-show-hint').classList.add('hidden');
+      renderMath(document.getElementById('card-hint-text'));
+    });
+
+    document.getElementById('btn-prev-card').addEventListener('click', () => {
+      state.isFlipped = false;
+      state.cardIdx--;
+      renderFlashcard();
+    });
+    document.getElementById('btn-next-card').addEventListener('click', () => {
+      state.isFlipped = false;
+      state.cardIdx++;
+      renderFlashcard();
+    });
+    document.getElementById('btn-mark-mastered').addEventListener('click', () => markCard('mastered'));
+    document.getElementById('btn-mark-review').addEventListener('click', () => markCard('review'));
+
+    document.getElementById('btn-review-only').addEventListener('click', function () {
+      state.reviewOnly = !state.reviewOnly;
+      state.cardIdx = 0;
+      state.isFlipped = false;
+      this.classList.toggle('bg-rose-50', state.reviewOnly);
+      this.classList.toggle('text-rose-700', state.reviewOnly);
+      this.classList.toggle('border-rose-200', state.reviewOnly);
+      renderFlashcard();
+    });
+    document.getElementById('btn-reset-filter').addEventListener('click', () => {
+      state.reviewOnly = false;
+      state.chapter = 'all';
+      document.getElementById('btn-review-only').classList.remove('bg-rose-50', 'text-rose-700', 'border-rose-200');
+      setChapter('all');
+    });
+    document.getElementById('btn-shuffle-cards').addEventListener('click', () => {
+      state.cardOrder.sort(() => Math.random() - 0.5);
+      state.cardIdx = 0;
+      state.isFlipped = false;
+      renderFlashcard();
+      showToast('カードをシャッフルしました');
+    });
+
+    // クイズ関連
+    document.getElementById('btn-start-quiz-5').addEventListener('click', () => startQuiz(5));
+    document.getElementById('btn-start-quiz-all').addEventListener('click', () => startQuiz(null));
+    document.getElementById('btn-quiz-next').addEventListener('click', () => {
+      if (state.quizIdx + 1 < state.quizPool.length) {
+        state.quizIdx++;
+        renderQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    });
+    document.getElementById('btn-quiz-retry').addEventListener('click', () => startQuiz(state.quizPool.length));
+    document.getElementById('btn-quiz-to-review').addEventListener('click', () => {
+      state.reviewOnly = true;
+      state.cardIdx = 0;
+      state.isFlipped = false;
+      document.getElementById('btn-review-only').classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+      setTab('cards');
+    });
+
+    // 公式シート関連
+    document.getElementById('sheet-search').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderSheet();
+    });
+    document.getElementById('btn-red-sheet').addEventListener('click', function () {
+      state.redSheet = !state.redSheet;
+      this.querySelector('span').textContent = state.redSheet ? '赤シート ON（クリックで表示）' : '赤シート OFF';
+      this.classList.toggle('bg-rose-600', state.redSheet);
+      this.classList.toggle('text-white', state.redSheet);
+      this.classList.toggle('bg-rose-50', !state.redSheet);
+      this.classList.toggle('text-rose-700', !state.redSheet);
+      renderSheet();
+    });
+
+    // リセットモーダル
+    document.getElementById('btn-open-reset-modal').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      progress = {};
+      saveProgress();
+      document.getElementById('reset-modal').classList.add('hidden');
+      renderProgressView();
+      showToast('学習進捗をリセットしました');
+    });
+
+    // キーボードショートカット
+    document.addEventListener('keydown', (e) => {
+      if (state.activeTab !== 'cards') return;
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flipCard();
+      } else if (e.code === 'ArrowRight') {
+        state.isFlipped = false;
+        state.cardIdx++;
+        renderFlashcard();
+      } else if (e.code === 'ArrowLeft') {
+        state.isFlipped = false;
+        state.cardIdx--;
+        renderFlashcard();
+      }
+    });
+
+
+    // === 透明手書きメモオーバーレイ（軽量O(1)描画・ベクター履歴） ===
+    const drawCanvas = document.getElementById('draw-canvas');
+    const drawCtx = drawCanvas.getContext('2d', { desynchronized: true }) || drawCanvas.getContext('2d');
+    let drawState = {
+      active: false,
+      drawing: false,
+      activePointerId: null,
+      lastX: 0,
+      lastY: 0,
+      midX: 0,
+      midY: 0,
+      color: '#0f172a',
+      size: 2.5,
+      eraser: false,
+      palmMode: 'auto', // 'auto' | 'pen' | 'all'
+      penDetected: false,
+      strokes: [],
+      currentStroke: null
+    };
+
+    function drawSingleStroke(stroke) {
+      const pts = stroke.points;
+      if (!pts || pts.length === 0) return;
+      drawCtx.save();
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+      if (stroke.eraser) {
+        drawCtx.globalCompositeOperation = 'destination-out';
+        drawCtx.lineWidth = stroke.size * 5;
+      } else {
+        drawCtx.globalCompositeOperation = 'source-over';
+        drawCtx.strokeStyle = stroke.color;
+        drawCtx.lineWidth = stroke.size;
+      }
+      drawCtx.beginPath();
+      drawCtx.moveTo(pts[0].x, pts[0].y);
+      if (pts.length === 1) {
+        drawCtx.lineTo(pts[0].x + 0.01, pts[0].y + 0.01);
+      } else {
+        let lx = pts[0].x, ly = pts[0].y;
+        for (let i = 1; i < pts.length; i++) {
+          const mx = (lx + pts[i].x) * 0.5;
+          const my = (ly + pts[i].y) * 0.5;
+          drawCtx.quadraticCurveTo(lx, ly, mx, my);
+          lx = pts[i].x;
+          ly = pts[i].y;
+        }
+        drawCtx.lineTo(lx, ly);
+      }
+      drawCtx.stroke();
+      drawCtx.restore();
+    }
+
+    function redrawAllStrokes() {
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      for (let i = 0; i < drawState.strokes.length; i++) {
+        drawSingleStroke(drawState.strokes[i]);
+      }
+    }
+
+    function resizeDrawCanvas() {
+      drawCanvas.width = window.innerWidth;
+      drawCanvas.height = window.innerHeight;
+      redrawAllStrokes();
+    }
+
+    function updatePalmButton() {
+      const btn = document.getElementById('btn-draw-palm');
+      if (drawState.palmMode === 'pen') {
+        btn.textContent = 'ペン専用: ON';
+        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-100 text-indigo-700 transition';
+      } else if (drawState.palmMode === 'all') {
+        btn.textContent = '指でも書ける';
+        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition';
+      } else {
+        btn.textContent = drawState.penDetected ? 'ペン専用(自動ON)' : 'ペン専用: 自動';
+        btn.className = drawState.penDetected
+          ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-100 text-indigo-700 transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition';
+      }
+    }
+
+    function setDrawMode(on) {
+      drawState.active = on;
+      document.body.classList.toggle('drawing-active', on);
+      drawCanvas.classList.toggle('hidden', !on);
+      drawCanvas.classList.toggle('pointer-events-none', !on);
+      drawCanvas.classList.toggle('pointer-events-auto', on);
+      document.getElementById('draw-toolbar').classList.toggle('hidden', !on);
+      const btn = document.getElementById('btn-toggle-draw');
+      btn.classList.toggle('bg-indigo-600', on);
+      btn.classList.toggle('text-white', on);
+      btn.classList.toggle('border-indigo-600', on);
+      btn.classList.toggle('bg-slate-100', !on);
+      btn.classList.toggle('text-slate-700', !on);
+      const label = btn.querySelector('span');
+      if (label) label.textContent = on ? '手書き中（押して戻る）' : '手書きメモ';
+      if (on) {
+        if (window.getSelection) {
+          try { window.getSelection().removeAllRanges(); } catch (e) {}
+        }
+        if (drawCanvas.width !== window.innerWidth || drawCanvas.height !== window.innerHeight) {
+          resizeDrawCanvas();
+        }
+        showToast('手書きON（もう一度「手書き中」を押すと戻ります）');
+      } else {
+        stopDraw();
+      }
+    }
+
+    document.getElementById('btn-toggle-draw').addEventListener('click', () => setDrawMode(!drawState.active));
+
+    document.querySelectorAll('.draw-color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        drawState.eraser = false;
+        drawState.color = btn.dataset.color;
+        document.getElementById('btn-draw-eraser').classList.remove('bg-indigo-100', 'text-indigo-700');
+        document.querySelectorAll('.draw-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-indigo-500'));
+        btn.classList.add('ring-2', 'ring-offset-1', 'ring-indigo-500');
+      });
+    });
+
+    document.getElementById('btn-draw-eraser').addEventListener('click', function () {
+      drawState.eraser = !drawState.eraser;
+      this.classList.toggle('bg-indigo-100', drawState.eraser);
+      this.classList.toggle('text-indigo-700', drawState.eraser);
+    });
+
+    document.getElementById('btn-draw-size').addEventListener('click', function () {
+      drawState.size = drawState.size === 2.5 ? 5.5 : 2.5;
+      this.textContent = drawState.size === 2.5 ? '太さ: 細' : '太さ: 太';
+    });
+
+    document.getElementById('btn-draw-palm').addEventListener('click', () => {
+      if (drawState.palmMode === 'auto') drawState.palmMode = 'pen';
+      else if (drawState.palmMode === 'pen') drawState.palmMode = 'all';
+      else drawState.palmMode = 'auto';
+      updatePalmButton();
+    });
+
+    document.getElementById('btn-draw-undo').addEventListener('click', () => {
+      if (drawState.strokes.length === 0) return;
+      drawState.strokes.pop();
+      redrawAllStrokes();
+      persistAll();
+    });
+
+    document.getElementById('btn-draw-clear').addEventListener('click', () => {
+      if (drawState.strokes.length === 0) return;
+      drawState.strokes = [];
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      persistAll();
+    });
+
+    function shouldIgnorePointer(e) {
+      if (e.pointerType === 'pen') {
+        if (!drawState.penDetected) {
+          drawState.penDetected = true;
+          updatePalmButton();
+        }
+        return false;
+      }
+      if (e.pointerType === 'touch') {
+        if (drawState.palmMode === 'pen') return true;
+        if (drawState.palmMode === 'auto' && drawState.penDetected) return true;
+        if (drawState.drawing && drawState.activePointerId !== e.pointerId) return true;
+      }
+      return false;
+    }
+
+    drawCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    drawCanvas.addEventListener('selectstart', (e) => e.preventDefault());
+    drawCanvas.addEventListener('touchstart', (e) => {
+      if (drawState.active) e.preventDefault();
+    }, { passive: false });
+    drawCanvas.addEventListener('touchmove', (e) => {
+      if (drawState.active) e.preventDefault();
+    }, { passive: false });
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      if (!drawState.active) return;
+      if (shouldIgnorePointer(e)) return;
+      if (drawState.drawing && drawState.activePointerId !== null) return;
+      e.preventDefault();
+      drawState.drawing = true;
+      drawState.activePointerId = e.pointerId;
+      drawState.lastX = e.clientX;
+      drawState.lastY = e.clientY;
+      drawState.midX = e.clientX;
+      drawState.midY = e.clientY;
+      drawState.currentStroke = {
+        color: drawState.color,
+        size: drawState.size,
+        eraser: drawState.eraser,
+        points: [{ x: e.clientX, y: e.clientY }]
+      };
+      try { drawCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!drawState.drawing || e.pointerId !== drawState.activePointerId || !drawState.currentStroke) return;
+      e.preventDefault();
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+      if (drawState.eraser) {
+        drawCtx.globalCompositeOperation = 'destination-out';
+        drawCtx.lineWidth = drawState.size * 5;
+      } else {
+        drawCtx.globalCompositeOperation = 'source-over';
+        drawCtx.strokeStyle = drawState.color;
+        drawCtx.lineWidth = drawState.size;
+      }
+      const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+      const list = events && events.length ? events : [e];
+      for (let i = 0; i < list.length; i++) {
+        const pt = list[i];
+        const nextMidX = (drawState.lastX + pt.clientX) * 0.5;
+        const nextMidY = (drawState.lastY + pt.clientY) * 0.5;
+        drawCtx.beginPath();
+        drawCtx.moveTo(drawState.midX, drawState.midY);
+        drawCtx.quadraticCurveTo(drawState.lastX, drawState.lastY, nextMidX, nextMidY);
+        drawCtx.stroke();
+        drawState.midX = nextMidX;
+        drawState.midY = nextMidY;
+        drawState.lastX = pt.clientX;
+        drawState.lastY = pt.clientY;
+        drawState.currentStroke.points.push({ x: pt.clientX, y: pt.clientY });
+      }
+    });
+
+    function stopDraw(e) {
+      if (!drawState.drawing) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== drawState.activePointerId) return;
+      if (drawState.currentStroke) {
+        drawState.strokes.push(drawState.currentStroke);
+        drawState.currentStroke = null;
+        persistAll();
+      }
+      drawState.drawing = false;
+      drawState.activePointerId = null;
+      drawCtx.globalCompositeOperation = 'source-over';
+    }
+    drawCanvas.addEventListener('pointerup', stopDraw);
+    drawCanvas.addEventListener('pointercancel', stopDraw);
+    window.addEventListener('resize', () => {
+      if (drawState.active || drawState.strokes.length > 0) resizeDrawCanvas();
+    });
+
+
+    // === アカウント認証・JSONバックアップ ===
+    function syncUserUI() {
+      const label = document.getElementById('header-user-label');
+      const isLoggedIn = Boolean(googleUser);
+      label.textContent = googleUser ? (googleUser.email ? googleUser.email.split('@')[0] : 'Googleユーザー') : 'ゲスト';
+      const cloudOn = isCloudEnabled();
+      document.getElementById('cloud-sync-dot').classList.toggle('hidden', !(cloudOn && googleUser));
+
+      document.getElementById('google-auth-box').classList.toggle('hidden', isLoggedIn);
+
+      const loggedBox = document.getElementById('account-logged-in-box');
+      if (isLoggedIn) {
+        loggedBox.classList.remove('hidden');
+        document.getElementById('account-current-id').textContent = googleUser.email || googleUser.id;
+      } else {
+        loggedBox.classList.add('hidden');
+      }
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    function switchUser(uid) {
+      currentUserId = uid;
+      if (!accounts[uid]) accounts[uid] = { passwordHash: '', progress: {}, strokes: [] };
+      progress = accounts[uid].progress || {};
+      drawState.strokes = Array.isArray(accounts[uid].strokes) ? accounts[uid].strokes : [];
+      if (drawCanvas.width > 0) redrawAllStrokes();
+      persistAll();
+      syncUserUI();
+      updateHeaderBadge();
+      if (state.activeTab === 'cards') renderFlashcard();
+      if (state.activeTab === 'sheet') renderSheet();
+      if (state.activeTab === 'progress') renderProgressView();
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-account').addEventListener('click', () => {
+      syncUserUI();
+      document.getElementById('account-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-account').addEventListener('click', () => {
+      document.getElementById('account-modal').classList.add('hidden');
+    });
+
+    async function loadGoogleProfile(user) {
+      if (!user || !sbClient) return;
+      googleUser = { id: user.id, email: user.email || '' };
+      try {
+        const { data, error } = await sbClient
+          .from('math2b_profiles')
+          .select('progress, strokes')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (!error && data) {
+          progress = data.progress || {};
+          drawState.strokes = Array.isArray(data.strokes) ? data.strokes : [];
+        } else if (!error && !data) {
+          await sbClient.from('math2b_profiles').insert({
+            user_id: user.id,
+            email: user.email || '',
+            progress: progress || {},
+            strokes: (typeof drawState !== 'undefined' && drawState.strokes) ? drawState.strokes : []
+          });
+        }
+      } catch (e) {}
+      if (drawCanvas.width > 0) redrawAllStrokes();
+      syncUserUI();
+      updateHeaderBadge();
+      if (state.activeTab === 'cards') renderFlashcard();
+      if (state.activeTab === 'sheet') renderSheet();
+      if (state.activeTab === 'progress') renderProgressView();
+    }
+
+    document.getElementById('btn-google-login').addEventListener('click', async () => {
+      if (!initSupabaseClient()) {
+        return showAuthError('Googleログインを使うには、公開したWebサイト上でHTML内の SUPABASE_URL と SUPABASE_ANON_KEY を設定する必要があります。今はゲストのままご利用いただけます。');
+      }
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await sbClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo }
+        });
+        if (error) showAuthError('Googleログインの開始に失敗しました: ' + error.message);
+      } catch (err) {
+        showAuthError('公開URL（GitHub Pages等）上でGoogle認証を有効にして実行してください。');
+      }
+    });
+
+    document.getElementById('btn-auth-logout').addEventListener('click', async () => {
+      if (googleUser && sbClient) {
+        try { await sbClient.auth.signOut(); } catch (e) {}
+        googleUser = null;
+      }
+      switchUser('guest');
+      showToast('ログアウトしました');
+    });
+
+    window.addEventListener('load', async () => {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      if (accounts[currentUserId] && Array.isArray(accounts[currentUserId].strokes)) {
+        drawState.strokes = accounts[currentUserId].strokes;
+      }
+      if (initSupabaseClient()) {
+        try {
+          const { data } = await sbClient.auth.getSession();
+          if (data && data.session && data.session.user) {
+            await loadGoogleProfile(data.session.user);
+          }
+          sbClient.auth.onAuthStateChange((_event, session) => {
+            if (session && session.user) loadGoogleProfile(session.user);
+          });
+        } catch (e) {}
+      }
+      syncUserUI();
+      renderFlashcard();
+    });
+  </script>
+</body>
+</html>
