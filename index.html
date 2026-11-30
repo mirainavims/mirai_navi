@@ -299,9 +299,14 @@
       </button>
     </div>
 
-    <div id="ai-guest-note" class="hidden mx-4 mt-3 flex items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3">
-      <p class="text-sm font-semibold text-slate-800">AIを使うにはGoogleログインが必要です</p>
-      <button id="btn-ai-login" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">ログインする</button>
+    <div id="ai-key-note" class="hidden mx-4 mt-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3">
+      <p class="text-sm font-semibold text-slate-800">AIを使うには、無料のGemini APIキーが必要です（設定は1回だけ）</p>
+      <p class="text-xs text-slate-600 mt-1">下のボタンでGoogle AI Studioを開いて「APIキーを作成」し、出てきたキーを貼り付けて保存してください。キーはあなたの進捗データ内にだけ保存され、他の人に共有されることはありません。</p>
+      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 text-xs font-semibold">キーを取得する（無料）</a>
+      <div class="flex gap-2 mt-2">
+        <input id="ai-key-input" type="password" placeholder="AIza..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm" autocomplete="off">
+        <button id="btn-ai-key-save" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">保存</button>
+      </div>
     </div>
 
     <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-3 p-3 sm:p-4">
@@ -331,6 +336,7 @@
                 <option value="gemini-2.5-pro">Pro（高性能）</option>
               </select>
             </label>
+            <button id="btn-ai-key-toggle" type="button" class="text-xs text-slate-400 underline underline-offset-2 hover:text-slate-600">APIキーの設定</button>
           </div>
         </div>
       </div>
@@ -2193,16 +2199,8 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       }
       localStorage.setItem(AI_KEY_LS, v);
     }
-    // ログイン中は本人のGoogleアカウント（OAuth）でGeminiを使う。なければAPIキーにフォールバック
+    // AIは本人のGemini APIキーで使う（キーは本人の進捗内に保存し、他人とは共有しない）
     async function getAiAuth() {
-      if (googleUser && sbClient) {
-        try {
-          const { data } = await sbClient.auth.getSession();
-          if (data && data.session && data.session.provider_token) {
-            return { type: 'oauth', token: data.session.provider_token };
-          }
-        } catch (e) {}
-      }
       const key = getAiKey();
       if (key) return { type: 'key', key };
       return null;
@@ -2289,7 +2287,8 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       const problemEl = document.getElementById('ai-problem');
       problemEl.innerHTML = contextHtml || '<p class="text-slate-400">左下のAIに質問できます</p>';
       renderMath(problemEl);
-      document.getElementById('ai-guest-note').classList.toggle('hidden', !!googleUser || !!getAiKey());
+      document.getElementById('ai-key-note').classList.toggle('hidden', !!getAiKey());
+      if (getAiKey()) document.getElementById('ai-key-input').value = getAiKey();
       const sel = document.getElementById('ai-model-select');
       sel.value = localStorage.getItem(AI_MODEL_LS) || 'gemini-2.5-flash';
       const header = document.querySelector('header');
@@ -2314,8 +2313,8 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       if (!text) return;
       const auth = await getAiAuth();
       if (!auth) {
-        document.getElementById('ai-guest-note').classList.remove('hidden');
-        showToast('AIを使うにはログインしてください');
+        document.getElementById('ai-key-note').classList.remove('hidden');
+        showToast('AIを使うにはAPIキーの設定が必要です');
         return;
       }
       input.value = '';
@@ -2355,7 +2354,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
         thinking.remove();
         let hint = '通信エラーが発生しました。';
         const m = String(err && err.message || '');
-        if (/API key|API_KEY|403|401/i.test(m)) hint = 'ログインの有効期限が切れているようです。一度ログアウトして、もう一度Googleログインしてみてください。';
+        if (/API key|API_KEY|403|401/i.test(m)) hint = 'APIキーが使えないようです。「APIキーの設定」からキーを貼り直してみてください。';
         else if (/429|quota|rate/i.test(m)) hint = '利用枠の上限に達したようです。時間を置くか、モデルを軽いものに変えてみてください。';
         else if (/not found|404/i.test(m)) hint = 'そのモデルがあなたのキーで使えないようです。モデルを変えてみてください。';
         aiAppendBubble('model', `${hint}\n（詳細: ${m}）`);
@@ -2373,9 +2372,16 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
     });
     document.getElementById('btn-ai-quiz').addEventListener('click', () => openAiModal(buildQuizAiContext(), 'クイズの問題について', buildQuizAiContextHtml()));
     document.getElementById('btn-close-ai').addEventListener('click', closeAiModal);
-    document.getElementById('btn-ai-login').addEventListener('click', () => {
-      closeAiModal();
-      document.getElementById('btn-account').click();
+    document.getElementById('btn-ai-key-save').addEventListener('click', () => {
+      const v = document.getElementById('ai-key-input').value.trim();
+      if (!v) { showToast('キーを入力してください'); return; }
+      setAiKey(v);
+      document.getElementById('ai-key-note').classList.add('hidden');
+      showToast('APIキーを保存しました');
+    });
+    document.getElementById('btn-ai-key-toggle').addEventListener('click', () => {
+      if (getAiKey()) document.getElementById('ai-key-input').value = getAiKey();
+      document.getElementById('ai-key-note').classList.toggle('hidden');
     });
     document.getElementById('btn-ai-write').addEventListener('click', () => {
       document.getElementById('btn-toggle-draw').click();
@@ -2716,9 +2722,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
         const { error } = await sbClient.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo,
-            scopes: 'https://www.googleapis.com/auth/generative-language.peruserquota',
-            queryParams: { access_type: 'offline', prompt: 'consent' }
+            redirectTo
           }
         });
         if (error) showAuthError('Googleログインの開始に失敗しました: ' + error.message);
