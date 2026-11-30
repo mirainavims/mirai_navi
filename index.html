@@ -61,6 +61,22 @@
       padding: 0.25rem 0;
       margin: 0.4rem 0;
     }
+    body {
+      overflow-x: clip;
+    }
+    #ai-modal {
+      overflow-x: hidden;
+    }
+    #ai-log {
+      overflow-x: hidden;
+    }
+    .ai-answer {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    #ai-problem {
+      overflow-wrap: anywhere;
+    }
     body.drawing-active,
     body.drawing-active * {
       user-select: none !important;
@@ -82,13 +98,13 @@
         <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
           <i data-lucide="sigma" class="w-5 h-5"></i>
         </div>
-        <div>
+        <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">数学Ⅱ・B 暗記＆演習マスター</h1>
-          <p class="text-xs text-slate-500">第Ⅳ章 三角関数 ／ 第Ⅵ・Ⅶ章 微積分 ／ 第Ⅷ章 数列</p>
+          <p class="text-xs text-slate-500 truncate max-w-[48vw] sm:max-w-none">第Ⅳ章 三角関数 ／ 第Ⅵ・Ⅶ章 微積分 ／ 第Ⅷ章 数列</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
         <button id="btn-account" type="button" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
           <i data-lucide="user" class="w-3.5 h-3.5"></i><span id="header-user-label">ゲスト</span>
           <span id="cloud-sync-dot" class="hidden w-2 h-2 rounded-full bg-emerald-500" title="クラウドDB接続中"></span>
@@ -292,7 +308,7 @@
     <div class="flex items-center justify-between gap-2 px-4 py-3 bg-white border-b border-slate-200">
       <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
         <i data-lucide="sparkles" class="w-5 h-5 text-violet-600"></i>AIに質問
-        <span id="ai-context-label" class="hidden text-xs font-semibold text-violet-700 bg-violet-50 border border-violet-100 rounded-lg px-2.5 py-1"></span>
+        <span id="ai-context-label" class="hidden text-xs font-semibold text-violet-700 bg-violet-50 border border-violet-100 rounded-lg px-2.5 py-1 truncate max-w-[36vw] sm:max-w-xs"></span>
       </h3>
       <button id="btn-close-ai" type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
         <i data-lucide="x" class="w-4 h-4"></i>戻る
@@ -311,7 +327,7 @@
 
     <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-3 p-3 sm:p-4">
       <!-- 左列：問題（上）＋ AI（下） -->
-      <div class="flex flex-col gap-3 min-h-0">
+      <div class="flex flex-col gap-3 min-h-0 min-w-0">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 overflow-y-auto max-h-[32%] lg:max-h-[42%] shrink-0">
           <p class="text-[11px] font-bold text-slate-400 mb-1.5">問題</p>
           <div id="ai-problem" class="space-y-2.5 text-sm sm:text-base text-slate-800 leading-relaxed"></div>
@@ -2249,7 +2265,10 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
         wrap.innerHTML = '<div class="ai-answer max-w-[92%] bg-slate-100 text-slate-800 text-sm rounded-2xl rounded-bl-md px-3.5 py-2.5 leading-relaxed"></div>';
         const el = wrap.firstChild;
         el.textContent = text;
-        el.innerHTML = el.innerHTML.replace(/\n/g, '<br>');
+        el.innerHTML = el.innerHTML
+          .replace(/^#{1,4}\s*(.+)$/gm, '<strong class="block mt-1.5 mb-0.5 text-slate-900">$1</strong>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br>');
         renderMath(el);
       }
       log.appendChild(wrap);
