@@ -125,6 +125,10 @@
         <button data-chapter="diff" class="chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-700">微分法</button>
         <button data-chapter="int" class="chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-violet-50 hover:text-violet-700">積分法</button>
         <button data-chapter="seq" class="chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700">数列</button>
+        <div id="card-nav-btns" class="ml-auto flex items-center gap-1.5 shrink-0 pl-2">
+          <button id="btn-prev-card" type="button" title="前のカード" aria-label="前のカード" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <button id="btn-next-card" type="button" title="次のカード" aria-label="次のカード" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+        </div>
       </div>
     </div>
   </header>
@@ -157,7 +161,7 @@
       <div id="flashcard-stage" class="perspective-1000 relative">
         <div id="swipe-badge-mastered" class="absolute top-4 left-4 z-10 pointer-events-none opacity-0 text-sm font-extrabold text-emerald-700 bg-emerald-100 border-2 border-emerald-500 rounded-xl px-3 py-1.5 -rotate-6">覚えた！</div>
         <div id="swipe-badge-review" class="absolute top-4 right-4 z-10 pointer-events-none opacity-0 text-sm font-extrabold text-rose-700 bg-rose-100 border-2 border-rose-500 rounded-xl px-3 py-1.5 rotate-6">要復習</div>
-        <div id="flashcard-inner" class="relative w-full min-h-[480px] sm:min-h-[560px] preserve-3d card-flip cursor-pointer">
+        <div id="flashcard-inner" class="relative w-full min-h-[560px] sm:min-h-[660px] preserve-3d card-flip cursor-pointer">
           <!-- 表面 -->
           <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-slate-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
@@ -180,7 +184,7 @@
               <span id="card-back-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">公式・解法</span>
               <span class="text-xs text-slate-400">クリックで問題に戻る</span>
             </div>
-            <div id="card-back-scroll" class="my-auto py-3 space-y-3 overflow-y-auto max-h-[440px]">
+            <div id="card-back-scroll" class="my-auto py-3 space-y-3 overflow-y-auto max-h-[540px]">
               <div id="card-back-formula" class="text-base sm:text-lg font-semibold text-center bg-indigo-50 rounded-2xl p-4"></div>
               <div id="card-back-diagram" class="hidden flex justify-center bg-slate-50 border border-slate-100 rounded-2xl p-2.5 text-slate-900"></div>
               <div id="card-back-note" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></div>
@@ -189,23 +193,6 @@
         </div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400">カードを指で左右にスワイプでも記録できます（左：要復習 ／ 右：覚えた！）</p>
-
-      <!-- カード操作ボタン（記号中心の細い1行バー） -->
-      <div id="flashcard-controls" class="flex items-stretch gap-2">
-        <button id="btn-prev-card" title="前へ（戻る）" aria-label="前へ" class="w-11 shrink-0 flex items-center justify-center py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
-          <i data-lucide="chevron-left" class="w-5 h-5"></i>
-        </button>
-        <button id="btn-mark-review" class="flex-1 flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-xs sm:text-sm hover:bg-rose-100 transition">
-          <i data-lucide="bookmark" class="w-4 h-4"></i>要復習
-        </button>
-        <button id="btn-mark-mastered" class="flex-1 flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-emerald-600 text-white font-semibold text-xs sm:text-sm hover:bg-emerald-700 transition shadow-sm">
-          <i data-lucide="check" class="w-4 h-4"></i>覚えた！
-        </button>
-        <button id="btn-next-card" title="次へ（進む）" aria-label="次へ" class="w-11 shrink-0 flex items-center justify-center py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
-          <i data-lucide="chevron-right" class="w-5 h-5"></i>
-        </button>
-      </div>
     </section>
 
     <!-- 2. 4択クイズビュー -->
@@ -1532,6 +1519,8 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       ['cards', 'quiz', 'sheet', 'progress'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
       });
+      const navBtns = document.getElementById('card-nav-btns');
+      if (navBtns) navBtns.style.display = tab === 'cards' ? 'flex' : 'none';
       if (tab === 'cards') renderFlashcard();
       if (tab === 'sheet') renderSheet();
       if (tab === 'progress') renderProgressView();
@@ -1601,12 +1590,10 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       restoreCardSessionIfNeeded();
       const list = getFilteredCardIndices();
       const stage = document.getElementById('flashcard-stage');
-      const controls = document.getElementById('flashcard-controls');
       const empty = document.getElementById('flashcard-empty');
 
       if (list.length === 0) {
         stage.classList.add('hidden');
-        controls.classList.add('hidden');
         empty.classList.remove('hidden');
         document.getElementById('card-counter').textContent = '0 / 0';
         document.getElementById('card-status-pill').textContent = '-';
@@ -1615,7 +1602,6 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       }
 
       stage.classList.remove('hidden');
-      controls.classList.remove('hidden');
       empty.classList.add('hidden');
 
       if (state.cardIdx >= list.length) state.cardIdx = 0;
@@ -1930,9 +1916,6 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       state.cardIdx++;
       renderFlashcard();
     });
-    document.getElementById('btn-mark-mastered').addEventListener('click', () => markCard('mastered'));
-    document.getElementById('btn-mark-review').addEventListener('click', () => markCard('review'));
-
     // === カードのスワイプ（指だけ：左＝要復習 / 右＝覚えた） ===
     (function initCardSwipe() {
       const inner = document.getElementById('flashcard-inner');
