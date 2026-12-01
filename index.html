@@ -670,7 +670,8 @@
       trig: { name: '三角関数', badge: 'bg-emerald-50 text-emerald-700', bar: 'bg-emerald-500' },
       diff: { name: '微分法', badge: 'bg-blue-50 text-blue-700', bar: 'bg-blue-500' },
       int:  { name: '積分法', badge: 'bg-violet-50 text-violet-700', bar: 'bg-violet-500' },
-      seq:  { name: '数列', badge: 'bg-amber-50 text-amber-700', bar: 'bg-amber-500' }
+      seq:  { name: '数列', badge: 'bg-amber-50 text-amber-700', bar: 'bg-amber-500' },
+      stat: { name: '統計的な推測', badge: 'bg-rose-50 text-rose-700', bar: 'bg-rose-500' }
     };
 
     const MATH_CARDS = [
@@ -1127,7 +1128,236 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
 3項間：[Ⅰ] $n=1, 2$ のとき成立。[Ⅱ] $n=k, k+1$ で仮定し、$n=k+2$ での成立を示す。`,
         note: R`「$n\ge 5$ のすべての整数」なら [Ⅰ] は $n=5$ から始める。不等式の証明では「左辺 $-$ 右辺 $>0$」の中で帰納法の仮定を使う。`,
         hint: R`前の2つから次が決まるときは $n=1,2$ と $n=k,k+1$ を使う`
-      }
+      },
+{
+id: 'st1', chapter: 'stat', section: '確率変数と確率分布',
+title: '確率変数と確率分布',
+front: R`確率変数 $X$ と確率分布とは何か。確率分布の表で必ず成り立つことは？`,
+back: R`試行の結果によって値が決まる変数を確率変数という。$X$ のとる値 $x_1, x_2, \ldots, x_n$ と、その確率 $p_1, p_2, \ldots, p_n$ の対応を確率分布という。
+$$p_1 + p_2 + \cdots + p_n = 1, \quad p_k \geqq 0$$`,
+note: R`確率の合計が $1$ にならない表はあり得ない。検算の第一歩はこれ。`,
+hint: R`サイコロの目が典型例`
+},
+{
+id: 'st2', chapter: 'stat', section: '確率変数と確率分布',
+title: '期待値（平均）E(X)',
+front: R`確率変数 $X$ の期待値 $E(X)$ の定義式は？`,
+back: R`$$E(X) = x_1 p_1 + x_2 p_2 + \cdots + x_n p_n = \sum_{k=1}^{n} x_k p_k$$
+「値 × 確率」の合計。$X$ の平均ともいい、$m$ と書くこともある。`,
+note: R`たくさん試行を繰り返したときの平均の近づく先が期待値。`,
+hint: R`各値に確率の重みをつけた平均`
+},
+{
+id: 'st3', chapter: 'stat', section: '確率変数と確率分布',
+title: '分散 V(X) と計算公式',
+front: R`分散 $V(X)$ の定義と、計算に便利な公式は？`,
+back: R`$$V(X) = E\left( (X - E(X))^2 \right) = E(X^2) - \lbrace E(X) \rbrace^2$$
+定義は「平均からの偏差の2乗の平均」。実際の計算では右の公式 $E(X^2) - \lbrace E(X) \rbrace^2$ が速い。`,
+note: R`$E(X^2)$ は「2乗してから平均」。$\lbrace E(X) \rbrace^2$（平均の2乗）と混同しないこと。`,
+hint: R`「2乗の平均 − 平均の2乗」`
+},
+{
+id: 'st4', chapter: 'stat', section: '確率変数と確率分布',
+title: '標準偏差 σ(X)',
+front: R`標準偏差 $\sigma(X)$ と分散 $V(X)$ の関係は？`,
+back: R`$$\sigma(X) = \sqrt{V(X)}, \quad V(X) = \lbrace \sigma(X) \rbrace^2$$
+標準偏差は分散の正の平方根。データと単位がそろうので、散らばりの大きさは標準偏差で読む。`,
+note: R`$\sigma$ を聞かれたら最後にルートを取る。$V$ を聞かれたらルートは取らない。`,
+hint: R`分散のルート`
+},
+{
+id: 'st5', chapter: 'stat', section: '確率変数の変換と和・積',
+title: '期待値の性質 E(aX+b)',
+front: R`$Y = aX + b$ のとき、$E(Y)$ を $E(X)$ で表すと？`,
+back: R`$$E(aX + b) = aE(X) + b$$
+定数を掛ければ期待値も同じ倍数になり、定数を足せば期待値にもそのまま足される。`,
+note: R`期待値は「まっすぐ」な性質。$a$ 倍・$+b$ がそのまま効く。`,
+hint: R`分散との違いに注意`
+},
+{
+id: 'st6', chapter: 'stat', section: '確率変数の変換と和・積',
+title: '分散の性質 V(aX+b)',
+front: R`$Y = aX + b$ のとき、$V(Y)$ と $\sigma(Y)$ を $V(X), \sigma(X)$ で表すと？`,
+back: R`$$V(aX + b) = a^2 V(X), \quad \sigma(aX + b) = |a| \, \sigma(X)$$
+分散は $a$ 倍ではなく $a^2$ 倍。$+b$（平行移動）は散らばりを変えないので分散に影響しない。`,
+note: R`一番間違えるポイント。分散は「2乗の量」だから、$a$ 倍の拡大で $a^2$ 倍になる。標準偏差は $|a|$ 倍でよい。`,
+hint: R`分散は2乗の世界`
+},
+{
+id: 'st7', chapter: 'stat', section: '確率変数の変換と和・積',
+title: '和の期待値 E(X+Y)',
+front: R`$E(X + Y)$ の公式は？独立でなくても成り立つ？`,
+back: R`$$E(X + Y) = E(X) + E(Y)$$
+これは $X$ と $Y$ が独立でなくても常時成り立つ。和の平均は平均の和。`,
+note: R`「無条件で成り立つ」のは和の期待値だけ。積の期待値と和の分散には独立が必要。`,
+hint: R`期待値は分配できる`
+},
+{
+id: 'st8', chapter: 'stat', section: '確率変数の変換と和・積',
+title: '独立な確率変数の積と和',
+front: R`$X$ と $Y$ が独立のとき、$E(XY)$ と $V(X + Y)$ は？`,
+back: R`$$E(XY) = E(X)E(Y), \quad V(X + Y) = V(X) + V(Y)$$
+どちらも独立であることが条件。特に和の分散が足し算になるのは独立のときだけ。`,
+note: R`独立でないのに $V(X+Y) = V(X) + V(Y)$ としてはいけない。差については独立でも $V(X - Y) = V(X) + V(Y)$（引いても足す）。`,
+hint: R`「独立」が合言葉`
+},
+{
+id: 'st9', chapter: 'stat', section: '二項分布',
+title: '二項分布 B(n, p) と確率',
+front: R`二項分布 $B(n, p)$ とはどんな分布か。$P(X = r)$ の式は？`,
+back: R`成功確率 $p$ の試行を $n$ 回繰り返したときの成功回数 $X$ の分布。
+$$P(X = r) = {}_n \mathrm{C}_r \, p^r (1-p)^{n-r} \quad (r = 0, 1, \ldots, n)$$`,
+note: R`反復試行の確率そのもの。「$r$ 回成功、$n-r$ 回失敗」の並べ方の数は二項係数で数えられる。`,
+hint: R`反復試行の回数を数える分布`
+},
+{
+id: 'st10', chapter: 'stat', section: '二項分布',
+title: '二項分布の平均・分散・標準偏差',
+front: R`$X$ が $B(n, p)$ に従うとき、$E(X), V(X), \sigma(X)$ は？`,
+back: R`$$E(X) = np, \quad V(X) = np(1-p), \quad \sigma(X) = \sqrt{np(1-p)}$$`,
+note: R`$X$ は1回ごとの成功（$1$ か $0$）の和。$n$ 個の独立な和だから平均も分散も $n$ 倍になる。`,
+hint: R`分散には $(1-p)$ が付く`
+},
+{
+id: 'st11', chapter: 'stat', section: '二項分布',
+title: '二項分布を和で捉える',
+front: R`二項分布 $B(n, p)$ を「確率変数の和」として見る利点は？`,
+back: R`$X = X_1 + X_2 + \cdots + X_n$（各 $X_i$ は成功で $1$、失敗で $0$、互いに独立）と見ると、和の期待値・独立な和の分散の公式から $E(X) = np$, $V(X) = np(1-p)$ が一気に出る。`,
+note: R`公式を丸暗記せず、和の性質から導けるようにしておくと応用が利く。`,
+hint: R`$E(X_i) = p$, $V(X_i) = p(1-p)$`
+},
+{
+id: 'st12', chapter: 'stat', section: '正規分布',
+title: '正規分布 N(m, σ²)',
+front: R`正規分布 $N(m, \sigma^2)$ の特徴は？記号の $\sigma^2$ は何を表す？`,
+back: R`平均 $m$ を中心に左右対称な釣鐘型の曲線で表される連続型の分布。記号の第2成分は標準偏差ではなく分散 $\sigma^2$。
+$$E(X) = m, \quad V(X) = \sigma^2, \quad \sigma(X) = \sigma$$`,
+note: R`$N(50, 25)$ と書かれたら標準偏差は $5$。$25$ は分散。読み間違いが非常に多い。`,
+hint: R`曲線と $x$ 軸の間の面積が確率`
+},
+{
+id: 'st13', chapter: 'stat', section: '正規分布',
+title: '標準化と標準正規分布',
+front: R`正規分布の確率を表で調べるための「標準化」とは？`,
+back: R`$$Z = \frac{X - m}{\sigma}$$
+と置くと、$Z$ は標準正規分布 $N(0, 1)$ に従う。確率は正規分布表で $P(0 \leqq Z \leqq z)$ を読む。代表値: $P(|Z| \leqq 1.96) = 0.95$、$P(|Z| \leqq 2.58) = 0.99$。`,
+note: R`割るのは $\sigma$（分散 $\sigma^2$ ではない）。手順は「引いて、$\sigma$ で割る」。`,
+hint: R`平均 $0$、標準偏差 $1$ に直す`
+},
+{
+id: 'st14', chapter: 'stat', section: '正規分布',
+title: '二項分布の正規近似',
+front: R`二項分布 $B(n, p)$ を正規分布で近似できる条件と近似先は？`,
+back: R`$n$ が十分大きいとき、$B(n, p)$ は近似的に
+$$N\left( np, \, np(1-p) \right)$$
+に従う。標準化して正規分布表で確率を計算する。`,
+note: R`近似先の平均は $np$、分散は $np(1-p)$。仮説検定の比率・回数の問題はこれを使う。`,
+hint: R`$n$ が大きいとき限定`
+},
+{
+id: 'st15', chapter: 'stat', section: '母集団と標本',
+title: '母集団・標本・無作為抽出',
+front: R`母集団、標本、無作為抽出とは何か。全数調査と標本調査の違いは？`,
+back: R`調べたい集団全体が母集団、その一部を取り出したものが標本。どの個体も等しい確率で選ばれるように取り出すことを無作為抽出という。全数調査は全体を調べる（国勢調査など）が、時間・費用・破壊検査の問題があるため、多くは標本調査で全体を推測する。`,
+note: R`標本は「母集団の縮図」でなければならない。そのための無作為抽出。`,
+hint: R`味噌汁の味見が標本調査`
+},
+{
+id: 'st16', chapter: 'stat', section: '母集団と標本',
+title: '母平均・母標準偏差と標本平均',
+front: R`母平均 $m$、母標準偏差 $\sigma$、標本平均 $\bar{X}$ の定義は？`,
+back: R`母集団全体の平均が母平均 $m$、標準偏差が母標準偏差 $\sigma$。大きさ $n$ の標本 $X_1, X_2, \ldots, X_n$ に対して
+$$\bar{X} = \frac{X_1 + X_2 + \cdots + X_n}{n}$$
+を標本平均という。$\bar{X}$ 自身も確率変数で、分布をもつ。`,
+note: R`標本を取り直すたびに $\bar{X}$ の値は変わる。だから $\bar{X}$ の分布を考える。`,
+hint: R`$m, \sigma$ は母集団の定数`
+},
+{
+id: 'st17', chapter: 'stat', section: '母集団と標本',
+title: '標本平均の平均・分散・標準誤差',
+front: R`標本平均 $\bar{X}$ の期待値・分散・標準偏差は？`,
+back: R`$$E(\bar{X}) = m, \quad V(\bar{X}) = \frac{\sigma^2}{n}, \quad \sigma(\bar{X}) = \frac{\sigma}{\sqrt{n}}$$
+$\sigma(\bar{X}) = \dfrac{\sigma}{\sqrt{n}}$ を標準誤差という。平均は $m$ のまま、散らばりは $\sqrt{n}$ 分の $1$ に縮む。`,
+note: R`分散は $n$ で割り、標準偏差は $\sqrt{n}$ で割る。ここを取り違えると推定・検定の全計算が崩れる。`,
+hint: R`$V$ は $n$ 分の1、$\sigma$ は $\sqrt{n}$ 分の1`
+},
+{
+id: 'st18', chapter: 'stat', section: '母集団と標本',
+title: '標本平均の分布',
+front: R`標本平均 $\bar{X}$ はどんな分布に従うか。`,
+back: R`母集団が正規分布 $N(m, \sigma^2)$ に従うとき、$\bar{X}$ は
+$$N\left( m, \, \frac{\sigma^2}{n} \right)$$
+に従う。母集団が正規分布でなくても、$n$ が十分大きければ近似的にこの正規分布に従う。`,
+note: R`標準化は $Z = \dfrac{\bar{X} - m}{\sigma / \sqrt{n}}$。分母は $\sigma$ ではなく標準誤差。`,
+hint: R`平均は同じ、分散は $n$ 分の1`
+},
+{
+id: 'st19', chapter: 'stat', section: '推定',
+title: '推定と信頼区間・信頼度',
+front: R`統計的推定における「信頼度95%の信頼区間」とはどういう意味か。`,
+back: R`標本から母数（母平均など）を含む区間を求めるのが区間推定。その区間の作り方を繰り返したとき、真の母数を含む割合が95%になる区間を、信頼度95%の信頼区間という。`,
+note: R`「母平均がこの区間にある確率が95%」ではなく「区間の作り方の的中率が95%」という意味。`,
+hint: R`点推定は1点、区間推定は幅で当てる`
+},
+{
+id: 'st20', chapter: 'stat', section: '推定',
+title: '母平均の信頼区間（95%）',
+front: R`母標準偏差 $\sigma$ が既知のとき、母平均 $m$ の信頼度95%の信頼区間は？`,
+back: R`$$\left[ \, \bar{X} - 1.96 \cdot \frac{\sigma}{\sqrt{n}}, \quad \bar{X} + 1.96 \cdot \frac{\sigma}{\sqrt{n}} \, \right]$$
+信頼度99%なら $1.96$ を $2.58$ に変える。中心は標本平均 $\bar{X}$、幅は標準誤差で決まる。`,
+note: R`$\sigma$ の代わりに標本の標準偏差を使う場合も、共通テストではこの形で扱う。`,
+hint: R`「$\bar{X}$ プラスマイナス $1.96 \times$ 標準誤差」`
+},
+{
+id: 'st21', chapter: 'stat', section: '推定',
+title: '母比率の推定',
+front: R`標本比率 $R$ から母比率 $p$ を推定する、信頼度95%の信頼区間は？`,
+back: R`$$\left[ \, R - 1.96 \sqrt{\frac{R(1-R)}{n}}, \quad R + 1.96 \sqrt{\frac{R(1-R)}{n}} \, \right]$$
+標本比率 $R$ は $\dfrac{\text{該当する個数}}{n}$。$n$ が十分大きいときに使う。`,
+note: R`ルートの中は $\dfrac{R(1-R)}{n}$。$n$ で割るのを忘れるミスが多い。`,
+hint: R`二項分布の分散 $np(1-p)$ が元`
+},
+{
+id: 'st22', chapter: 'stat', section: '推定',
+title: '信頼区間の幅と標本の大きさ',
+front: R`信頼区間の幅は標本の大きさ $n$ とどう関係するか。幅を半分にするには？`,
+back: R`区間の幅は $\dfrac{1}{\sqrt{n}}$ に比例する。だから幅を半分にするには $n$ を $4$ 倍にしなければならない。一般に、必要な精度から $n$ を逆算できる。`,
+note: R`$n$ を2倍にしても幅は $\dfrac{1}{\sqrt{2}}$ 倍にしかならない。「半分→4倍」は頻出。`,
+hint: R`標準誤差が $\sqrt{n}$ 分の1だから`
+},
+{
+id: 'st23', chapter: 'stat', section: '仮説検定',
+title: '帰無仮説と対立仮説',
+front: R`仮説検定における帰無仮説 $H_0$ と対立仮説 $H_1$ とは？`,
+back: R`主張したい仮説を対立仮説 $H_1$、それを裏づけるために否定したい仮説を帰無仮説 $H_0$ とする。検定ではまず $H_0$ が正しいと仮定して計算し、標本の結果がその仮定のもとでは起こりにくければ $H_0$ を棄却し、$H_1$ が正しいと判断する。`,
+note: R`手順は背理法と同じ。「$H_0$ を仮定 → 矛盾（珍しい結果）→ $H_0$ を棄却」。`,
+hint: R`棄却したい方が帰無仮説`
+},
+{
+id: 'st24', chapter: 'stat', section: '仮説検定',
+title: '有意水準と棄却域・検定の手順',
+front: R`有意水準とは何か。仮説検定の手順を述べよ。`,
+back: R`手順は ①$H_0, H_1$ を立てる ②$H_0$ のもとで統計量の分布を考える ③標本の値から標準化した値 $Z$ を求める ④有意水準（5%や1%）の棄却域に入れば $H_0$ を棄却する。
+有意水準とは「$H_0$ が正しいのに棄却してしまう確率」の許容限度。`,
+note: R`両側5%なら境界は $1.96$、片側5%なら $1.64$、両側1%なら $2.58$。`,
+hint: R`「珍しさ」の基準が有意水準`
+},
+{
+id: 'st25', chapter: 'stat', section: '仮説検定',
+title: '両側検定と片側検定',
+front: R`両側検定と片側検定の違いは？使い分けは？`,
+back: R`対立仮説が「$p \neq p_0$（違う）」のとき両側検定、「$p > p_0$（大きい）」「$p < p_0$（小さい）」のとき片側検定。棄却域を両端に分けるか片方に寄せるかが違い、同じ有意水準でも境界の値が変わる。`,
+note: R`「増えたと言えるか」は片側、「差があると言えるか」は両側、が目安。`,
+hint: R`主張の向きで決まる`
+},
+{
+id: 'st26', chapter: 'stat', section: '仮説検定',
+title: '検定の結論の言い方',
+front: R`帰無仮説が「棄却できない」場合、何が言えるか。`,
+back: R`「$H_0$ が正しいとは判断できない（判断を保留する）」までしか言えない。棄却できなかったことは $H_0$ の証明にはならない。逆に棄却できた場合は「有意水準○%で $H_1$ が正しいと言える」と結論する。`,
+note: R`ノートのポイント通り：有意水準以下 → 帰無仮説を棄却できる。有意水準以上 → 帰無仮説を保留し、$H_1$ が正しいとは判断不可。`,
+hint: R`「棄却できない ≠ 正しい」`
+},
     ];
 
     const QUIZZES = [
@@ -1390,7 +1620,127 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
         ],
         answerIndex: 1,
         explanation: R`$a_{n+2}, a_{n+1}, a_n$ を $t^2, t, 1$ で置き換えて $t^2-5t+6=0$（解 $t=2, 3$）を用います。`
-      }
+      },
+// === 統計クイズ (17) ===
+{
+id: 'q_st1', chapter: 'stat', relatedCardId: 'st2',
+question: R`確率変数 $X$ の確率分布が次の表で与えられるとき、$E(X)$ を求めよ。$X$: $0, 1, 2, 3$、$P$: $\frac{1}{2}, \frac{1}{4}, \frac{1}{8}, \frac{1}{8}$`,
+choices: [R`$\frac{7}{8}$`, R`$1$`, R`$\frac{3}{4}$`, R`$\frac{5}{4}$`],
+answerIndex: 0,
+explanation: R`$E(X) = 0 \cdot \frac{1}{2} + 1 \cdot \frac{1}{4} + 2 \cdot \frac{1}{8} + 3 \cdot \frac{1}{8} = \frac{1}{4} + \frac{1}{4} + \frac{3}{8} = \frac{7}{8}$。値と確率を掛けて足す。`
+},
+{
+id: 'q_st2', chapter: 'stat', relatedCardId: 'st3',
+question: R`確率変数 $X$ の確率分布が $X$: $1, 2, 3$、$P$: $\frac{1}{4}, \frac{1}{2}, \frac{1}{4}$ のとき、$V(X)$ を求めよ。`,
+choices: [R`$1$`, R`$\frac{1}{2}$`, R`$\frac{1}{4}$`, R`$2$`],
+answerIndex: 1,
+explanation: R`$E(X) = 1 \cdot \frac{1}{4} + 2 \cdot \frac{1}{2} + 3 \cdot \frac{1}{4} = 2$。$E(X^2) = 1 \cdot \frac{1}{4} + 4 \cdot \frac{1}{2} + 9 \cdot \frac{1}{4} = \frac{9}{2}$。よって $V(X) = E(X^2) - \lbrace E(X) \rbrace^2 = \frac{9}{2} - 4 = \frac{1}{2}$。`
+},
+{
+id: 'q_st3', chapter: 'stat', relatedCardId: 'st6',
+question: R`確率変数 $X$ について $E(X) = 3$, $V(X) = 4$ である。$Y = 2X + 1$ とするとき、$V(Y)$ を求めよ。`,
+choices: [R`$8$`, R`$4$`, R`$16$`, R`$17$`],
+answerIndex: 2,
+explanation: R`$V(aX + b) = a^2 V(X)$ だから $V(Y) = 2^2 \cdot V(X) = 4 \cdot 4 = 16$。$a$ 倍の $8$ が典型的な誤答。$+1$ は分散に影響しない。`
+},
+{
+id: 'q_st4', chapter: 'stat', relatedCardId: 'st6',
+question: R`確率変数 $X$ の標準偏差が $3$ である。$Y = 3X - 2$ とするとき、$\sigma(Y)$ を求めよ。`,
+choices: [R`$9$`, R`$3$`, R`$27$`, R`$7$`],
+answerIndex: 0,
+explanation: R`$\sigma(aX + b) = |a| \, \sigma(X)$ だから $\sigma(Y) = 3 \cdot 3 = 9$。標準偏差は $a$ 倍でよい（$a^2$ 倍になるのは分散）。$-2$ は影響しない。`
+},
+{
+id: 'q_st5', chapter: 'stat', relatedCardId: 'st8',
+question: R`独立な確率変数 $X, Y$ について $V(X) = 3$, $V(Y) = 5$ であるとき、$V(X + Y)$ を求めよ。`,
+choices: [R`$2$`, R`$15$`, R`$64$`, R`$8$`],
+answerIndex: 3,
+explanation: R`独立のとき $V(X + Y) = V(X) + V(Y) = 3 + 5 = 8$。分散はそのまま足す。標準偏差を足してから2乗する $64$ や、積の $15$ は誤り。`
+},
+{
+id: 'q_st6', chapter: 'stat', relatedCardId: 'st7',
+question: R`確率変数 $X, Y$ について、独立であるかどうかに関わらず常に成り立つ等式はどれか。`,
+choices: [R`$E(XY) = E(X)E(Y)$`, R`$V(X + Y) = V(X) + V(Y)$`, R`$E(X + Y) = E(X) + E(Y)$`, R`$\sigma(X + Y) = \sigma(X) + \sigma(Y)$`],
+answerIndex: 2,
+explanation: R`和の期待値 $E(X + Y) = E(X) + E(Y)$ だけは無条件に成り立つ。$E(XY)$ の分解と和の分散の分解は独立が条件。`
+},
+{
+id: 'q_st7', chapter: 'stat', relatedCardId: 'st9',
+question: R`1枚のコインを4回投げるとき、表がちょうど2回出る確率を求めよ。`,
+choices: [R`$\frac{4}{27}$`, R`$\frac{3}{8}$`, R`$\frac{16}{81}$`, R`$\frac{1}{4}$`],
+answerIndex: 1,
+explanation: R`表の出る回数 $X$ は $B\left( 4, \frac{1}{2} \right)$ に従う。$P(X = 2) = {}_4 \mathrm{C}_2 \left( \frac{1}{2} \right)^2 \left( \frac{1}{2} \right)^2 = 6 \cdot \frac{1}{16} = \frac{3}{8}$。`
+},
+{
+id: 'q_st8', chapter: 'stat', relatedCardId: 'st10',
+question: R`確率変数 $X$ が二項分布 $B(100, 0.2)$ に従うとき、$\sigma(X)$ を求めよ。`,
+choices: [R`$16$`, R`$20$`, R`$4$`, R`$40$`],
+answerIndex: 2,
+explanation: R`$V(X) = np(1-p) = 100 \cdot 0.2 \cdot 0.8 = 16$。標準偏差はその平方根で $\sigma(X) = \sqrt{16} = 4$。$16$ は分散、$20$ は期待値。`
+},
+{
+id: 'q_st9', chapter: 'stat', relatedCardId: 'st13',
+question: R`確率変数 $X$ が正規分布 $N(50, 10^2)$ に従うとき、$P(X \leqq 70)$ に最も近い値はどれか。正規分布表で $P(0 \leqq Z \leqq 2) = 0.4772$ とする。`,
+choices: [R`$0.8413$`, R`$0.9544$`, R`$0.0228$`, R`$0.9772$`],
+answerIndex: 3,
+explanation: R`標準化すると $Z = \frac{70 - 50}{10} = 2$。$P(X \leqq 70) = P(Z \leqq 2) = 0.5 + 0.4772 = 0.9772$。$0.9544$ は $P(-2 \leqq Z \leqq 2)$ の値。`
+},
+{
+id: 'q_st10', chapter: 'stat', relatedCardId: 'st17',
+question: R`母標準偏差 $\sigma = 12$ の母集団から大きさ $36$ の標本を無作為に抽出する。標本平均 $\bar{X}$ の標準偏差（標準誤差）を求めよ。`,
+choices: [R`$2$`, R`$4$`, R`$12$`, R`$72$`],
+answerIndex: 0,
+explanation: R`$\sigma(\bar{X}) = \frac{\sigma}{\sqrt{n}} = \frac{12}{\sqrt{36}} = \frac{12}{6} = 2$。$4$ は分散 $V(\bar{X}) = \frac{144}{36}$ の値で、標準偏差と取り違えた誤答。`
+},
+{
+id: 'q_st11', chapter: 'stat', relatedCardId: 'st17',
+question: R`母標準偏差 $\sigma = 6$ の母集団から大きさ $9$ の標本を無作為に抽出する。標本平均 $\bar{X}$ の分散 $V(\bar{X})$ を求めよ。`,
+choices: [R`$12$`, R`$4$`, R`$2$`, R`$36$`],
+answerIndex: 1,
+explanation: R`$V(\bar{X}) = \frac{\sigma^2}{n} = \frac{36}{9} = 4$。$2$ は標準偏差 $\sigma(\bar{X}) = \frac{6}{3}$ の値。分散は $\sigma^2$ を $n$ で割る。`
+},
+{
+id: 'q_st12', chapter: 'stat', relatedCardId: 'st18',
+question: R`母平均 $60$、母標準偏差 $15$ の母集団から大きさ $100$ の標本を無作為に抽出する。標本平均 $\bar{X}$ が $63$ 以上になる確率に最も近い値はどれか。正規分布表で $P(0 \leqq Z \leqq 2) = 0.4772$ とする。`,
+choices: [R`$0.4772$`, R`$0.9772$`, R`$0.0228$`, R`$0.3413$`],
+answerIndex: 2,
+explanation: R`$\bar{X}$ は近似的に $N\left( 60, \frac{15^2}{100} \right)$ に従い、標準誤差は $\frac{15}{10} = 1.5$。$Z = \frac{63 - 60}{1.5} = 2$ だから $P(\bar{X} \geqq 63) = P(Z \geqq 2) = 0.5 - 0.4772 = 0.0228$。`
+},
+{
+id: 'q_st13', chapter: 'stat', relatedCardId: 'st20',
+question: R`母標準偏差 $\sigma = 10$ の母集団から大きさ $100$ の標本を抽出したところ、標本平均は $52$ であった。母平均 $m$ の信頼度95%の信頼区間はどれか。`,
+choices: [R`$[42, \, 62]$`, R`$[32.4, \, 71.6]$`, R`$[51.80, \, 52.20]$`, R`$[50.04, \, 53.96]$`],
+answerIndex: 3,
+explanation: R`区間は $\bar{X} \pm 1.96 \cdot \frac{\sigma}{\sqrt{n}} = 52 \pm 1.96 \cdot \frac{10}{10} = 52 \pm 1.96$、すなわち $[50.04, 53.96]$。$\sqrt{n}$ で割らないと幅が広すぎる区間になる。`
+},
+{
+id: 'q_st14', chapter: 'stat', relatedCardId: 'st21',
+question: R`ある政党の支持率を調べるため $400$ 人を無作為に抽出したところ、標本比率は $R = 0.3$ であった。母比率 $p$ の信頼度95%の信頼区間に最も近いものはどれか。`,
+choices: [R`$[0.255, \, 0.345]$`, R`$[0.279, \, 0.321]$`, R`$[0.105, \, 0.495]$`, R`$[0.210, \, 0.390]$`],
+answerIndex: 0,
+explanation: R`区間は $R \pm 1.96 \sqrt{\frac{R(1-R)}{n}} = 0.3 \pm 1.96 \sqrt{\frac{0.3 \cdot 0.7}{400}} = 0.3 \pm 1.96 \cdot 0.0229 \approx 0.3 \pm 0.045$、すなわち $[0.255, 0.345]$。`
+},
+{
+id: 'q_st15', chapter: 'stat', relatedCardId: 'st22',
+question: R`信頼度を変えずに信頼区間の幅を現在の半分にしたい。標本の大きさ $n$ を何倍にすればよいか。`,
+choices: [R`$2$ 倍`, R`$4$ 倍`, R`$8$ 倍`, R`$16$ 倍`],
+answerIndex: 1,
+explanation: R`区間の幅は標準誤差 $\frac{\sigma}{\sqrt{n}}$ に比例する。幅を $\frac{1}{2}$ 倍にするには $\sqrt{n}$ を $2$ 倍、つまり $n$ を $4$ 倍にする。`
+},
+{
+id: 'q_st16', chapter: 'stat', relatedCardId: 'st24',
+question: R`あるコインを100回投げたところ、表が62回出た。有意水準5%で片側検定を行う。「このコインは表が出やすい」と言えるか。ただし帰無仮説のもとで表の回数は近似的に $N(50, 5^2)$ に従い、正規分布表で $P(0 \leqq Z \leqq 1.64) = 0.4495$, $P(0 \leqq Z \leqq 2.4) = 0.4918$ とする。`,
+choices: [R`棄却できず、表が出やすいとは言えない`, R`棄却でき、表が出やすいと言える`, R`棄却できるが、表が出にくいと言える`, R`有意水準より大きい確率なので帰無仮説が正しいと証明できる`],
+answerIndex: 1,
+explanation: R`帰無仮説 $H_0$:「偏りがない（$p = \frac{1}{2}$）」、対立仮説 $H_1$:「表が出やすい」。$Z = \frac{62 - 50}{5} = 2.4$。片側5%の境界は $1.64$ で、$2.4 > 1.64$ だから $H_0$ を棄却でき、「表が出やすい」と言える。実際に $P(Z \geqq 2.4) = 0.0082$ で5%より小さい。`
+},
+{
+id: 'q_st17', chapter: 'stat', relatedCardId: 'st26',
+question: R`仮説検定で帰無仮説が棄却できなかった場合の結論として、正しいものはどれか。`,
+choices: [R`帰無仮説が正しいことが証明された`, R`対立仮説が正しいことが分かった`, R`帰無仮説が正しいとは判断できない`, R`標本を取り直せば必ず棄却できる`],
+answerIndex: 2,
+explanation: R`棄却できなかった場合は判断の保留であり、帰無仮説の正しさの証明にはならない。検定で積極的に言えるのは、棄却できたときに「対立仮説が正しいと言える」ことだけ。`
+},
     ];
 
     // === 状態管理（ユーザー認証・進捗＆手書きメモ保存） ===
@@ -1594,7 +1944,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
           ? [['all', '全範囲'], ...Object.entries(GEO_CHAPTERS).map(([k, v]) => [k, v.name])]
           : SUBJECT === 'eng'
             ? [['all', '全範囲'], ...Object.entries(ENG_CHAPTERS).map(([k, v]) => [k, v.name])]
-          : [['all', '全範囲'], ['trig', '三角関数'], ['diff', '微分法'], ['int', '積分法'], ['seq', '数列']];
+          : [['all', '全範囲'], ['trig', '三角関数'], ['diff', '微分法'], ['int', '積分法'], ['seq', '数列'], ['stat', '統計的な推測']];
       const nav = document.getElementById('card-nav-btns');
       defs.forEach(([key, label]) => {
         const b = document.createElement('button');
@@ -1680,7 +2030,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
           ? `全${GEO_CARDS.length}カード ／ ${Object.keys(GEO_CHAPTERS).length}章`
           : isE
             ? `全${ENG_CARDS.length}カード ／ ${Object.keys(ENG_CHAPTERS).length}講`
-            : '第Ⅳ章 三角関数 ／ 第Ⅵ・Ⅶ章 微積分 ／ 第Ⅷ章 数列';
+            : '第Ⅳ章 三角関数 ／ 第Ⅵ・Ⅶ章 微積分 ／ 第Ⅷ章 数列 ／ 統計的な推測';
       const lbl = document.getElementById('tab-sheet-label');
       if (lbl) lbl.textContent = isK ? '単語リスト' : isG || isE ? '要点リスト' : '公式シート';
       const kb2 = document.getElementById('tab-btn-kakomon');
