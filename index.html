@@ -145,6 +145,11 @@
         <span id="header-progress-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
           習得 0 / 52
         </span>
+        <div id="card-nav-btns" class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-prev-card" type="button" title="前のカード" aria-label="前のカード" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <span id="card-counter-top" class="text-sm font-extrabold text-slate-800 min-w-[3.5rem] text-center">1 / 52</span>
+          <button id="btn-next-card" type="button" title="次のカード" aria-label="次のカード" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+        </div>
       </div>
     </div>
 
@@ -174,11 +179,6 @@
         <button data-chapter="diff" class="chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-700">微分法</button>
         <button data-chapter="int" class="chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-violet-50 hover:text-violet-700">積分法</button>
         <button data-chapter="seq" class="chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700">数列</button>
-        <div id="card-nav-btns" class="ml-auto flex items-center gap-1.5 shrink-0 pl-2">
-          <button id="btn-prev-card" type="button" title="前のカード" aria-label="前のカード" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-          <span id="card-counter-top" class="text-sm font-extrabold text-slate-800 min-w-[3.5rem] text-center">1 / 52</span>
-          <button id="btn-next-card" type="button" title="次のカード" aria-label="次のカード" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
-        </div>
       </div>
     </div>
   </header>
@@ -2023,7 +2023,7 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
         b.textContent = label;
         b.className = 'chap-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap ' +
           (key === state.chapter ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
-        bar.insertBefore(b, nav);
+        if (nav && nav.parentNode === bar) bar.insertBefore(b, nav); else bar.appendChild(b);
       });
     }
     // === 過去問（地理） ===
