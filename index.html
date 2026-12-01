@@ -2417,7 +2417,9 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       frontBadge.textContent = `${chapInfo.name} ${card.section}`;
       frontBadge.className = `text-xs font-bold px-2.5 py-1 rounded-lg ${chapInfo.badge}`;
 
-      document.getElementById('card-front-title').textContent = SUBJECT === 'civ' ? card.section : card.title;
+      const frontTitleEl = document.getElementById('card-front-title');
+      if (SUBJECT === 'civ') { frontTitleEl.textContent = ''; frontTitleEl.classList.add('hidden'); }
+      else { frontTitleEl.textContent = card.title; frontTitleEl.classList.remove('hidden'); }
       document.getElementById('card-front-body').innerHTML = card.front;
       document.getElementById('card-hint-text').textContent = '';
       document.getElementById('card-hint-text').innerHTML = `ヒント：${card.hint}`;
