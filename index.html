@@ -1888,9 +1888,13 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
         if (typeof drawState !== 'undefined' && drawState.aiStrokes) {
           progress.__aiStrokes = drawState.aiStrokes;
         }
-        accounts[currentUserId].progress = progress;
-        if (typeof drawState !== 'undefined') {
-          accounts[currentUserId].strokes = drawState.strokes || [];
+        // Googleログイン中は、その進捗を端末側のゲスト保存に書き込まない
+        // （書き込むと、ログアウト後もゲスト画面にアカウントの進捗が残ってしまう）
+        if (!googleUser) {
+          accounts[currentUserId].progress = progress;
+          if (typeof drawState !== 'undefined') {
+            accounts[currentUserId].strokes = drawState.strokes || [];
+          }
         }
         localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
         localStorage.setItem(CURRENT_USER_KEY, currentUserId);
@@ -3555,6 +3559,12 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       })();
       try { await cloudLoadInFlight; } catch (e) {}
       cloudLoadInFlight = null;
+      // 読み込みに成功したら、端末側の保存スロットに残っていたアカウント進捗の写しを消す
+      // （ログイン前の手元分は上の統合で取り込み済み）
+      if (cloudReady && accounts[currentUserId]) {
+        accounts[currentUserId].progress = {};
+        accounts[currentUserId].strokes = [];
+      }
       if (drawCanvas.width > 0) redrawAllStrokes();
       persistAll();
       syncUserUI();
