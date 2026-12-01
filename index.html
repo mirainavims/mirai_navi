@@ -3619,7 +3619,7 @@ $$\sin150^\circ=\frac{1}{2}, \ \cos150^\circ=-\frac{\sqrt{3}}{2}$$`,
             ? [['all', '全範囲'], ...Object.entries(CIV_CHAPTERS).map(([k, v]) => [k, v.name])]
           : SUBJECT === 'math1a'
             ? [['all', '全範囲'], ...Object.entries(MATH1A_CHAPTERS).map(([k, v]) => [k, v.name])]
-          : [['all', '全範囲'], ['trig', '三角関数'], ['diff', '微分法'], ['int', '積分法'], ['seq', '数列'], ['stat', '統計的な推測']];
+          : [['all', '全範囲'], ...Object.entries(MATH_CHAPTERS).map(([k, v]) => [k, v.name])];
       const nav = document.getElementById('card-nav-btns');
       defs.forEach(([key, label]) => {
         const b = document.createElement('button');
