@@ -369,9 +369,14 @@
         <i data-lucide="sparkles" class="w-5 h-5 text-violet-600"></i>AIに質問
         <span id="ai-context-label" class="hidden text-xs font-semibold text-violet-700 bg-violet-50 border border-violet-100 rounded-lg px-2.5 py-1 truncate max-w-[36vw] sm:max-w-xs"></span>
       </h3>
-      <button id="btn-close-ai" type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
-        <i data-lucide="x" class="w-4 h-4"></i>戻る
-      </button>
+      <div class="flex items-center gap-2">
+        <button id="btn-ai-note" type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-indigo-50 hover:text-indigo-700 transition">
+          <i data-lucide="pen-line" class="w-4 h-4"></i>ノート
+        </button>
+        <button id="btn-close-ai" type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>戻る
+        </button>
+      </div>
     </div>
 
     <div id="ai-key-note" class="hidden mx-4 mt-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3">
@@ -384,10 +389,10 @@
       </div>
     </div>
 
-    <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-3 p-3 sm:p-4">
-      <!-- 左列：問題（上）＋ AI（下） -->
+    <div class="flex-1 min-h-0 grid grid-cols-1 gap-3 p-3 sm:p-4">
+      <!-- 問題（上）＋ AI（下） -->
       <div class="flex flex-col gap-3 min-h-0 min-w-0">
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 overflow-y-auto max-h-[32%] lg:max-h-[42%] shrink-0">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 overflow-y-auto max-h-[36%] shrink-0">
           <p class="text-[11px] font-bold text-slate-400 mb-1.5">問題</p>
           <div id="ai-problem" class="space-y-2.5 text-sm sm:text-base text-slate-800 leading-relaxed"></div>
         </div>
@@ -416,20 +421,16 @@
         </div>
       </div>
 
-      <!-- 右列：記入スペース -->
-      <div class="hidden lg:flex flex-col bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-          <p class="text-sm font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="pen-line" class="w-4 h-4 text-indigo-600"></i>記入スペース</p>
-          <button id="btn-ai-write" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">手書きON / OFF</button>
-        </div>
-        <div class="flex-1" style="background-image: radial-gradient(circle, #e2e8f0 1px, transparent 1px); background-size: 22px 22px;"></div>
-        <p class="px-4 py-2.5 text-[11px] text-slate-400 border-t border-slate-100">「手書きON」にすると、この画面全体に書けます。ペン／タッチの切替は下のツールバーに出ます</p>
-      </div>
     </div>
 
-    <!-- スマホ・タブレット縦用：記入スペース切替 -->
-    <div class="lg:hidden px-4 pb-4 -mt-1">
-      <button id="btn-ai-write-sp" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">記入スペース（手書きON / OFF）</button>
+    <!-- 記入スペース（ノート）：必要な時だけ開くパネル。書けるのは枠の中だけ -->
+    <div id="ai-note-panel" class="hidden absolute inset-x-3 top-[68px] bottom-20 sm:inset-x-auto sm:right-4 sm:top-[72px] sm:bottom-auto sm:w-[540px] sm:h-[64%] bg-white rounded-3xl border border-indigo-200 shadow-2xl flex-col overflow-hidden z-[60]">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 shrink-0">
+        <p class="text-sm font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="pen-line" class="w-4 h-4 text-indigo-600"></i>記入スペース</p>
+        <button id="btn-ai-note-close" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition">閉じる</button>
+      </div>
+      <div id="ai-note-body" class="flex-1" style="background-image: radial-gradient(circle, #e2e8f0 1px, transparent 1px); background-size: 22px 22px;"></div>
+      <p class="px-4 py-2 text-[11px] text-slate-400 border-t border-slate-100 shrink-0">この枠の中だけ書けます。色・太さ・消しゴムは下のツールバーで切り替えます</p>
     </div>
   </div>
 
@@ -1993,6 +1994,8 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
     // === 過去問（地理） ===
     // === お知らせ（アップデート情報）: 新しい順に並べる。ティッカー表示は投稿から3日間 ===
     const UPDATES = [
+      { d: '2026-12-01', t: 'Googleログインを一般公開しました。どなたでもGoogleアカウントでログインして進捗を保存できます' },
+      { d: '2026-12-01', t: 'AI画面の記入スペースを「ノート」ボタンで開く形に変更しました。問題とAIの回答が広く見やすくなり、書けるのはノートの枠の中だけになりました' },
       { d: '2026-12-01', t: '「AIに質問」の画面を全画面表示にしました。問題とAIの回答が見やすくなりました' },
       { d: '2026-12-01', t: 'お知らせ機能を追加しました。更新情報はこのページと、科目選択画面に流れるティッカーでお知らせします' },
       { d: '2026-12-01', t: 'サイトのURLが新しくなりました（mirai_navi_math → mirai_navi）' },
@@ -2999,9 +3002,10 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       document.body.style.overflow = 'hidden';
       aiView.classList.remove('hidden');
       if (typeof lucide !== 'undefined') lucide.createIcons();
-      aiAppendBubble('model', contextLabel ? 'この問題について何でも聞いてください。右のスペースに書きながら考えられます。' : (SUBJECT === 'kobun' ? '古文単語の質問をどうぞ。意味や覚え方を聞いてください。' : SUBJECT === 'geo' ? '地理の質問をどうぞ。用語や考え方を聞いてください。' : '数学II・Bの質問をどうぞ。公式や解き方を聞いてください。'));
+      aiAppendBubble('model', contextLabel ? 'この問題について何でも聞いてください。書きながら考えたい時は、上の「ノート」ボタンで記入スペースを開けます。' : (SUBJECT === 'kobun' ? '古文単語の質問をどうぞ。意味や覚え方を聞いてください。' : SUBJECT === 'geo' ? '地理の質問をどうぞ。用語や考え方を聞いてください。' : '数学II・Bの質問をどうぞ。公式や解き方を聞いてください。'));
     }
     function closeAiModal() {
+      if (aiNoteOpen) setAiNote(false);
       const aiView = document.getElementById('ai-modal');
       aiView.classList.add('hidden');
       aiView.style.top = '';
@@ -3085,12 +3089,38 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       if (getAiKey()) document.getElementById('ai-key-input').value = getAiKey();
       document.getElementById('ai-key-note').classList.toggle('hidden');
     });
-    document.getElementById('btn-ai-write').addEventListener('click', () => {
-      document.getElementById('btn-toggle-draw').click();
-    });
-    document.getElementById('btn-ai-write-sp').addEventListener('click', () => {
-      document.getElementById('btn-toggle-draw').click();
-    });
+    // === AI画面の記入スペース（ノート）：開いた時だけ表示し、書ける範囲を枠の中に制限する ===
+    let aiNoteOpen = false;
+    function updateAiClip() {
+      const body = document.getElementById('ai-note-body');
+      if (!body || !aiNoteOpen) return;
+      const r = body.getBoundingClientRect();
+      drawState.clipRect = { x: r.left, y: r.top, w: r.width, h: r.height };
+      drawCanvas.style.clipPath = `inset(${Math.max(0, r.top)}px ${Math.max(0, window.innerWidth - r.right)}px ${Math.max(0, window.innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`;
+    }
+    function setAiNote(open) {
+      aiNoteOpen = open;
+      const panel = document.getElementById('ai-note-panel');
+      panel.classList.toggle('hidden', !open);
+      panel.classList.toggle('flex', open);
+      const btn = document.getElementById('btn-ai-note');
+      btn.classList.toggle('bg-indigo-600', open);
+      btn.classList.toggle('text-white', open);
+      btn.classList.toggle('border-indigo-600', open);
+      btn.classList.toggle('bg-slate-100', !open);
+      btn.classList.toggle('text-slate-700', !open);
+      if (open) {
+        if (!drawState.active) setDrawMode(true);
+        requestAnimationFrame(updateAiClip);
+      } else {
+        drawCanvas.style.clipPath = '';
+        if (typeof drawState !== 'undefined') drawState.clipRect = null;
+        if (drawState.active) setDrawMode(false);
+      }
+    }
+    document.getElementById('btn-ai-note').addEventListener('click', () => setAiNote(!aiNoteOpen));
+    document.getElementById('btn-ai-note-close').addEventListener('click', () => setAiNote(false));
+    window.addEventListener('resize', () => { if (aiNoteOpen) updateAiClip(); });
     document.getElementById('btn-ai-send').addEventListener('click', () => sendAiMessage());
     document.getElementById('ai-input').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendAiMessage();
@@ -3119,7 +3149,8 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       eraser: false,
       inputMode: 'pen', // 'pen'（ペン専用） | 'touch'（タッチ専用） ※自動モードなし
       strokes: [],
-      currentStroke: null
+      currentStroke: null,
+      clipRect: null // AIノート表示中のみ {x,y,w,h}：この範囲の外は書けない
     };
 
     function drawSingleStroke(stroke) {
@@ -3271,6 +3302,10 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
     drawCanvas.addEventListener('pointerdown', (e) => {
       if (!drawState.active) return;
       if (shouldIgnorePointer(e)) return;
+      if (drawState.clipRect) {
+        const r = drawState.clipRect;
+        if (e.clientX < r.x || e.clientX > r.x + r.w || e.clientY < r.y || e.clientY > r.y + r.h) return;
+      }
       if (drawState.drawing && drawState.activePointerId !== null) return;
       e.preventDefault();
       drawState.drawing = true;
@@ -3305,6 +3340,10 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       const list = events && events.length ? events : [e];
       for (let i = 0; i < list.length; i++) {
         const pt = list[i];
+        if (drawState.clipRect) {
+          const r = drawState.clipRect;
+          if (pt.clientX < r.x || pt.clientX > r.x + r.w || pt.clientY < r.y || pt.clientY > r.y + r.h) continue;
+        }
         const nextMidX = (drawState.lastX + pt.clientX) * 0.5;
         const nextMidY = (drawState.lastY + pt.clientY) * 0.5;
         drawCtx.beginPath();
