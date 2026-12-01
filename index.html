@@ -2178,6 +2178,7 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       if (rb) rb.classList.remove('bg-rose-50', 'text-rose-700', 'border-rose-200');
       document.getElementById('subject-modal').classList.add('hidden');
       applySubjectUI();
+      cardSessionRestoredFor = null; // 状態リセット後に、切り替え先の保存位置を必ず復元し直す
       setTab('cards'); // renderFlashcard 内で科目ごとの保存位置が復元される
       renderSheet();
       renderProgressView();
