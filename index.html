@@ -363,7 +363,7 @@
   </main>
 
   <!-- AI質問ビュー（3分割：左上=問題 / 左下=AI / 右=記入スペース） -->
-  <div id="ai-modal" class="hidden fixed inset-0 z-30 bg-slate-100 flex flex-col">
+  <div id="ai-modal" class="hidden fixed inset-0 z-[80] bg-slate-100 flex flex-col">
     <div class="flex items-center justify-between gap-2 px-4 py-3 bg-white border-b border-slate-200">
       <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
         <i data-lucide="sparkles" class="w-5 h-5 text-violet-600"></i>AIに質問
@@ -476,10 +476,10 @@
   </div>
 
   <!-- 透明手書きメモオーバーレイ -->
-  <canvas id="draw-canvas" class="hidden fixed inset-0 z-40 pointer-events-none" style="touch-action: none;"></canvas>
+  <canvas id="draw-canvas" class="hidden fixed inset-0 z-[85] pointer-events-none" style="touch-action: none;"></canvas>
 
   <!-- 手書きツールバー -->
-  <div id="draw-toolbar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-white border border-slate-200 shadow-xl rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2 max-w-[95vw]">
+  <div id="draw-toolbar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[86] bg-white border border-slate-200 shadow-xl rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2 max-w-[95vw]">
     <div class="flex items-center gap-1 pr-2 border-r border-slate-200">
       <button type="button" data-color="#0f172a" class="draw-color-btn w-6 h-6 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-indigo-500" title="黒"></button>
       <button type="button" data-color="#e11d48" class="draw-color-btn w-6 h-6 rounded-full bg-rose-600" title="赤"></button>
@@ -499,7 +499,7 @@
   </div>
 
   <!-- トースト通知 -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[90] bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
     const R = String.raw;
@@ -1993,7 +1993,8 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
     // === 過去問（地理） ===
     // === お知らせ（アップデート情報）: 新しい順に並べる。ティッカー表示は投稿から3日間 ===
     const UPDATES = [
-      { d: '2026-12-01', t: 'お知らせ機能を追加しました。更新情報はこのページと、画面の上に流れるティッカーでお知らせします' },
+      { d: '2026-12-01', t: '「AIに質問」の画面を全画面表示にしました。問題とAIの回答が見やすくなりました' },
+      { d: '2026-12-01', t: 'お知らせ機能を追加しました。更新情報はこのページと、科目選択画面に流れるティッカーでお知らせします' },
       { d: '2026-12-01', t: 'サイトのURLが新しくなりました（mirai_navi_math → mirai_navi）' },
       { d: '2026-12-01', t: '数学II・Bに「統計的な推測」を追加しました' },
       { d: '2026-12-01', t: '新科目「英語文法」を追加しました（全13講＋仮定法の補充）' },
@@ -2246,8 +2247,8 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       const small = Boolean(opts && opts.small);
       t.textContent = msg;
       t.className = small
-        ? 'fixed bottom-5 right-5 z-50 bg-slate-900/90 text-white text-[10px] font-medium px-2.5 py-1.5 rounded-lg shadow-md max-w-[60vw]'
-        : 'fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg';
+        ? 'fixed bottom-5 right-5 z-[90] bg-slate-900/90 text-white text-[10px] font-medium px-2.5 py-1.5 rounded-lg shadow-md max-w-[60vw]'
+        : 'fixed bottom-5 right-5 z-[90] bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg';
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => t.classList.add('hidden'), small ? 1600 : 2200);
     }
@@ -2993,9 +2994,8 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       if (getAiKey()) document.getElementById('ai-key-input').value = getAiKey();
       const sel = document.getElementById('ai-model-select');
       sel.value = getAiModel();
-      const header = document.querySelector('header');
       const aiView = document.getElementById('ai-modal');
-      aiView.style.top = header ? `${header.offsetHeight}px` : '0px';
+      aiView.style.top = '0px';
       document.body.style.overflow = 'hidden';
       aiView.classList.remove('hidden');
       if (typeof lucide !== 'undefined') lucide.createIcons();
