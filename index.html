@@ -2352,13 +2352,23 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
     function cardSessionKey() {
       return (googleUser ? 'g:' + googleUser.id : 'l:' + currentUserId) + ':' + SUBJECT;
     }
+    function applyCardPos() {
+      const p = progress && progress.__cardPos && progress.__cardPos[SUBJECT];
+      if (Number.isInteger(p) && p >= 0) {
+        if (!Array.isArray(state.cardOrder) || state.cardOrder.length !== CARDS.length) {
+          state.cardOrder = CARDS.map((_, i) => i);
+        }
+        state.cardIdx = p;
+        state.isFlipped = false;
+      }
+    }
     function restoreCardSessionIfNeeded() {
       const key = cardSessionKey();
       if (cardSessionRestoredFor === key) return;
       cardSessionRestoredFor = key;
       let s = progress && progress.__cardSessions && progress.__cardSessions[SUBJECT];
       if (!s && progress && progress.__cardSession) s = progress.__cardSession; // 旧形式（単一スロット）からの移行用
-      if (!s) return;
+      if (!s) { applyCardPos(); return; }
       if (typeof s.chapter === 'string') state.chapter = s.chapter;
       state.reviewOnly = !!s.reviewOnly;
       if (Array.isArray(s.cardOrder) && s.cardOrder.length === CARDS.length &&
@@ -2367,6 +2377,7 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
         state.cardOrder = s.cardOrder.slice();
       }
       if (Number.isInteger(s.cardIdx) && s.cardIdx >= 0) state.cardIdx = s.cardIdx;
+      applyCardPos(); // 番号だけの保存があれば、そちらを位置の正とする
       state.isFlipped = false;
       document.querySelectorAll('.chap-btn').forEach(btn => {
         const active = btn.dataset.chapter === state.chapter;
@@ -2405,6 +2416,9 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       if (!progress.__cardSessions) progress.__cardSessions = {};
       progress.__cardSessions[SUBJECT] = s;
       progress.__cardSession = s; // 旧形式も併せて更新（巻き戻し対策）
+      // 位置は「科目ごとの番号だけ」でも持つ（復元の本命：小さいので上書き事故に強い）
+      if (!progress.__cardPos) progress.__cardPos = {};
+      progress.__cardPos[SUBJECT] = state.cardIdx;
       persistAll();
     }
 
