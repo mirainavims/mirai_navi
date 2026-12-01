@@ -2162,7 +2162,9 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       document.body.style.overflow = 'hidden';
     }
     function setSubject(s) {
-      saveCardSession(); // 切り替え前の科目の位置を保存してから移動する
+      // 切り替え前の科目を実際に表示していた場合だけ、その位置を保存してから移動する
+      // （まだ表示していない科目の保存済み位置を、初期状態で上書きしないため）
+      if (cardSessionRestoredFor === cardSessionKey()) saveCardSession();
       SUBJECT = ['math', 'kobun', 'geo', 'eng', 'civ'].includes(s) ? s : 'math';
       try { localStorage.setItem('mirai_navi_subject', SUBJECT); } catch (e) {}
       CARDS = SUBJECT_DECKS[SUBJECT][0];
@@ -2347,8 +2349,11 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
 
     // === カードの途中再開（科目ごとに進捗データ内へ保存し、クラウド同期にも乗せる） ===
     let cardSessionRestoredFor = null;
+    function cardSessionKey() {
+      return (googleUser ? 'g:' + googleUser.id : 'l:' + currentUserId) + ':' + SUBJECT;
+    }
     function restoreCardSessionIfNeeded() {
-      const key = currentUserId + ':' + SUBJECT;
+      const key = cardSessionKey();
       if (cardSessionRestoredFor === key) return;
       cardSessionRestoredFor = key;
       let s = progress && progress.__cardSessions && progress.__cardSessions[SUBJECT];
@@ -3570,6 +3575,8 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
         accounts[currentUserId].progress = {};
         accounts[currentUserId].strokes = [];
       }
+      // 進捗がクラウドの内容に差し替わったので、カード位置の復元をやり直させる
+      if (cloudReady) cardSessionRestoredFor = null;
       if (drawCanvas.width > 0) redrawAllStrokes();
       persistAll();
       syncUserUI();
