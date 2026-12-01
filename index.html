@@ -1862,6 +1862,9 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
 
     function persistAll() {
       try {
+        if (typeof drawState !== 'undefined' && drawState.aiStrokes) {
+          progress.__aiStrokes = drawState.aiStrokes;
+        }
         accounts[currentUserId].progress = progress;
         if (typeof drawState !== 'undefined') {
           accounts[currentUserId].strokes = drawState.strokes || [];
@@ -3110,12 +3113,18 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       btn.classList.toggle('bg-slate-100', !open);
       btn.classList.toggle('text-slate-700', !open);
       if (open) {
+        updateAiClip();
+        drawState.context = 'ai';
         if (!drawState.active) setDrawMode(true);
+        redrawAllStrokes();
         requestAnimationFrame(updateAiClip);
       } else {
+        if (drawState.drawing) stopDraw();
         drawCanvas.style.clipPath = '';
         if (typeof drawState !== 'undefined') drawState.clipRect = null;
+        drawState.context = 'main';
         if (drawState.active) setDrawMode(false);
+        redrawAllStrokes();
       }
     }
     document.getElementById('btn-ai-note').addEventListener('click', () => setAiNote(!aiNoteOpen));
@@ -3148,15 +3157,31 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       size: 2.5,
       eraser: false,
       inputMode: 'pen', // 'pen'（ペン専用） | 'touch'（タッチ専用） ※自動モードなし
-      strokes: [],
+      strokes: [], // 通常画面用（画面全体の座標）
+      aiStrokes: [], // AIノート用（ノート枠の左上を原点にした座標。通常画面とは混ぜない）
+      context: 'main', // 'main'（通常画面） | 'ai'（AIノート）
       currentStroke: null,
       clipRect: null // AIノート表示中のみ {x,y,w,h}：この範囲の外は書けない
     };
+
+    function activeStrokes() {
+      return drawState.context === 'ai' ? drawState.aiStrokes : drawState.strokes;
+    }
+    function drawOffset() {
+      return (drawState.context === 'ai' && drawState.clipRect)
+        ? { x: drawState.clipRect.x, y: drawState.clipRect.y }
+        : { x: 0, y: 0 };
+    }
+    function restoreAiStrokes() {
+      drawState.aiStrokes = (progress && Array.isArray(progress.__aiStrokes)) ? progress.__aiStrokes : [];
+    }
 
     function drawSingleStroke(stroke) {
       const pts = stroke.points;
       if (!pts || pts.length === 0) return;
       drawCtx.save();
+      const off = drawOffset();
+      drawCtx.translate(off.x, off.y);
       drawCtx.lineCap = 'round';
       drawCtx.lineJoin = 'round';
       if (stroke.eraser) {
@@ -3188,8 +3213,9 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
 
     function redrawAllStrokes() {
       drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-      for (let i = 0; i < drawState.strokes.length; i++) {
-        drawSingleStroke(drawState.strokes[i]);
+      const arr = activeStrokes();
+      for (let i = 0; i < arr.length; i++) {
+        drawSingleStroke(arr[i]);
       }
     }
 
@@ -3268,15 +3294,17 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
     });
 
     document.getElementById('btn-draw-undo').addEventListener('click', () => {
-      if (drawState.strokes.length === 0) return;
-      drawState.strokes.pop();
+      const arr = activeStrokes();
+      if (arr.length === 0) return;
+      arr.pop();
       redrawAllStrokes();
       persistAll();
     });
 
     document.getElementById('btn-draw-clear').addEventListener('click', () => {
-      if (drawState.strokes.length === 0) return;
-      drawState.strokes = [];
+      const arr = activeStrokes();
+      if (arr.length === 0) return;
+      arr.length = 0;
       drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
       persistAll();
     });
@@ -3308,17 +3336,18 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       }
       if (drawState.drawing && drawState.activePointerId !== null) return;
       e.preventDefault();
+      const off = drawOffset();
       drawState.drawing = true;
       drawState.activePointerId = e.pointerId;
-      drawState.lastX = e.clientX;
-      drawState.lastY = e.clientY;
-      drawState.midX = e.clientX;
-      drawState.midY = e.clientY;
+      drawState.lastX = e.clientX - off.x;
+      drawState.lastY = e.clientY - off.y;
+      drawState.midX = e.clientX - off.x;
+      drawState.midY = e.clientY - off.y;
       drawState.currentStroke = {
         color: drawState.color,
         size: drawState.size,
         eraser: drawState.eraser,
-        points: [{ x: e.clientX, y: e.clientY }]
+        points: [{ x: e.clientX - off.x, y: e.clientY - off.y }]
       };
       try { drawCanvas.setPointerCapture(e.pointerId); } catch (err) {}
     });
@@ -3338,31 +3367,37 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       }
       const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
       const list = events && events.length ? events : [e];
+      const off = drawOffset();
+      drawCtx.save();
+      drawCtx.translate(off.x, off.y);
       for (let i = 0; i < list.length; i++) {
         const pt = list[i];
         if (drawState.clipRect) {
           const r = drawState.clipRect;
           if (pt.clientX < r.x || pt.clientX > r.x + r.w || pt.clientY < r.y || pt.clientY > r.y + r.h) continue;
         }
-        const nextMidX = (drawState.lastX + pt.clientX) * 0.5;
-        const nextMidY = (drawState.lastY + pt.clientY) * 0.5;
+        const lx = pt.clientX - off.x;
+        const ly = pt.clientY - off.y;
+        const nextMidX = (drawState.lastX + lx) * 0.5;
+        const nextMidY = (drawState.lastY + ly) * 0.5;
         drawCtx.beginPath();
         drawCtx.moveTo(drawState.midX, drawState.midY);
         drawCtx.quadraticCurveTo(drawState.lastX, drawState.lastY, nextMidX, nextMidY);
         drawCtx.stroke();
         drawState.midX = nextMidX;
         drawState.midY = nextMidY;
-        drawState.lastX = pt.clientX;
-        drawState.lastY = pt.clientY;
-        drawState.currentStroke.points.push({ x: pt.clientX, y: pt.clientY });
+        drawState.lastX = lx;
+        drawState.lastY = ly;
+        drawState.currentStroke.points.push({ x: lx, y: ly });
       }
+      drawCtx.restore();
     });
 
     function stopDraw(e) {
       if (!drawState.drawing) return;
       if (e && e.pointerId !== undefined && e.pointerId !== drawState.activePointerId) return;
       if (drawState.currentStroke) {
-        drawState.strokes.push(drawState.currentStroke);
+        activeStrokes().push(drawState.currentStroke);
         drawState.currentStroke = null;
         persistAll();
       }
@@ -3402,6 +3437,7 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       if (!accounts[uid]) accounts[uid] = { passwordHash: '', progress: {}, strokes: [] };
       progress = accounts[uid].progress || {};
       drawState.strokes = Array.isArray(accounts[uid].strokes) ? accounts[uid].strokes : [];
+      restoreAiStrokes();
       if (drawCanvas.width > 0) redrawAllStrokes();
       persistAll();
       syncUserUI();
@@ -3437,6 +3473,7 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
         if (!error && data) {
           progress = data.progress || {};
           drawState.strokes = Array.isArray(data.strokes) ? data.strokes : [];
+          restoreAiStrokes();
         } else if (!error && !data) {
           await sbClient.from('math2b_profiles').insert({
             user_id: user.id,
@@ -3486,6 +3523,7 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       if (accounts[currentUserId] && Array.isArray(accounts[currentUserId].strokes)) {
         drawState.strokes = accounts[currentUserId].strokes;
       }
+      restoreAiStrokes();
       if (initSupabaseClient()) {
         try {
           const { data } = await sbClient.auth.getSession();
