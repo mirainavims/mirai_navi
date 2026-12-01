@@ -2655,7 +2655,7 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
           <div class="flex items-center justify-between text-[11px] sm:text-xs pl-1">
             <span class="text-slate-500">クイズ正答率</span>
             ${quizPct === null
-              ? '<span class="text-slate-400">まだクイズ未実施</span>'
+              ? '<span class="text-slate-400">クイズ未実施</span>'
               : `<span class="text-slate-500">正解 <strong>${qs.correct}</strong> / ${qs.attempts} 問 ・ ${quizPct}%</span>${gap !== null && gap >= 20 ? `<span class="ml-2 font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-md">うろ覚え注意（暗記との差 ${gap}pt）</span>` : ''}`}
           </div>
           <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden ml-1">
