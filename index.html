@@ -2054,6 +2054,29 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       track.style.animationDuration = Math.max(12, Math.round(text.length * 0.45)) + 's';
       bar.classList.remove('hidden');
     }
+    // === ポップアップお知らせ: idを変えると新しいお知らせとして再表示される ===
+    const POPUP_NOTICE = {
+      id: 'google-link-security-20261201',
+      title: 'Googleアカウント連携が便利です',
+      body: 'Googleアカウントでログインすると、別の端末やブラウザでも進捗がそのまま引き継げます。あわせてセキュリティを強化し、進捗データはあなただけが読み書きできるようになりました。'
+    };
+    function showPopupNoticeIfNeeded() {
+      let seen = '';
+      try { seen = localStorage.getItem('mn_popup_seen') || ''; } catch (e) {}
+      if (seen === POPUP_NOTICE.id) return;
+      document.getElementById('popup-notice-title').textContent = POPUP_NOTICE.title;
+      document.getElementById('popup-notice-body').textContent = POPUP_NOTICE.body;
+      document.getElementById('popup-notice').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closePopupNotice() {
+      try { localStorage.setItem('mn_popup_seen', POPUP_NOTICE.id); } catch (e) {}
+      document.getElementById('popup-notice').classList.add('hidden');
+    }
+    function popupNoticeGoAccount() {
+      closePopupNotice();
+      document.getElementById('btn-account').click();
+    }
     function openNewsFromChooser() {
       document.getElementById('subject-modal').classList.add('hidden');
       setTab('news');
@@ -3654,8 +3677,22 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       applySubjectUI();
       initNewsTicker();
       openSubjectChooser();
+      setTimeout(showPopupNoticeIfNeeded, 600);
     });
   </script>
+
+  <!-- ポップアップお知らせ（広告風・閉じたら同じお知らせは再表示しない） -->
+  <div id="popup-notice" class="hidden fixed inset-0 z-[90] bg-slate-900/60 flex items-center justify-center p-5">
+    <div class="bg-white rounded-3xl shadow-xl max-w-sm w-full p-6 text-center relative">
+      <button type="button" onclick="closePopupNotice()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition" aria-label="閉じる"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <img src="icon-512.png" alt="" class="w-20 h-20 rounded-[22px] shadow-md mx-auto">
+      <p class="mt-4 text-[11px] font-bold tracking-widest text-indigo-500">お知らせ</p>
+      <h3 id="popup-notice-title" class="mt-1 text-lg font-bold text-slate-900 leading-snug"></h3>
+      <p id="popup-notice-body" class="mt-2 text-sm text-slate-600 leading-relaxed text-left"></p>
+      <button type="button" onclick="popupNoticeGoAccount()" class="mt-5 w-full py-2.5 rounded-2xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">Googleでログインする</button>
+      <button type="button" onclick="closePopupNotice()" class="mt-2 w-full py-2.5 rounded-2xl bg-slate-100 text-slate-600 text-sm font-semibold hover:bg-slate-200 transition">閉じる</button>
+    </div>
+  </div>
 
   <!-- 科目選択 -->
   <div id="subject-modal" class="hidden fixed inset-0 z-[70] bg-slate-100 overflow-y-auto">
