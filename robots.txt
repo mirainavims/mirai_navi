@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mirainavims.github.io/mirai_navi_math/sitemap.xml
