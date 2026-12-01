@@ -171,9 +171,6 @@
         <button data-tab="kakomon" id="tab-btn-kakomon" style="display:none" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900">
           <i data-lucide="file-text" class="w-4 h-4"></i>過去問
         </button>
-        <button data-tab="listening" id="tab-btn-listening" style="display:none" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900">
-          <i data-lucide="headphones" class="w-4 h-4"></i>リスニング
-        </button>
       </nav>
 
       <div id="chapter-filter-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
@@ -350,18 +347,6 @@
         <p class="text-xs text-slate-500">問題文はPDFで確認してね。ここでは出題範囲（系統地理の章／地誌の地域）・テーマ・公式正解を一覧できるよ。「正解」ボタンで答えを表示、解けたら ○／× で自己チェック（進捗に保存される）。</p>
         <div id="kakomon-summary" class="text-sm font-semibold text-slate-700"></div>
         <div id="kakomon-list" class="space-y-4"></div>
-      </div>
-    </section>
-
-    <!-- 7. リスニングビュー（英語のみ） -->
-    <section id="view-listening" class="hidden space-y-4">
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="headphones" class="w-5 h-5 text-indigo-600"></i>リスニング</h2>
-          <div id="listening-summary" class="text-sm font-semibold text-slate-700"></div>
-        </div>
-        <p class="text-xs text-slate-500">音声を聞いて、質問に4択で答えよう。スクリプトと解説は回答後に表示されます。声は端末の読み上げ機能を使います。</p>
-        <div id="listening-body"></div>
       </div>
     </section>
 
@@ -2044,11 +2029,11 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
     // === 過去問（地理） ===
     // === お知らせ（アップデート情報）: 新しい順に並べる。ティッカー表示は投稿から3日間 ===
     const UPDATES = [
-      { d: '2026-12-01', t: 'アプリを開くときにパスワードが必要になりました。英語「リスニング」に第1問（短文聞き取り）を追加しました' },
-      { d: '2026-12-01', t: '英語に「リスニング」を追加しました。音声を聞いて答える練習ができます' },
       { d: '2026-12-01', t: '暗記カードの途中から再開できるようになりました。科目ごとに、開いていたカードの位置を保存します' },
       { d: '2026-12-01', t: '進捗データの同期方法を修正しました。別のブラウザや端末で開いても進捗が食い違わないようになりました' },
       { d: '2026-12-01', t: '「公共・政治経済」を共通テスト過去3年分の出題に合わせて増強しました（判例と経済を中心に、カード351枚・クイズ196問）' },
+      { d: '2026-12-01', t: '新科目「公共・政治経済」を追加しました（憲法・政治機構・国連とPKO・国際紛争・経済の全10章）' },
+      { d: '2026-12-01', t: 'Googleログインを一般公開しました。どなたでもGoogleアカウントでログインして進捗を保存できます' },
     ];
     const NEWS_TICKER_DAYS = 3;
     function newsEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -2075,35 +2060,7 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       title: 'Googleアカウント連携が便利です',
       body: 'Googleアカウントでログインすると、別の端末やブラウザでも進捗がそのまま引き継げます。あわせてセキュリティを強化し、進捗データはあなただけが読み書きできるようになりました。'
     };
-    // アプリのパスワードロック（パスワードを知っている人だけが開ける簡易ゲート）
-    const APP_PASSCODE = '8431';
-    function isAppUnlocked() {
-      try { return localStorage.getItem('mn_unlocked') === '1'; } catch (e) { return false; }
-    }
-    function showLockIfNeeded() {
-      if (isAppUnlocked()) return;
-      const el = document.getElementById('lock-screen');
-      if (el) el.classList.remove('hidden');
-      const inp = document.getElementById('lock-input');
-      if (inp) setTimeout(() => { try { inp.focus(); } catch (e) {} }, 100);
-    }
-    function tryUnlock() {
-      const inp = document.getElementById('lock-input');
-      const err = document.getElementById('lock-error');
-      if (!inp) return;
-      if (inp.value === APP_PASSCODE) {
-        try { localStorage.setItem('mn_unlocked', '1'); } catch (e) {}
-        document.getElementById('lock-screen').classList.add('hidden');
-        if (err) err.classList.add('hidden');
-        setTimeout(showPopupNoticeIfNeeded, 600);
-      } else {
-        if (err) err.classList.remove('hidden');
-        inp.value = '';
-        try { inp.focus(); } catch (e) {}
-      }
-    }
     function showPopupNoticeIfNeeded() {
-      if (!isAppUnlocked()) return;
       let seen = '';
       try { seen = localStorage.getItem('mn_popup_seen') || ''; } catch (e) {}
       if (seen === POPUP_NOTICE.id) return;
@@ -2198,219 +2155,6 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       if (window.lucide) lucide.createIcons();
     }
 
-    // === リスニング（英語のみ） ===
-    const LISTENING_ITEMS = [
-      {
-        id: 'q1a1', type: 'short', plays: 2,
-        script: [
-          { sp: 'W', text: "Yuta missed the last bus, so his sister gave him a ride to the station." }
-        ],
-        q: "内容と最もよく合っているものはどれですか。",
-        choices: ["Yuta's sister took him to the station because he missed the bus.", "Yuta took his sister to the station by bus.", "Yuta's sister missed the last bus to the station.", "Yuta drove his sister home from the station."],
-        answer: 0,
-        exp: '「ユウタは終バスを逃したので、姉が駅まで車で送った」という内容です。誰が誰を送ったのか、主語と目的語の入れ替えが引っかけになっています。'
-      },
-      {
-        id: 'q1a2', type: 'short', plays: 2,
-        script: [
-          { sp: 'M', text: "The school concert is on Friday this week. Our class will sing two songs in English." }
-        ],
-        q: "内容と最もよく合っているものはどれですか。",
-        choices: ["The class will perform English songs at a concert on Friday.", "The class will listen to two English songs on Friday.", "The school concert is held in English class every Friday.", "Two students will sing at the concert this week."],
-        answer: 0,
-        exp: '「コンサートは今週の金曜日で、クラスは英語の歌を2曲歌う」という内容です。two songs（2曲）を two students（2人の生徒）と取り違えないことがポイントです。'
-      },
-      {
-        id: 'q1a3', type: 'short', plays: 2,
-        script: [
-          { sp: 'W', text: "I left my umbrella on the train this morning. Luckily, someone turned it in at the station office." }
-        ],
-        q: "内容と最もよく合っているものはどれですか。",
-        choices: ["Her umbrella was handed in at the station office.", "She found someone's umbrella on the train.", "She bought a new umbrella at the station.", "Someone borrowed her umbrella this morning."],
-        answer: 0,
-        exp: '「今朝、電車に傘を置き忘れたが、誰かが駅の窓口に届けてくれた」という内容です。turn in は「届ける」の意味で、彼女が見つけた側ではないことがポイントです。'
-      },
-      {
-        id: 'q1a4', type: 'short', plays: 2,
-        script: [
-          { sp: 'M', text: "The museum is free for high school students, but it is closed on Mondays." }
-        ],
-        q: "内容と最もよく合っているものはどれですか。",
-        choices: ["High school students don't have to pay to enter the museum.", "The museum is open every day for students.", "Only high school students can visit the museum on Mondays.", "Students must pay at the museum on Mondays."],
-        answer: 0,
-        exp: '「高校生は入館無料だが、月曜日は休館」という内容です。but の後ろの「月曜は閉まっている」を聞き落とさないことがポイントです。'
-      },
-      {
-        id: 'l1', type: 'dialogue',
-        script: [
-          { sp: 'W', text: "Excuse me, do you know where the school library is?" },
-          { sp: 'M', text: "Yes. Go straight down this hall and turn left at the end. It's on your right, next to the science room." },
-          { sp: 'W', text: "Thank you. Do you know what time it closes today?" },
-          { sp: 'M', text: "It usually closes at six, but today it's open until eight because students are studying for the exams." }
-        ],
-        q: "What time does the library close today?",
-        choices: ["At five o'clock.", "At six o'clock.", "At seven o'clock.", "At eight o'clock."],
-        answer: 3,
-        exp: '男性は「普段は6時に閉まるが、今日は試験勉強のために8時まで開いている」と言っています。usually（普段は）の情報に引っ張られないことがポイントです。'
-      },
-      {
-        id: 'l2', type: 'monologue',
-        script: [
-          { sp: 'N', text: "Good morning, everyone. This is an announcement from the school office. Tomorrow's field trip to the city museum has been changed. The bus will now leave at eight thirty instead of nine o'clock, so please be at the school gate by eight fifteen. Also, please bring your own lunch, because the museum café will be closed for repairs." }
-        ],
-        q: "What time should the students be at the school gate tomorrow?",
-        choices: ["By eight o'clock.", "By eight fifteen.", "By eight thirty.", "By nine o'clock."],
-        answer: 1,
-        exp: 'バスの出発は9時から8時半に変更され、生徒は「8時15分までに校門に集合」と言われています。出発時刻（8:30）と集合時刻（8:15）を聞き分けることがポイントです。'
-      }
-    ];
-    let listenIdx = 0;
-    let listenRate = 1.0;
-    let listenPlaying = false;
-    let listenPlayToken = 0;
-    const listenState = {}; // itemId -> { selected, answered }（このセッション内の表示状態）
-    const listenVoices = { M: null, W: null, N: null };
-    function listenMarks() { progress.__listen = progress.__listen || {}; return progress.__listen; }
-    function pickListenVoices() {
-      try {
-        if (!('speechSynthesis' in window)) return;
-        const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang || ''));
-        if (!vs.length) return;
-        listenVoices.M = vs.find(v => /male|david|daniel|george|james|fred/i.test(v.name)) || vs[0];
-        listenVoices.W = vs.find(v => /female|zira|samantha|victoria|karen|moira/i.test(v.name)) || vs[1] || vs[0];
-        listenVoices.N = vs[0];
-      } catch (e) {}
-    }
-    if ('speechSynthesis' in window) {
-      pickListenVoices();
-      try { speechSynthesis.onvoiceschanged = pickListenVoices; } catch (e) {}
-    }
-    function stopListening() {
-      listenPlayToken++;
-      listenPlaying = false;
-      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
-      const st = document.getElementById('listen-play-state');
-      if (st) st.textContent = '';
-    }
-    function playListening() {
-      if (!('speechSynthesis' in window)) { alert('このブラウザは音声読み上げに対応していません'); return; }
-      stopListening();
-      const token = listenPlayToken;
-      const item = LISTENING_ITEMS[listenIdx];
-      if (!item) return;
-      listenPlaying = true;
-      const st = document.getElementById('listen-play-state');
-      if (st) st.textContent = '再生中…';
-      // 本番形式：第1問・第2問は音声が2回流れる（item.plays）
-      const seq = [];
-      const reps = item.plays || 1;
-      for (let r = 0; r < reps; r++) item.script.forEach(l => seq.push(l));
-      let i = 0;
-      const speakNext = () => {
-        if (token !== listenPlayToken) return;
-        if (i >= seq.length) {
-          listenPlaying = false;
-          const s2 = document.getElementById('listen-play-state');
-          if (s2) s2.textContent = '';
-          return;
-        }
-        const line = seq[i++];
-        const u = new SpeechSynthesisUtterance(line.text);
-        u.lang = 'en-US';
-        u.rate = listenRate;
-        const v = listenVoices[line.sp] || listenVoices.N;
-        if (v) u.voice = v;
-        // 使える英語音声が1種類しかない場合は、ピッチで話者を区別する
-        if (!listenVoices.M || !listenVoices.W || listenVoices.M === listenVoices.W) {
-          u.pitch = line.sp === 'M' ? 0.85 : line.sp === 'W' ? 1.15 : 1.0;
-        }
-        u.onend = speakNext;
-        u.onerror = speakNext;
-        speechSynthesis.speak(u);
-      };
-      speakNext();
-    }
-    function answerListening(i) {
-      const item = LISTENING_ITEMS[listenIdx];
-      if (!item) return;
-      stopListening();
-      listenState[item.id] = { selected: i, answered: true };
-      listenMarks()[item.id] = i === item.answer;
-      saveProgress();
-      renderListening();
-    }
-    function moveListening(d) {
-      const n = listenIdx + d;
-      if (n < 0 || n >= LISTENING_ITEMS.length) return;
-      stopListening();
-      listenIdx = n;
-      renderListening();
-    }
-    function renderListening() {
-      const body = document.getElementById('listening-body');
-      const summary = document.getElementById('listening-summary');
-      if (!body) return;
-      const marks = listenMarks();
-      const answeredIds = LISTENING_ITEMS.filter(it => Object.prototype.hasOwnProperty.call(marks, it.id)).map(it => it.id);
-      const correct = answeredIds.filter(id => marks[id]).length;
-      if (summary) summary.textContent = `正解 ${correct} / 回答済み ${answeredIds.length} / 全${LISTENING_ITEMS.length}問`;
-      const item = LISTENING_ITEMS[listenIdx];
-      if (!item) { body.innerHTML = '<p class="text-sm text-slate-500">問題がありません</p>'; return; }
-      const st = listenState[item.id] || { selected: -1, answered: false };
-      const typeLabel = item.type === 'dialogue' ? '短い対話' : item.type === 'monologue' ? 'モノローグ' : '長めの対話・講話';
-      let html = '';
-      html += `<div class="flex items-center justify-between gap-2">
-        <span class="text-sm font-bold text-slate-700">問題 ${listenIdx + 1} / ${LISTENING_ITEMS.length}<span class="ml-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">${typeLabel}</span></span>
-        <span class="flex items-center gap-1.5">
-          <button id="listen-prev-btn" ${listenIdx === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${listenIdx === 0 ? 'bg-slate-50 text-slate-300 border-slate-100' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'}">前の問題</button>
-          <button id="listen-next-btn" ${listenIdx >= LISTENING_ITEMS.length - 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${listenIdx >= LISTENING_ITEMS.length - 1 ? 'bg-slate-50 text-slate-300 border-slate-100' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'}">次の問題</button>
-        </span>
-      </div>`;
-      html += `<div class="flex flex-wrap items-center gap-2 mt-4">
-        <button id="listen-play-btn" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition"><i data-lucide="play" class="w-4 h-4"></i>${st.answered ? 'もう一度聞く' : '再生する'}</button>
-        <button id="listen-stop-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 text-sm font-semibold hover:border-rose-300 hover:text-rose-600 transition"><i data-lucide="square" class="w-4 h-4"></i>停止</button>
-        <button id="listen-rate-btn" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold hover:bg-slate-200 transition">速度: ${listenRate === 1 ? '1.0' : '0.85'}×</button>
-        <span id="listen-play-state" class="text-xs font-bold text-indigo-600"></span>
-      </div>`;
-      html += `<p class="mt-5 text-base font-bold text-slate-900 leading-relaxed">${newsEsc(item.q)}</p>`;
-      html += '<div class="mt-3 space-y-2">';
-      item.choices.forEach((c, i) => {
-        let cls = 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300';
-        if (st.answered) {
-          if (i === item.answer) cls = 'bg-emerald-50 border-emerald-400 text-emerald-800 font-bold';
-          else if (i === st.selected) cls = 'bg-rose-50 border-rose-400 text-rose-700';
-          else cls = 'bg-white border-slate-200 text-slate-400';
-        }
-        html += `<button data-lchoice="${i}" ${st.answered ? 'disabled' : ''} class="w-full text-left px-3.5 py-2.5 rounded-xl border text-sm transition ${cls}"><span class="font-bold mr-2">${i + 1}</span>${newsEsc(c)}</button>`;
-      });
-      html += '</div>';
-      if (st.answered) {
-        const ok = st.selected === item.answer;
-        html += `<div class="mt-4 rounded-2xl border p-4 ${ok ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}">
-          <p class="text-sm font-extrabold ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? '正解！' : '不正解…'}（正解は ${item.answer + 1}）</p>
-          <p class="mt-1.5 text-sm text-slate-700 leading-relaxed">${newsEsc(item.exp)}</p>
-        </div>`;
-        html += '<div class="mt-4 bg-slate-50 border border-slate-200 rounded-2xl p-4"><p class="text-xs font-bold text-slate-500 mb-2">スクリプト</p><div class="space-y-1.5">';
-        item.script.forEach(line => {
-          const who = line.sp === 'M' ? 'Man' : line.sp === 'W' ? 'Woman' : 'Announcer';
-          html += `<p class="text-sm text-slate-700 leading-relaxed"><span class="font-bold text-indigo-600 mr-1.5">${who}:</span>${newsEsc(line.text)}</p>`;
-        });
-        html += '</div></div>';
-      } else {
-        html += '<p class="mt-4 text-xs text-slate-400">スクリプトは回答後に表示されます。</p>';
-      }
-      body.innerHTML = html;
-      document.getElementById('listen-play-btn').addEventListener('click', playListening);
-      document.getElementById('listen-stop-btn').addEventListener('click', stopListening);
-      document.getElementById('listen-rate-btn').addEventListener('click', () => { listenRate = listenRate === 1 ? 0.85 : 1.0; renderListening(); });
-      const pv = document.getElementById('listen-prev-btn');
-      if (pv) pv.addEventListener('click', () => moveListening(-1));
-      const nx = document.getElementById('listen-next-btn');
-      if (nx) nx.addEventListener('click', () => moveListening(1));
-      body.querySelectorAll('[data-lchoice]').forEach(b => b.addEventListener('click', () => answerListening(parseInt(b.dataset.lchoice, 10))));
-      if (window.lucide) lucide.createIcons();
-    }
-
     function applySubjectUI() {
       const isK = SUBJECT === 'kobun';
       const isG = SUBJECT === 'geo';
@@ -2432,9 +2176,6 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       const kb2 = document.getElementById('tab-btn-kakomon');
       if (kb2) kb2.style.display = isG ? '' : 'none';
       if (!isG && state.activeTab === 'kakomon') setTab('cards');
-      const lb2 = document.getElementById('tab-btn-listening');
-      if (lb2) lb2.style.display = isE ? '' : 'none';
-      if (!isE && state.activeTab === 'listening') setTab('cards');
       const si = document.getElementById('sheet-search');
       if (si) si.placeholder = isK ? '単語や意味で検索（例: あはれ, 情趣）' : isG ? '用語やキーワードで検索（例: ケッペン, 扇状地）' : isE ? '用語やキーワードで検索（例: 知覚動詞, 仮定法）' : isC ? '用語やキーワードで検索（例: PKO, 国民年金, 円高）' : '公式名やキーワードで検索（例: 倍角, 1/6, 漸化式）';
       renderChapterBar();
@@ -2596,14 +2337,11 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
           ? 'tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-white text-indigo-600 shadow-sm'
           : 'tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900';
       });
-      ['cards', 'quiz', 'sheet', 'progress', 'kakomon', 'news', 'listening'].forEach(t => {
+      ['cards', 'quiz', 'sheet', 'progress', 'kakomon', 'news'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
       });
       const kb = document.getElementById('tab-btn-kakomon');
       if (kb) kb.style.display = SUBJECT === 'geo' ? '' : 'none';
-      const lb = document.getElementById('tab-btn-listening');
-      if (lb) lb.style.display = SUBJECT === 'eng' ? '' : 'none';
-      if (tab !== 'listening') stopListening();
       const navBtns = document.getElementById('card-nav-btns');
       if (navBtns) navBtns.style.display = tab === 'cards' ? 'flex' : 'none';
       document.body.style.overflow = tab === 'cards' ? 'hidden' : '';
@@ -2612,7 +2350,6 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       if (tab === 'progress') renderProgressView();
       if (tab === 'kakomon') renderKakomon();
       if (tab === 'news') renderNews();
-      if (tab === 'listening') renderListening();
     }
 
     function setChapter(chap) {
@@ -3940,22 +3677,9 @@ explanation: R`棄却できなかった場合は判断の保留であり、帰�
       applySubjectUI();
       initNewsTicker();
       openSubjectChooser();
-      showLockIfNeeded();
       setTimeout(showPopupNoticeIfNeeded, 600);
     });
   </script>
-
-  <!-- パスワードロック（パスワードを知っている人だけが開ける） -->
-  <div id="lock-screen" class="hidden fixed inset-0 z-[100] bg-slate-100 flex items-center justify-center p-5">
-    <div class="bg-white rounded-3xl shadow-xl max-w-sm w-full p-6 text-center">
-      <img src="icon-512.png" alt="" class="w-20 h-20 rounded-[22px] shadow-md mx-auto">
-      <h3 class="mt-4 text-lg font-bold text-slate-900">ミライ<span class="text-sky-400">NAVI</span></h3>
-      <p class="mt-1 text-sm text-slate-500">パスワードを入力してください</p>
-      <input id="lock-input" type="password" inputmode="numeric" autocomplete="off" placeholder="パスワード" class="mt-4 w-full py-3 px-4 rounded-2xl bg-slate-100 text-center text-lg tracking-widest outline-none focus:ring-2 focus:ring-indigo-400" onkeydown="if(event.key==='Enter')tryUnlock()">
-      <p id="lock-error" class="hidden mt-2 text-sm font-semibold text-red-500">パスワードが違います</p>
-      <button type="button" onclick="tryUnlock()" class="mt-4 w-full py-3 rounded-2xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">開く</button>
-    </div>
-  </div>
 
   <!-- ポップアップお知らせ（広告風・閉じたら同じお知らせは再表示しない） -->
   <div id="popup-notice" class="hidden fixed inset-0 z-[90] bg-slate-900/60 flex items-center justify-center p-5">
