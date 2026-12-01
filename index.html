@@ -1562,7 +1562,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
       const starCount = KOBUN_CARDS.filter(c => c.star).length;
       document.getElementById('app-title').textContent = isK ? '古文単語 暗記マスター' : '数学Ⅱ・B 暗記＆演習マスター';
       document.getElementById('app-subtitle').textContent = isK
-        ? `河合塾教材 全${KOBUN_CARDS.length}語 ／ 重要語 ★${starCount}`
+        ? `全${KOBUN_CARDS.length}語 ／ 重要語 ★${starCount}`
         : '第Ⅳ章 三角関数 ／ 第Ⅵ・Ⅶ章 微積分 ／ 第Ⅷ章 数列';
       const lbl = document.getElementById('tab-sheet-label');
       if (lbl) lbl.textContent = isK ? '単語リスト' : '公式シート';
@@ -2929,7 +2929,7 @@ $$a_{n+2}-\alpha a_{n+1} = \beta(a_{n+1}-\alpha a_n), \quad a_{n+2}-\beta a_{n+1
             <div class="w-11 h-11 shrink-0 rounded-2xl bg-rose-500 text-white flex items-center justify-center"><i data-lucide="book-open" class="w-6 h-6"></i></div>
             <div class="min-w-0">
               <p class="font-bold text-slate-900">古文単語</p>
-              <p class="text-xs text-slate-500">河合塾教材（全462語・重要語 ★137）</p>
+              <p class="text-xs text-slate-500">全462語・重要語 ★137</p>
             </div>
           </div>
         </button>
