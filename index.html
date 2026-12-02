@@ -7342,10 +7342,10 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
       if (!bar) return;
       const rangeBar = document.getElementById('kobun-range-bar');
       if (rangeBar) {
-        const isKobun = SUBJECT === 'kobun';
-        rangeBar.classList.toggle('hidden', !isKobun);
-        rangeBar.classList.toggle('flex', isKobun);
-        if (isKobun) syncKobunRangeUI();
+        const showRange = SUBJECT === 'kobun' && state.activeTab === 'quiz';
+        rangeBar.classList.toggle('hidden', !showRange);
+        rangeBar.classList.toggle('flex', showRange);
+        if (showRange) syncKobunRangeUI();
       }
       bar.querySelectorAll('.chap-btn').forEach(b => b.remove());
       const defs = SUBJECT === 'kobun'
@@ -7713,6 +7713,7 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
       if (tab === 'progress') renderProgressView();
       if (tab === 'kakomon') renderKakomon();
       if (tab === 'news') renderNews();
+      renderChapterBar();
     }
 
     function setChapter(chap) {
