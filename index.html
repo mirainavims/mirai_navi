@@ -82,6 +82,9 @@
     #ai-modal {
       overflow-x: hidden;
     }
+    #ai-modal.ai-expanded #ai-problem-pane {
+      display: none;
+    }
     #ai-log {
       overflow-x: hidden;
     }
@@ -387,6 +390,10 @@
         <span id="ai-context-label" class="hidden text-xs font-semibold text-violet-700 bg-violet-50 border border-violet-100 rounded-lg px-2.5 py-1 truncate max-w-[36vw] sm:max-w-xs"></span>
       </h3>
       <div class="flex items-center gap-2">
+        <button id="btn-ai-fullscreen" type="button" title="全画面" class="flex items-center px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-indigo-50 hover:text-indigo-700 transition">
+          <span id="ai-fs-max"><i data-lucide="maximize" class="w-4 h-4"></i></span>
+          <span id="ai-fs-min" class="hidden"><i data-lucide="minimize" class="w-4 h-4"></i></span>
+        </button>
         <button id="btn-ai-note" type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-indigo-50 hover:text-indigo-700 transition">
           <i data-lucide="pen-line" class="w-4 h-4"></i>ノート
         </button>
@@ -409,7 +416,7 @@
     <div class="flex-1 min-h-0 grid grid-cols-1 gap-3 p-3 sm:p-4">
       <!-- 問題（上）＋ AI（下） -->
       <div class="flex flex-col gap-3 min-h-0 min-w-0">
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 overflow-y-auto max-h-[36%] shrink-0">
+        <div id="ai-problem-pane" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 overflow-y-auto max-h-[36%] shrink-0">
           <p class="text-[11px] font-bold text-slate-400 mb-1.5">問題</p>
           <div id="ai-problem" class="space-y-2.5 text-sm sm:text-base text-slate-800 leading-relaxed"></div>
         </div>
@@ -8514,8 +8521,16 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
       if (typeof lucide !== 'undefined') lucide.createIcons();
       aiAppendBubble('model', contextLabel ? 'この問題について何でも聞いてください。書きながら考えたい時は、上の「ノート」ボタンで記入スペースを開けます。' : (SUBJECT === 'kobun' ? '古文単語の質問をどうぞ。意味や覚え方を聞いてください。' : SUBJECT === 'geo' ? '地理の質問をどうぞ。用語や考え方を聞いてください。' : SUBJECT === 'kanbun' ? '漢文の質問をどうぞ。句法や書き下し、訳し方を聞いてください。' : SUBJECT === 'info' ? '情報Iの質問をどうぞ。用語や考え方、プログラムの読み方を聞いてください。' : '数学II・Bの質問をどうぞ。公式や解き方を聞いてください。'));
     }
+    function setAiExpanded(on) {
+      const aiView = document.getElementById('ai-modal');
+      aiView.classList.toggle('ai-expanded', on);
+      document.getElementById('ai-fs-max').classList.toggle('hidden', on);
+      document.getElementById('ai-fs-min').classList.toggle('hidden', !on);
+    }
     function closeAiModal() {
       if (aiNoteOpen) setAiNote(false);
+      setAiExpanded(false);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       const aiView = document.getElementById('ai-modal');
       aiView.classList.add('hidden');
       aiView.style.top = '';
@@ -8588,6 +8603,21 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
     });
     document.getElementById('btn-ai-quiz').addEventListener('click', () => openAiModal(buildQuizAiContext(), 'クイズの問題について', buildQuizAiContextHtml()));
     document.getElementById('btn-close-ai').addEventListener('click', closeAiModal);
+    document.getElementById('btn-ai-fullscreen').addEventListener('click', () => {
+      const aiView = document.getElementById('ai-modal');
+      const on = !aiView.classList.contains('ai-expanded');
+      setAiExpanded(on);
+      try {
+        if (on && aiView.requestFullscreen) aiView.requestFullscreen().catch(() => {});
+        else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      } catch (e) {}
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        const aiView = document.getElementById('ai-modal');
+        if (aiView.classList.contains('ai-expanded') && !aiView.classList.contains('hidden')) setAiExpanded(false);
+      }
+    });
     document.getElementById('btn-ai-key-save').addEventListener('click', () => {
       const v = document.getElementById('ai-key-input').value.trim();
       if (!v) { showToast('キーを入力してください'); return; }
