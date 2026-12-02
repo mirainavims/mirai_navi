@@ -31,6 +31,7 @@
       background-color: #f8fafc;
       color: #0f172a;
     }
+    .logo-font { font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif; }
     .perspective-1000 { perspective: 1000px; }
     .preserve-3d { transform-style: preserve-3d; }
     .backface-hidden { backface-visibility: hidden; }
@@ -113,6 +114,9 @@
       will-change: transform;
     }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-512.png">
 </head>
@@ -328,7 +332,10 @@
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-slate-900">章別 暗記達成率</h2>
-          <button id="btn-open-reset-modal" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition">進捗をリセット</button>
+          <div class="flex items-center gap-1">
+            <button id="btn-copy-progress" class="hidden text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-3 py-1.5 rounded-lg hover:bg-indigo-50 transition">進捗をコピー</button>
+            <button id="btn-open-reset-modal" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition">進捗をリセット</button>
+          </div>
         </div>
         <div id="progress-bars" class="space-y-4"></div>
       </div>
@@ -5918,6 +5925,7 @@ const KANBUN_QUIZZES = [
     // === 過去問（地理） ===
     // === お知らせ（アップデート情報）: 新しい順に並べる。ティッカー表示は投稿から3日間 ===
     const UPDATES = [
+      { d: '2026-12-02', t: 'タイトルロゴを新しくしました。紙飛行機のアイコンと丸みのある文字になりました' },
       { d: '2026-12-02', t: '漢文（テスト版）を追加しました。あわせて古文単語クイズで番号の範囲指定ができるようになりました' },
       { d: '2026-12-02', t: '数学を大幅に増強しました。微分・積分・数列・ベクトルに演習を追加し、数学I・Aに「確率」を新設しました' },
       { d: '2026-12-01', t: '新科目「数学I・A」（2次関数・図形と計量・図形の性質）と、数学II・Bに「ベクトル」を追加しました' },
@@ -6575,7 +6583,55 @@ const KANBUN_QUIZZES = [
     }
 
     // === 4. 進捗管理描画 ===
+    const PROGRESS_OWNER_EMAIL = 'masato.hiroshima08@gmail.com';
+    const SUBJECT_NAMES = { math: '数学II・B', math1a: '数学I・A', kobun: '古文単語', geo: '地理', eng: '英語文法', civ: '公共・政経', kanbun: '漢文' };
+
+    function buildProgressSummary() {
+      const now = new Date();
+      const parts = [];
+      Object.keys(SUBJECT_DECKS).forEach(sub => {
+        const cards = SUBJECT_DECKS[sub][0];
+        const chapters = SUBJECT_DECKS[sub][1];
+        const total = cards.length;
+        const mastered = cards.filter(c => progress[c.id] === 'mastered').length;
+        let attempts = 0, correct = 0;
+        Object.keys(chapters).forEach(ch => {
+          const s = progress.__quizStats && progress.__quizStats[ch];
+          if (s) { attempts += s.attempts || 0; correct += s.correct || 0; }
+        });
+        const quizPart = attempts > 0 ? `・クイズ${Math.round((correct / attempts) * 100)}%` : '';
+        if (sub === 'kobun') {
+          const starCards = cards.filter(c => c.chapter === 'star');
+          const starMastered = starCards.filter(c => progress[c.id] === 'mastered').length;
+          parts.push(`古文★ 習得${starMastered}/${starCards.length}・全体${mastered}/${total}${quizPart}`);
+        } else {
+          parts.push(`${SUBJECT_NAMES[sub] || sub} 習得${mastered}/${total}${quizPart}`);
+        }
+      });
+      return `【進捗 ${now.getMonth() + 1}/${now.getDate()}】` + parts.join('／');
+    }
+
+    async function copyProgressSummary() {
+      const text = buildProgressSummary();
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      showToast('進捗をコピーしました');
+    }
+
     function renderProgressView() {
+      const copyBtn = document.getElementById('btn-copy-progress');
+      if (copyBtn) {
+        const isOwner = typeof googleUser !== 'undefined' && googleUser && googleUser.email === PROGRESS_OWNER_EMAIL;
+        copyBtn.classList.toggle('hidden', !isOwner);
+      }
       const barsEl = document.getElementById('progress-bars');
       barsEl.innerHTML = '';
 
@@ -6648,6 +6704,7 @@ const KANBUN_QUIZZES = [
     }
 
     // === イベント登録 ===
+    document.getElementById('btn-copy-progress').addEventListener('click', copyProgressSummary);
     document.getElementById('chapter-filter-bar').addEventListener('click', (e) => {
       const b = e.target.closest('.chap-btn');
       if (b) setChapter(b.dataset.chapter);
@@ -7617,8 +7674,9 @@ const KANBUN_QUIZZES = [
           <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
         </div>
       </div>
-      <div class="text-center space-y-1.5">
-        <h2 class="text-2xl font-bold text-slate-900">ミライ<span class="text-sky-400">NAVI</span></h2>
+      <div class="text-center space-y-3">
+        <img src="icon-512.png" alt="ミライNAVI" class="w-20 h-20 mx-auto rounded-[1.4rem] shadow-md">
+        <h2 class="logo-font text-[2rem] leading-none font-extrabold tracking-wide text-slate-900">ミライ<span class="text-sky-400">NAVI</span></h2>
         <p class="text-sm text-slate-500">科目を選んでください</p>
       </div>
       <div class="w-full max-w-md space-y-3">
