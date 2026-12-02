@@ -182,7 +182,7 @@
       </div>
 
       <div id="kobun-range-bar" class="hidden items-center gap-1.5 pt-1.5 text-xs text-slate-600 flex-wrap">
-        <span class="font-semibold whitespace-nowrap">番号で範囲指定（クイズ）</span>
+        <span class="font-semibold whitespace-nowrap">範囲指定（クイズ・分類の中で何番目か）</span>
         <input id="kobun-range-from" type="number" min="1" max="514" placeholder="開始" class="w-16 px-1.5 py-1 rounded-md border border-slate-300 text-xs">
         <span>〜</span>
         <input id="kobun-range-to" type="number" min="1" max="514" placeholder="終了" class="w-16 px-1.5 py-1 rounded-md border border-slate-300 text-xs">
@@ -5849,7 +5849,7 @@ const KANBUN_QUIZZES = [
       let base = KOBUN_CARDS.filter(c => state.chapter === 'all' || c.chapter === state.chapter);
       const range = getKobunRange();
       if (range) {
-        const ranged = base.filter(c => { const n = kobunCardNum(c); return n !== null && n >= range.from && n <= range.to; });
+        const ranged = base.slice(range.from - 1, range.to);
         if (ranged.length) base = ranged;
       }
       return base.map(c => {
@@ -5879,7 +5879,7 @@ const KANBUN_QUIZZES = [
       const r = getKobunRange();
       fromEl.value = r ? r.from : '';
       toEl.value = r ? r.to : '';
-      status.textContent = r ? `現在 ${r.from}〜${r.to} 番で出題中` : '';
+      status.textContent = r ? `現在：この分類の ${r.from}〜${r.to} 番目で出題中` : '';
     }
     function renderChapterBar() {
       const bar = document.getElementById('chapter-filter-bar');
