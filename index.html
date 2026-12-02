@@ -422,12 +422,6 @@
         </div>
         <div class="flex-1 min-h-0 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 flex flex-col gap-2.5">
           <div id="ai-log" class="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-1"></div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" class="ai-chip px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-violet-100 hover:text-violet-700 transition">わかりやすく解説して</button>
-            <button type="button" class="ai-chip px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-violet-100 hover:text-violet-700 transition">なんでこの公式になる？</button>
-            <button type="button" class="ai-chip px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-violet-100 hover:text-violet-700 transition">似た問題を1問出して</button>
-            <button type="button" class="ai-chip px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-violet-100 hover:text-violet-700 transition">覚え方のコツは？</button>
-          </div>
           <div class="flex gap-2">
             <textarea id="ai-input" rows="2" placeholder="質問を入力" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm resize-none"></textarea>
             <button id="btn-ai-send" type="button" class="shrink-0 px-4 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 transition">送信</button>
@@ -8670,9 +8664,6 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
     document.getElementById('btn-ai-send').addEventListener('click', () => sendAiMessage());
     document.getElementById('ai-input').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendAiMessage();
-    });
-    document.querySelectorAll('.ai-chip').forEach(chip => {
-      chip.addEventListener('click', () => sendAiMessage(chip.textContent.trim()));
     });
     document.getElementById('ai-model-select').addEventListener('change', function () {
       localStorage.setItem(AI_MODEL_LS, this.value);
