@@ -5898,6 +5898,51 @@ async function loadInfoData() {
     let CARDS = SUBJECT_DECKS[SUBJECT][0];
     let CHAPTERS = SUBJECT_DECKS[SUBJECT][1];
 
+    // === 本人限定コンテンツパック（河合塾の単元に合わせた追加分・Supabase Storage 非公開バケット info-data の kawai-pack.json） ===
+    let ownerPackLoaded = false;
+    let ownerPackLoading = null;
+    async function loadOwnerPack() {
+      if (ownerPackLoaded) return true;
+      if (ownerPackLoading) return ownerPackLoading;
+      if (!sbClient || typeof isInfoOwner !== 'function' || !isInfoOwner()) return false;
+      ownerPackLoading = (async () => {
+        const PACK_QUIZZES = { math: QUIZZES, math1a: MATH1A_QUIZZES, eng: ENG_QUIZZES, civ: CIV_QUIZZES, geo: GEO_QUIZZES, kanbun: KANBUN_QUIZZES };
+        try {
+          const { data, error } = await sbClient.storage.from('info-data').download('kawai-pack.json');
+          if (error || !data) return false;
+          const payload = JSON.parse(await data.text());
+          const subjects = (payload && payload.subjects) || {};
+          let currentMerged = false;
+          for (const key of Object.keys(subjects)) {
+            const deck = SUBJECT_DECKS[key];
+            if (!deck) continue;
+            const pack = subjects[key] || {};
+            if (Array.isArray(pack.cards) && pack.cards.length) deck[0].push(...pack.cards);
+            if (pack.chapters) Object.assign(deck[1], pack.chapters);
+            const quizArr = PACK_QUIZZES[key];
+            if (quizArr && Array.isArray(pack.quizzes) && pack.quizzes.length) quizArr.push(...pack.quizzes);
+            if (key === SUBJECT && (pack.cards && pack.cards.length || pack.chapters)) currentMerged = true;
+          }
+          ownerPackLoaded = true;
+          if (currentMerged) {
+            CARDS = SUBJECT_DECKS[SUBJECT][0];
+            CHAPTERS = SUBJECT_DECKS[SUBJECT][1];
+            state.cardOrder = CARDS.map((_, i) => i);
+            try { renderChapterBar(); } catch (e) {}
+            try { renderSheet(); } catch (e) {}
+            try { renderFlashcard(); } catch (e) {}
+            try { renderProgressView(); } catch (e) {}
+          }
+          return true;
+        } catch (e) {
+          return false;
+        } finally {
+          ownerPackLoading = null;
+        }
+      })();
+      return ownerPackLoading;
+    }
+
     function shortMeaning(m) {
       let s = String(m || '').split('（→')[0];
       s = s.replace(/（[^）]*参照[^）]*）/g, '').trim();
@@ -7679,6 +7724,7 @@ async function loadInfoData() {
       if (!user || !sbClient) return;
       googleUser = { id: user.id, email: user.email || '' };
       if (typeof loadInfoData === 'function') loadInfoData();
+      if (typeof loadOwnerPack === 'function') loadOwnerPack();
       if (cloudLoadedFor === user.id) return; // 読み込み済みなら再読み込みで巻き戻さない
       if (cloudLoadInFlight) {
         try { await cloudLoadInFlight; } catch (e) {}
