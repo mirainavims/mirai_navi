@@ -8689,7 +8689,8 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
       aiStrokes: [], // AIノート用（ノート枠の左上を原点にした座標。通常画面とは混ぜない）
       context: 'main', // 'main'（通常画面） | 'ai'（AIノート）
       currentStroke: null,
-      clipRect: null // AIノート表示中のみ {x,y,w,h}：この範囲の外は書けない
+      clipRect: null, // AIノート表示中のみ {x,y,w,h}：この範囲の外は書けない
+      mainClipTop: 0 // 通常画面ではヘッダー（範囲選択）より上は書けない。その境界のY座標
     };
 
     function activeStrokes() {
@@ -8753,8 +8754,18 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
       redrawAllStrokes();
     }
 
+    function applyMainDrawClip() {
+      const header = document.querySelector('header');
+      const top = header ? Math.max(0, Math.ceil(header.getBoundingClientRect().bottom)) : 0;
+      drawState.mainClipTop = top;
+      drawCanvas.style.clipPath = `inset(${top}px 0px 0px 0px)`;
+    }
     function setDrawMode(on) {
       drawState.active = on;
+      if (drawState.context === 'main') {
+        if (on) applyMainDrawClip();
+        else { drawCanvas.style.clipPath = ''; drawState.mainClipTop = 0; }
+      }
       document.body.classList.toggle('drawing-active', on);
       drawCanvas.classList.toggle('hidden', !on);
       drawCanvas.classList.toggle('pointer-events-none', !on);
@@ -8862,6 +8873,7 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
         const r = drawState.clipRect;
         if (e.clientX < r.x || e.clientX > r.x + r.w || e.clientY < r.y || e.clientY > r.y + r.h) return;
       }
+      if (drawState.context === 'main' && drawState.mainClipTop && e.clientY < drawState.mainClipTop) return;
       if (drawState.drawing && drawState.activePointerId !== null) return;
       e.preventDefault();
       const off = drawOffset();
@@ -8904,6 +8916,7 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
           const r = drawState.clipRect;
           if (pt.clientX < r.x || pt.clientX > r.x + r.w || pt.clientY < r.y || pt.clientY > r.y + r.h) continue;
         }
+        if (drawState.context === 'main' && drawState.mainClipTop && pt.clientY < drawState.mainClipTop) continue;
         const lx = pt.clientX - off.x;
         const ly = pt.clientY - off.y;
         const nextMidX = (drawState.lastX + lx) * 0.5;
@@ -8937,6 +8950,7 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
     drawCanvas.addEventListener('pointercancel', stopDraw);
     window.addEventListener('resize', () => {
       if (drawState.active || drawState.strokes.length > 0) resizeDrawCanvas();
+      if (drawState.active && drawState.context === 'main') applyMainDrawClip();
     });
 
 
