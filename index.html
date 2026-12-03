@@ -190,9 +190,9 @@
 
       <div id="kobun-range-bar" class="hidden items-center gap-1.5 pt-1.5 text-xs text-slate-600 flex-wrap">
         <span class="font-semibold whitespace-nowrap">範囲指定（クイズ・分類の中で何番目か）</span>
-        <input id="kobun-range-from" type="number" min="1" max="514" placeholder="開始" class="w-16 px-1.5 py-1 rounded-md border border-slate-300 text-xs">
+        <input id="kobun-range-from" type="number" min="1" placeholder="開始" class="w-16 px-1.5 py-1 rounded-md border border-slate-300 text-xs">
         <span>〜</span>
-        <input id="kobun-range-to" type="number" min="1" max="514" placeholder="終了" class="w-16 px-1.5 py-1 rounded-md border border-slate-300 text-xs">
+        <input id="kobun-range-to" type="number" min="1" placeholder="終了" class="w-16 px-1.5 py-1 rounded-md border border-slate-300 text-xs">
         <button id="btn-kobun-range" class="px-2 py-1 rounded-md bg-slate-900 text-white font-semibold">反映</button>
         <button id="btn-kobun-range-clear" class="px-2 py-1 rounded-md bg-slate-100 text-slate-600 font-semibold">解除</button>
         <span id="kobun-range-status" class="text-slate-500"></span>
@@ -7302,6 +7302,27 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
       if (r && r.from && r.to) return r;
       return null;
     }
+    function getQuizRange() {
+      if (SUBJECT === 'kobun') return getKobunRange();
+      const r = progress && progress.__quizRanges && progress.__quizRanges[SUBJECT];
+      if (r && r.from && r.to) return r;
+      return null;
+    }
+    function setQuizRange(range) {
+      if (SUBJECT === 'kobun') {
+        if (range) progress.__kobunRange = range; else delete progress.__kobunRange;
+      } else {
+        if (!progress.__quizRanges) progress.__quizRanges = {};
+        if (range) progress.__quizRanges[SUBJECT] = range; else delete progress.__quizRanges[SUBJECT];
+      }
+    }
+    function applyQuizRange(pool) {
+      if (SUBJECT === 'kobun') return pool; // 古文は buildKobunQuizzes 側で適用済み
+      const range = getQuizRange();
+      if (!range) return pool;
+      const ranged = pool.slice(range.from - 1, range.to);
+      return ranged.length ? ranged : pool;
+    }
     function buildKobunQuizzes() {
       let base = KOBUN_CARDS.filter(c => state.chapter === 'all' || c.chapter === state.chapter);
       const range = getKobunRange();
@@ -7333,7 +7354,7 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
       const toEl = document.getElementById('kobun-range-to');
       const status = document.getElementById('kobun-range-status');
       if (!fromEl || !toEl || !status) return;
-      const r = getKobunRange();
+      const r = getQuizRange();
       fromEl.value = r ? r.from : '';
       toEl.value = r ? r.to : '';
       status.textContent = r ? `現在：この分類の ${r.from}〜${r.to} 番目で出題中` : '';
@@ -7343,7 +7364,7 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
       if (!bar) return;
       const rangeBar = document.getElementById('kobun-range-bar');
       if (rangeBar) {
-        const showRange = SUBJECT === 'kobun' && state.activeTab === 'quiz';
+        const showRange = state.activeTab === 'quiz';
         rangeBar.classList.toggle('hidden', !showRange);
         rangeBar.classList.toggle('flex', showRange);
         if (showRange) syncKobunRangeUI();
@@ -7905,7 +7926,7 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
 
     // === 2. クイズ描画 ===
     function startQuiz(limit) {
-      const pool = SUBJECT === 'kobun' ? buildKobunQuizzes() : SUBJECT === 'geo' ? GEO_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : SUBJECT === 'eng' ? ENG_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : SUBJECT === 'civ' ? CIV_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : SUBJECT === 'kanbun' ? KANBUN_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : SUBJECT === 'info' ? INFO_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : SUBJECT === 'math1a' ? MATH1A_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter);
+      const pool = applyQuizRange(SUBJECT === 'kobun' ? buildKobunQuizzes() : SUBJECT === 'geo' ? GEO_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : SUBJECT === 'eng' ? ENG_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : SUBJECT === 'civ' ? CIV_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : SUBJECT === 'kanbun' ? KANBUN_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : SUBJECT === 'info' ? INFO_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : SUBJECT === 'math1a' ? MATH1A_QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter) : QUIZZES.filter(q => state.chapter === 'all' || q.chapter === state.chapter));
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
       state.quizPool = limit ? shuffled.slice(0, Math.min(limit, shuffled.length)) : shuffled;
       state.quizIdx = 0;
@@ -8175,14 +8196,14 @@ const INFO_QUIZZES = [...INFO_QUIZZES_A, ...INFO_QUIZZES_B];
       let from = parseInt(document.getElementById('kobun-range-from').value, 10);
       let to = parseInt(document.getElementById('kobun-range-to').value, 10);
       if (!from || !to) { alert('開始と終了の番号を両方入れてください'); return; }
-      from = Math.max(1, from); to = Math.min(514, to);
+      from = Math.max(1, from); to = Math.min(SUBJECT === 'kobun' ? 514 : 9999, to);
       if (from > to) { const t = from; from = to; to = t; }
-      progress.__kobunRange = { from, to };
+      setQuizRange({ from, to });
       saveProgress();
       syncKobunRangeUI();
     });
     document.getElementById('btn-kobun-range-clear').addEventListener('click', () => {
-      delete progress.__kobunRange;
+      setQuizRange(null);
       saveProgress();
       syncKobunRangeUI();
     });
