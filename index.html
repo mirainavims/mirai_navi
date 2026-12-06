@@ -6284,6 +6284,8 @@ async function loadInfoData() {
       try { localStorage.setItem('mirai_navi_subject', SUBJECT); } catch (e) {}
       CARDS = SUBJECT_DECKS[SUBJECT][0];
       CHAPTERS = SUBJECT_DECKS[SUBJECT][1];
+      applyStarOverrides();
+      refreshStarLabel();
       state.chapter = 'all';
       state.reviewOnly = false;
       state.cardOrder = CARDS.map((_, i) => i);
@@ -6726,6 +6728,23 @@ async function loadInfoData() {
     }
 
     // === 3. 公式シート描画 ===
+    function applyStarOverrides() {
+      if (!progress || !progress.__starOverrides) return;
+      Object.keys(progress.__starOverrides).forEach(id => {
+        const card = KOBUN_CARDS.find(c => c.id === id);
+        if (!card) return;
+        const star = !!progress.__starOverrides[id];
+        card.star = star;
+        card.chapter = star ? 'star' : 'kb';
+      });
+    }
+    function refreshStarLabel() {
+      const el = document.getElementById('kobun-star-label');
+      if (!el) return;
+      const n = KOBUN_CARDS.filter(c => c.star).length;
+      el.textContent = '全' + KOBUN_CARDS.length + '語・重要語 ★' + n;
+    }
+
     function renderSheet() {
       const container = document.getElementById('sheet-list');
       container.classList.toggle('red-sheet-on', state.redSheet);
@@ -6757,7 +6776,10 @@ async function loadInfoData() {
               <span class="text-xs font-bold px-2 py-0.5 rounded-md ${chap.badge}">${chap.name} ${c.section}</span>
               <h3 class="text-sm sm:text-base font-bold text-slate-900">${c.title}</h3>
             </div>
-            <button class="sheet-review-btn shrink-0 text-xs font-bold px-2.5 py-1.5 rounded-lg border transition ${isReview ? 'bg-rose-500 border-rose-500 text-white' : 'bg-white border-rose-200 text-rose-600 hover:bg-rose-50'}">${isReview ? '要復習 ✓' : '要復習にする'}</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button class="sheet-review-btn shrink-0 text-xs font-bold px-2.5 py-1.5 rounded-lg border transition ${isReview ? 'bg-rose-500 border-rose-500 text-white' : 'bg-white border-rose-200 text-rose-600 hover:bg-rose-50'}">${isReview ? '要復習 ✓' : '要復習にする'}</button>
+              ${SUBJECT === 'kobun' && isInfoOwner() ? `<button class="sheet-star-btn shrink-0 text-xs font-bold px-2.5 py-1.5 rounded-lg border transition ${c.star ? 'bg-amber-400 border-amber-400 text-white' : 'bg-white border-slate-200 text-slate-500 hover:bg-amber-50'}">変更</button>` : ''}
+            </div>
           </div>
           <div class="bg-slate-50 rounded-xl p-3 text-center">
             <div class="red-mask inline-block w-full">${c.back}</div>
@@ -6779,6 +6801,18 @@ async function loadInfoData() {
           saveProgress();
           renderSheet();
         });
+        const starBtn = cardEl.querySelector('.sheet-star-btn');
+        if (starBtn) starBtn.addEventListener('click', function () {
+          if (!progress.__starOverrides) progress.__starOverrides = {};
+          const newStar = !c.star;
+          progress.__starOverrides[c.id] = newStar;
+          c.star = newStar;
+          c.chapter = newStar ? 'star' : 'kb';
+          showToast(newStar ? '重要語にしました' : '重要語から外しました');
+          saveProgress();
+          refreshStarLabel();
+          renderSheet();
+        });
         container.appendChild(cardEl);
       });
 
@@ -6790,6 +6824,7 @@ async function loadInfoData() {
     const SUBJECT_NAMES = { math: '数学II・B', math1a: '数学I・A', kobun: '古文単語', geo: '地理', eng: '英語文法', civ: '公共・政経', kanbun: '漢文', info: '情報I', chem: '化学基礎', phys: '物理基礎' };
 
     function buildProgressSummary() {
+      applyStarOverrides();
       const now = new Date();
       const parts = [];
       Object.keys(SUBJECT_DECKS).forEach(sub => {
@@ -7954,7 +7989,7 @@ async function loadInfoData() {
             <div class="w-11 h-11 shrink-0 rounded-2xl bg-rose-500 text-white flex items-center justify-center"><i data-lucide="book-open" class="w-6 h-6"></i></div>
             <div class="min-w-0">
               <p class="font-bold text-slate-900">古文単語</p>
-              <p class="text-xs text-slate-500">全465語・重要語 ★164</p>
+              <p class="text-xs text-slate-500" id="kobun-star-label">全465語・重要語 ★164</p>
             </div>
           </div>
         </button>
