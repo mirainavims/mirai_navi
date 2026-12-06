@@ -213,6 +213,9 @@
           <button id="btn-review-only" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>要復習のみ
           </button>
+          <button id="btn-multi-only" class="hidden flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>複数回のみ
+          </button>
           <button id="btn-shuffle-cards" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
             <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>シャッフル
           </button>
@@ -5916,7 +5919,8 @@ function loadEngvocData() {
             front: '意味は？',
             back: e.m,
             note: '',
-            hint: e.pos || ''
+            hint: e.pos || '',
+            multi: (e.c || 1) >= 2
           });
         });
       }
@@ -5941,7 +5945,7 @@ function loadEngvocData() {
   return engvocDataLoading;
 }
 function buildEngvocQuizzes() {
-  const base = ENGVOC_CARDS.filter(c => state.chapter === 'all' || c.chapter === state.chapter);
+  const base = ENGVOC_CARDS.filter(c => (state.chapter === 'all' || c.chapter === state.chapter) && (!state.multiOnly || c.multi));
   return base.map(c => {
     const correct = shortMeaning(c.back);
     const picks = new Set();
@@ -6327,6 +6331,8 @@ async function loadInfoData() {
                 : '第Ⅳ章 三角関数 ／ 第Ⅵ・Ⅶ章 微積分 ／ 第Ⅷ章 数列 ／ 統計的な推測';
       const lbl = document.getElementById('tab-sheet-label');
       if (lbl) lbl.textContent = isK || isEv ? '単語リスト' : isG || isE || isC || isKn || isI || isCh || isPh ? '要点リスト' : '公式シート';
+      const mb = document.getElementById('btn-multi-only');
+      if (mb) mb.classList.toggle('hidden', !isEv);
       const kb2 = document.getElementById('tab-btn-kakomon');
       if (kb2) kb2.style.display = isG ? '' : 'none';
       if (!isG && state.activeTab === 'kakomon') setTab('cards');
@@ -6389,11 +6395,14 @@ async function loadInfoData() {
       refreshStarLabel();
       state.chapter = 'all';
       state.reviewOnly = false;
+      state.multiOnly = false;
       state.cardOrder = CARDS.map((_, i) => i);
       state.cardIdx = 0;
       state.isFlipped = false;
       const rb = document.getElementById('btn-review-only');
       if (rb) rb.classList.remove('bg-rose-50', 'text-rose-700', 'border-rose-200');
+      const mb2 = document.getElementById('btn-multi-only');
+      if (mb2) mb2.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
       document.getElementById('subject-modal').classList.add('hidden');
       applySubjectUI();
       cardSessionRestoredFor = null; // 状態リセット後に、切り替え先の保存位置を必ず復元し直す
@@ -6407,6 +6416,7 @@ async function loadInfoData() {
       activeTab: 'cards',
       chapter: 'all',
       reviewOnly: false,
+      multiOnly: false,
       cardOrder: CARDS.map((_, i) => i),
       cardIdx: 0,
       isFlipped: false,
@@ -6514,6 +6524,7 @@ async function loadInfoData() {
         const c = CARDS[idx];
         if (state.chapter !== 'all' && c.chapter !== state.chapter) return false;
         if (state.reviewOnly && progress[c.id] !== 'review') return false;
+        if (SUBJECT === 'engvoc' && state.multiOnly && !c.multi) return false;
         return true;
       });
     }
@@ -6853,6 +6864,7 @@ async function loadInfoData() {
 
       const filtered = CARDS.filter(c => {
         if (state.chapter !== 'all' && c.chapter !== state.chapter) return false;
+        if (SUBJECT === 'engvoc' && state.multiOnly && !c.multi) return false;
         if (q) {
           const hay = `${c.title} ${c.section} ${c.front} ${c.back} ${c.note}`.toLowerCase();
           return hay.includes(q);
@@ -7173,10 +7185,22 @@ async function loadInfoData() {
       this.classList.toggle('border-rose-200', state.reviewOnly);
       renderFlashcard();
     });
+    document.getElementById('btn-multi-only').addEventListener('click', function () {
+      state.multiOnly = !state.multiOnly;
+      state.cardIdx = 0;
+      state.isFlipped = false;
+      this.classList.toggle('bg-indigo-50', state.multiOnly);
+      this.classList.toggle('text-indigo-700', state.multiOnly);
+      this.classList.toggle('border-indigo-200', state.multiOnly);
+      renderFlashcard();
+      renderSheet();
+    });
     document.getElementById('btn-reset-filter').addEventListener('click', () => {
       state.reviewOnly = false;
+      state.multiOnly = false;
       state.chapter = 'all';
       document.getElementById('btn-review-only').classList.remove('bg-rose-50', 'text-rose-700', 'border-rose-200');
+      document.getElementById('btn-multi-only').classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
       setChapter('all');
     });
     document.getElementById('btn-shuffle-cards').addEventListener('click', () => {
