@@ -6583,8 +6583,15 @@ async function loadInfoData() {
     function cardSessionKey() {
       return (googleUser ? 'g:' + googleUser.id : 'l:' + currentUserId) + ':' + SUBJECT;
     }
+    // 英単語は「4回以上のみ」フィルターでカードの母数が変わるため、位置はフィルター状態ごとに別々に持つ
+    function cardPosKey() {
+      if (SUBJECT !== 'engvoc') return SUBJECT;
+      return SUBJECT + (state.multiOnly ? '#multi' : '#all');
+    }
     function applyCardPos() {
-      const p = progress && progress.__cardPos && progress.__cardPos[SUBJECT];
+      let p = progress && progress.__cardPos && progress.__cardPos[cardPosKey()];
+      if (!Number.isInteger(p)) p = progress && progress.__cardPos && progress.__cardPos[SUBJECT]; // 旧形式（フィルター別にする前）の保存値へのフォールバック
+
       if (Number.isInteger(p) && p >= 0) {
         if (!Array.isArray(state.cardOrder) || state.cardOrder.length !== CARDS.length) {
           state.cardOrder = CARDS.map((_, i) => i);
@@ -6602,6 +6609,7 @@ async function loadInfoData() {
       if (!s) { applyCardPos(); return; }
       if (typeof s.chapter === 'string') state.chapter = s.chapter;
       state.reviewOnly = !!s.reviewOnly;
+      if (typeof s.multiOnly === 'boolean') state.multiOnly = s.multiOnly;
       if (Array.isArray(s.cardOrder) && s.cardOrder.length === CARDS.length &&
           s.cardOrder.every(n => Number.isInteger(n) && n >= 0 && n < CARDS.length) &&
           new Set(s.cardOrder).size === CARDS.length) {
@@ -6622,6 +6630,12 @@ async function loadInfoData() {
         reviewBtn.classList.toggle('text-rose-700', state.reviewOnly);
         reviewBtn.classList.toggle('border-rose-200', state.reviewOnly);
       }
+      const multiBtn = document.getElementById('btn-multi-only');
+      if (multiBtn) {
+        multiBtn.classList.toggle('bg-indigo-50', state.multiOnly);
+        multiBtn.classList.toggle('text-indigo-700', state.multiOnly);
+        multiBtn.classList.toggle('border-indigo-200', state.multiOnly);
+      }
     }
     // カード画面はスクロールさせず、残りの画面の高さにカードを合わせる
     function fitCardHeight() {
@@ -6641,15 +6655,16 @@ async function loadInfoData() {
       const s = {
         chapter: state.chapter,
         reviewOnly: state.reviewOnly,
+        multiOnly: state.multiOnly,
         cardIdx: state.cardIdx,
         cardOrder: state.cardOrder.slice()
       };
       if (!progress.__cardSessions) progress.__cardSessions = {};
       progress.__cardSessions[SUBJECT] = s;
       progress.__cardSession = s; // 旧形式も併せて更新（巻き戻し対策）
-      // 位置は「科目ごとの番号だけ」でも持つ（復元の本命：小さいので上書き事故に強い）
+      // 位置は「科目ごとの番号だけ」でも持つ（復元の本命：小さいので上書き事故に強い）。英単語はフィルター状態ごとのキーに書く
       if (!progress.__cardPos) progress.__cardPos = {};
-      progress.__cardPos[SUBJECT] = state.cardIdx;
+      progress.__cardPos[cardPosKey()] = state.cardIdx;
       persistAll();
     }
 
@@ -7186,8 +7201,22 @@ async function loadInfoData() {
       renderFlashcard();
     });
     document.getElementById('btn-multi-only').addEventListener('click', function () {
+      // 切替前のフィルター状態での位置を保存し、切替後はその状態で保存していた位置から再開する
+      const prevList = getFilteredCardIndices();
+      const prevCard = prevList[state.cardIdx];
+      if (progress) {
+        if (!progress.__cardPos) progress.__cardPos = {};
+        progress.__cardPos[cardPosKey()] = state.cardIdx;
+      }
       state.multiOnly = !state.multiOnly;
-      state.cardIdx = 0;
+      const savedPos = progress && progress.__cardPos && progress.__cardPos[cardPosKey()];
+      const newList = getFilteredCardIndices();
+      if (Number.isInteger(savedPos) && savedPos >= 0 && savedPos < newList.length) {
+        state.cardIdx = savedPos;
+      } else {
+        const p = newList.indexOf(prevCard);
+        state.cardIdx = p >= 0 ? p : 0;
+      }
       state.isFlipped = false;
       this.classList.toggle('bg-indigo-50', state.multiOnly);
       this.classList.toggle('text-indigo-700', state.multiOnly);
@@ -7196,6 +7225,13 @@ async function loadInfoData() {
       renderSheet();
     });
     document.getElementById('btn-reset-filter').addEventListener('click', () => {
+      // 英単語でフィルターを外す場合も、切替前フィルターの位置を保存し、全表示で保存していた位置に戻す
+      if (SUBJECT === 'engvoc' && state.multiOnly && progress) {
+        if (!progress.__cardPos) progress.__cardPos = {};
+        progress.__cardPos[cardPosKey()] = state.cardIdx;
+        const allPos = progress.__cardPos[SUBJECT + '#all'];
+        state.cardIdx = Number.isInteger(allPos) && allPos >= 0 ? allPos : 0;
+      }
       state.reviewOnly = false;
       state.multiOnly = false;
       state.chapter = 'all';
