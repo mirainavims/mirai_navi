@@ -4983,7 +4983,8 @@ $$\sin150^\circ=\frac{1}{2}, \ \cos150^\circ=-\frac{\sqrt{3}}{2}$$`,
 // ============================================================
 
 const KANBUN_CHAPTERS = {
-  ex: { name: '例文50', badge: 'bg-red-50 text-red-700', bar: 'bg-red-500' }
+  ex: { name: '例文50', badge: 'bg-red-50 text-red-700', bar: 'bg-red-500' },
+  chk: { name: '句形チェックリスト', badge: 'bg-pink-50 text-pink-700', bar: 'bg-pink-500' }
 };
 
 const KANBUN_CARDS = [
@@ -5486,6 +5487,820 @@ const KANBUN_CARDS = [
 【句法】抑揚の「況んや〜をや」は「まして〜はなおさらだ」。軽い方を挙げて重い方を強調する表現。`,
     note: R`『戦国策』の「千金の骨」の故事。名馬の骨を高値で買った話。`,
     hint: R`「況んや」＝「まして」`
+  },
+  {
+    id: 'knc1', chapter: 'chk', section: '再読文字',
+    title: '1 未レ―',
+    front: R`未レ―`,
+    back: R`【読み】未だ―せず
+【訳】まだ―しない
+【分類】再読文字（チェックリスト1番）`,
+    hint: R`未だ―せず`
+  },
+  {
+    id: 'knc2', chapter: 'chk', section: '再読文字',
+    title: '2 将レ―／且レ―',
+    front: R`将レ―／且レ―`,
+    back: R`【読み】将に―せんとす／且に―せんとす
+【訳】―しようとしている
+【分類】再読文字（チェックリスト2番）`,
+    hint: R`将に―せんとす／且に―せんとす`
+  },
+  {
+    id: 'knc3', chapter: 'chk', section: '再読文字',
+    title: '3 当レ―／応レ―',
+    front: R`当レ―／応レ―`,
+    back: R`【読み】当に―すべし／応に―すべし
+【訳】―しなければならない・―する必要がある
+【分類】再読文字（チェックリスト3番）`,
+    hint: R`当に―すべし／応に―すべし`
+  },
+  {
+    id: 'knc4', chapter: 'chk', section: '再読文字',
+    title: '4 須レ―',
+    front: R`須レ―`,
+    back: R`【読み】須らく―すべし
+【訳】―した方がよい
+【分類】再読文字（チェックリスト4番）`,
+    hint: R`須らく―すべし`
+  },
+  {
+    id: 'knc5', chapter: 'chk', section: '再読文字',
+    title: '5 宜レ―',
+    front: R`宜レ―`,
+    back: R`【読み】宜しく―すべし
+【訳】―した方がよい
+【分類】再読文字（チェックリスト5番）`,
+    hint: R`宜しく―すべし`
+  },
+  {
+    id: 'knc6', chapter: 'chk', section: '再読文字',
+    title: '6 猶レ―',
+    front: R`猶レ―`,
+    back: R`【読み】猶ほ―のごとし
+【訳】まるで―と同じだ・まるで―のようだ
+【分類】再読文字（チェックリスト6番）`,
+    hint: R`猶ほ―のごとし`
+  },
+  {
+    id: 'knc7', chapter: 'chk', section: '再読文字',
+    title: '7 蓋レ―',
+    front: R`蓋レ―`,
+    back: R`【読み】蓋ぞ―せざる
+【訳】どうして―しないのか・―すればよいのに
+【分類】再読文字（チェックリスト7番）`,
+    hint: R`蓋ぞ―せざる`
+  },
+  {
+    id: 'knc8', chapter: 'chk', section: '存在',
+    title: '8 ―有レ…',
+    front: R`―有レ…`,
+    back: R`【読み】―（に）…有り
+【訳】―に…がある／―が…する
+【分類】存在（チェックリスト8番）`,
+    hint: R`―（に）…有り`
+  },
+  {
+    id: 'knc9', chapter: 'chk', section: '存在',
+    title: '9 ―無レ…／―莫レ…',
+    front: R`―無レ…／―莫レ…`,
+    back: R`【読み】―（に）…無（莫）し
+【訳】―に…はない／―は…しない
+【分類】存在（チェックリスト9番）`,
+    hint: R`―（に）…無（莫）し`
+  },
+  {
+    id: 'knc10', chapter: 'chk', section: '二重否定',
+    title: '10 無レ不レ―／莫レ不レ―',
+    front: R`無レ不レ―／莫レ不レ―`,
+    back: R`【読み】―せざる（は）無（莫）し
+【訳】―しないことはない＝必ず―する
+【分類】二重否定（チェックリスト10番）`,
+    hint: R`―せざる（は）無（莫）し`
+  },
+  {
+    id: 'knc11', chapter: 'chk', section: '二重否定',
+    title: '11 非レ不レ―',
+    front: R`非レ不レ―`,
+    back: R`【読み】―せざるに非ず
+【訳】―しないわけではない＝必ず―する
+【分類】二重否定（チェックリスト11番）`,
+    hint: R`―せざるに非ず`
+  },
+  {
+    id: 'knc12', chapter: 'chk', section: '二重否定',
+    title: '12 不レ可レ不レ―',
+    front: R`不レ可レ不レ―`,
+    back: R`【読み】―せざるべからず
+【訳】―しないわけにはいかない
+【分類】二重否定（チェックリスト12番）`,
+    hint: R`―せざるべからず`
+  },
+  {
+    id: 'knc13', chapter: 'chk', section: '二重否定',
+    title: '13 不レ得レ不レ―',
+    front: R`不レ得レ不レ―`,
+    back: R`【読み】―せざるを得ず
+【訳】―しないわけにはいかない
+【分類】二重否定（チェックリスト13番）`,
+    hint: R`―せざるを得ず`
+  },
+  {
+    id: 'knc14', chapter: 'chk', section: '二重否定',
+    title: '14 未レ嘗レ不レ―',
+    front: R`未レ嘗レ不レ―`,
+    back: R`【読み】未だ嘗て―せずんばあらず
+【訳】―しなかったことはない＝ずっと―してきた
+【分類】二重否定（チェックリスト14番）`,
+    hint: R`未だ嘗て―せずんばあらず`
+  },
+  {
+    id: 'knc15', chapter: 'chk', section: '二重否定',
+    title: '15 未レ必レ不レ―',
+    front: R`未レ必レ不レ―`,
+    back: R`【読み】未だ必ずしも―せずんばあらず
+【訳】必ずしも―しないわけではない＝―する場合もある
+【分類】二重否定（チェックリスト15番）`,
+    hint: R`未だ必ずしも―せずんばあらず`
+  },
+  {
+    id: 'knc16', chapter: 'chk', section: '二重否定',
+    title: '16 不レ敢レ不レ―',
+    front: R`不レ敢レ不レ―`,
+    back: R`【読み】敢へて―せずんばあらず
+【訳】―しないわけにはいかない＝必ず―する
+【分類】二重否定（チェックリスト16番）`,
+    hint: R`敢へて―せずんばあらず`
+  },
+  {
+    id: 'knc17', chapter: 'chk', section: '二重否定',
+    title: '17 不レ―不レ…',
+    front: R`不レ―不レ…`,
+    back: R`【読み】―せざれば…せず
+【訳】―しなければ…しない
+【分類】二重否定（チェックリスト17番）`,
+    hint: R`―せざれば…せず`
+  },
+  {
+    id: 'knc18', chapter: 'chk', section: '二重否定',
+    title: '18 非レ―不レ…',
+    front: R`非レ―不レ…`,
+    back: R`【読み】―に非ざれば…せず
+【訳】―でなければ…しない
+【分類】二重否定（チェックリスト18番）`,
+    hint: R`―に非ざれば…せず`
+  },
+  {
+    id: 'knc19', chapter: 'chk', section: '部分否定',
+    title: '19 不レ必レ―',
+    front: R`不レ必レ―`,
+    back: R`【読み】必ずしも―せず
+【訳】必ずしも―するとは限らない・―する必要はない
+【分類】部分否定（チェックリスト19番）`,
+    hint: R`必ずしも―せず`
+  },
+  {
+    id: 'knc20', chapter: 'chk', section: '部分否定',
+    title: '20 不レ常レ―',
+    front: R`不レ常レ―`,
+    back: R`【読み】常には―せず
+【訳】いつも―するわけではない
+【分類】部分否定（チェックリスト20番）`,
+    hint: R`常には―せず`
+  },
+  {
+    id: 'knc21', chapter: 'chk', section: '部分否定',
+    title: '21 不レ復レ―',
+    front: R`不レ復レ―`,
+    back: R`【読み】復た―せず
+【訳】二度と―しない
+【分類】部分否定（チェックリスト21番）`,
+    hint: R`復た―せず`
+  },
+  {
+    id: 'knc22', chapter: 'chk', section: '部分否定',
+    title: '22 不レ倶レ―',
+    front: R`不レ倶レ―`,
+    back: R`【読み】倶には―せず
+【訳】二人とも―することはない（一方だけ―する）
+【分類】部分否定（チェックリスト22番）`,
+    hint: R`倶には―せず`
+  },
+  {
+    id: 'knc23', chapter: 'chk', section: '部分否定',
+    title: '23 不レ尽レ―',
+    front: R`不レ尽レ―`,
+    back: R`【読み】尽くは―せず
+【訳】すべて―するわけではない
+【分類】部分否定（チェックリスト23番）`,
+    hint: R`尽くは―せず`
+  },
+  {
+    id: 'knc24', chapter: 'chk', section: '部分否定',
+    title: '24 不レ甚レ―',
+    front: R`不レ甚レ―`,
+    back: R`【読み】甚だしくは―せず
+【訳】それほど―ではない
+【分類】部分否定（チェックリスト24番）`,
+    hint: R`甚だしくは―せず`
+  },
+  {
+    id: 'knc25', chapter: 'chk', section: '部分否定',
+    title: '25 不レ重レ―',
+    front: R`不レ重レ―`,
+    back: R`【読み】重ねては―せず
+【訳】ふたたび―することはない
+【分類】部分否定（チェックリスト25番）`,
+    hint: R`重ねては―せず`
+  },
+  {
+    id: 'knc26', chapter: 'chk', section: '否定（その他）',
+    title: '26 勿レ―',
+    front: R`勿レ―`,
+    back: R`【読み】―する勿かれ
+【訳】―してはいけない（禁止）
+【分類】否定（その他）（チェックリスト26番）`,
+    hint: R`―する勿かれ`
+  },
+  {
+    id: 'knc27', chapter: 'chk', section: '否定（その他）',
+    title: '27 不レ敢レ―',
+    front: R`不レ敢レ―`,
+    back: R`【読み】敢へて―せず
+【訳】わざわざ―したりしない・―する勇気がない
+【分類】否定（その他）（チェックリスト27番）`,
+    hint: R`敢へて―せず`
+  },
+  {
+    id: 'knc28', chapter: 'chk', section: '否定（その他）',
+    title: '28 敢レ不レ―（乎）',
+    front: R`敢レ不レ―（乎）`,
+    back: R`【読み】敢へて―せざらんや
+【訳】―しないことなどあろうか（反語）＝―しないわけにはいかない
+【分類】否定（その他）（チェックリスト28番）`,
+    hint: R`敢へて―せざらんや`
+  },
+  {
+    id: 'knc29', chapter: 'chk', section: '否定（その他）',
+    title: '29 不レ肯レ―',
+    front: R`不レ肯レ―`,
+    back: R`【読み】肯へて―せず
+【訳】進んで―する気にならない
+【分類】否定（その他）（チェックリスト29番）`,
+    hint: R`肯へて―せず`
+  },
+  {
+    id: 'knc30', chapter: 'chk', section: '否定（その他）',
+    title: '30 不レ肯レ―',
+    front: R`不レ肯レ―`,
+    back: R`【読み】―するを肯ぜず
+【訳】―することに賛成しない
+【分類】否定（その他）（チェックリスト30番）`,
+    hint: R`―するを肯ぜず`
+  },
+  {
+    id: 'knc31', chapter: 'chk', section: '可能',
+    title: '31 可レ―',
+    front: R`可レ―`,
+    back: R`【読み】―すべし
+【訳】―できる・―した方がよい・―しなければならない
+【分類】可能（チェックリスト31番）`,
+    hint: R`―すべし`
+  },
+  {
+    id: 'knc32', chapter: 'chk', section: '可能',
+    title: '32 不レ可レ―',
+    front: R`不レ可レ―`,
+    back: R`【読み】―すべからず
+【訳】―できない・―してはいけない
+【分類】可能（チェックリスト32番）`,
+    hint: R`―すべからず`
+  },
+  {
+    id: 'knc33', chapter: 'chk', section: '可能',
+    title: '33 能レ―',
+    front: R`能レ―`,
+    back: R`【読み】能く―す
+【訳】―できる
+【分類】可能（チェックリスト33番）`,
+    hint: R`能く―す`
+  },
+  {
+    id: 'knc34', chapter: 'chk', section: '可能',
+    title: '34 不レ能レ―',
+    front: R`不レ能レ―`,
+    back: R`【読み】―する能はず
+【訳】―できない
+【分類】可能（チェックリスト34番）`,
+    hint: R`―する能はず`
+  },
+  {
+    id: 'knc35', chapter: 'chk', section: '可能',
+    title: '35 得レ―／得レ而レ―',
+    front: R`得レ―／得レ而レ―`,
+    back: R`【読み】―するを得（得たり）／得て―す
+【訳】―できた
+【分類】可能（チェックリスト35番）`,
+    hint: R`―するを得（得たり）／得て―す`
+  },
+  {
+    id: 'knc36', chapter: 'chk', section: '可能',
+    title: '36 不レ得レ―／不レ得レ而レ―',
+    front: R`不レ得レ―／不レ得レ而レ―`,
+    back: R`【読み】―するを得ず／得て―せず
+【訳】―できない
+【分類】可能（チェックリスト36番）`,
+    hint: R`―するを得ず／得て―せず`
+  },
+  {
+    id: 'knc37', chapter: 'chk', section: '可能',
+    title: '37 足レ―',
+    front: R`足レ―`,
+    back: R`【読み】―するに足る
+【訳】―できる／―に十分だ
+【分類】可能（チェックリスト37番）`,
+    hint: R`―するに足る`
+  },
+  {
+    id: 'knc38', chapter: 'chk', section: '可能',
+    title: '38 不レ足レ―',
+    front: R`不レ足レ―`,
+    back: R`【読み】―するに足らず
+【訳】―できない／―するほどでもない
+【分類】可能（チェックリスト38番）`,
+    hint: R`―するに足らず`
+  },
+  {
+    id: 'knc39', chapter: 'chk', section: '受身',
+    title: '39 見レ―／被レ―',
+    front: R`見レ―／被レ―`,
+    back: R`【読み】―せらる
+【訳】―される
+【分類】受身（チェックリスト39番）`,
+    hint: R`―せらる`
+  },
+  {
+    id: 'knc40', chapter: 'chk', section: '受身',
+    title: '40 為レ―所レ…',
+    front: R`為レ―所レ…`,
+    back: R`【読み】―の…する所と為る
+【訳】―に…される
+【分類】受身（チェックリスト40番）`,
+    hint: R`―の…する所と為る`
+  },
+  {
+    id: 'knc41', chapter: 'chk', section: '使役',
+    title: '41 使レ―…／令レ―…',
+    front: R`使レ―…／令レ―…`,
+    back: R`【読み】―をして…せしむ
+【訳】―に…させる
+【分類】使役（チェックリスト41番）`,
+    hint: R`―をして…せしむ`
+  },
+  {
+    id: 'knc42', chapter: 'chk', section: '使役',
+    title: '42 命レ―…',
+    front: R`命レ―…`,
+    back: R`【読み】―に命じて…せしむ
+【訳】―に命令して…させる
+【分類】使役（チェックリスト42番）`,
+    hint: R`―に命じて…せしむ`
+  },
+  {
+    id: 'knc43', chapter: 'chk', section: '使役',
+    title: '43 遣レ―…',
+    front: R`遣レ―…`,
+    back: R`【読み】―を遣はして…せしむ
+【訳】―を派遣して…させる
+【分類】使役（チェックリスト43番）`,
+    note: R`42・43の句形は、ほか「呼・認・召・説・勧」なども同じように使われる。文意で判断する。`,
+    hint: R`―を遣はして…せしむ`
+  },
+  {
+    id: 'knc44', chapter: 'chk', section: '疑問・反語',
+    title: '44 何レ―（乎）',
+    front: R`何レ―（乎）`,
+    back: R`【読み】何ぞ―する（や）
+【訳】なぜ―するのか（疑問）
+【分類】疑問・反語（チェックリスト44番）`,
+    hint: R`何ぞ―する（や）`
+  },
+  {
+    id: 'knc45', chapter: 'chk', section: '疑問・反語',
+    title: '45 何レ―（乎）',
+    front: R`何レ―（乎）`,
+    back: R`【読み】何ぞ―せん（や）
+【訳】どうして―しようか（反語）＝―しない
+【分類】疑問・反語（チェックリスト45番）`,
+    hint: R`何ぞ―せん（や）`
+  },
+  {
+    id: 'knc46', chapter: 'chk', section: '疑問・反語',
+    title: '46 何レ不レ―',
+    front: R`何レ不レ―`,
+    back: R`【読み】何ぞ―せざる
+【訳】なぜ―しないのか・―すればよいのに
+【分類】疑問・反語（チェックリスト46番）`,
+    hint: R`何ぞ―せざる`
+  },
+  {
+    id: 'knc47', chapter: 'chk', section: '疑問・反語',
+    title: '47 安レ―（乎）',
+    front: R`安レ―（乎）`,
+    back: R`【読み】安くにか―する（や）
+【訳】どこで―するのか（疑問）
+【分類】疑問・反語（チェックリスト47番）`,
+    hint: R`安くにか―する（や）`
+  },
+  {
+    id: 'knc48', chapter: 'chk', section: '疑問・反語',
+    title: '48 安レ―（乎）',
+    front: R`安レ―（乎）`,
+    back: R`【読み】安くんぞ―せん（や）
+【訳】どうして―しようか（反語）＝―しない
+【分類】疑問・反語（チェックリスト48番）`,
+    note: R`安＝悪・焉・寧とも書く。焉・寧は「いづくんぞ」または「なんぞ」と読み、反語で用いる。`,
+    hint: R`安くんぞ―せん（や）`
+  },
+  {
+    id: 'knc49', chapter: 'chk', section: '疑問・反語',
+    title: '49 盍レ―（乎）',
+    front: R`盍レ―（乎）`,
+    back: R`【読み】盍に―するか
+【訳】―ではなかろうか（推量）
+【分類】疑問・反語（チェックリスト49番）`,
+    hint: R`盍に―するか`
+  },
+  {
+    id: 'knc50', chapter: 'chk', section: '疑問・反語',
+    title: '50 盍レ―（乎）',
+    front: R`盍レ―（乎）`,
+    back: R`【読み】盍に―せんや
+【訳】どうして―しようか（反語）＝―しない
+【分類】疑問・反語（チェックリスト50番）`,
+    hint: R`盍に―せんや`
+  },
+  {
+    id: 'knc51', chapter: 'chk', section: '疑問・反語',
+    title: '51 孰レ―（乎）',
+    front: R`孰レ―（乎）`,
+    back: R`【読み】孰れか―（や）
+【訳】どちらが―（疑問・反語）
+【分類】疑問・反語（チェックリスト51番）`,
+    hint: R`孰れか―（や）`
+  },
+  {
+    id: 'knc52', chapter: 'chk', section: '疑問・反語',
+    title: '52 孰レ―（乎）',
+    front: R`孰レ―（乎）`,
+    back: R`【読み】孰か―（や）
+【訳】誰が―（疑問・反語）
+【分類】疑問・反語（チェックリスト52番）`,
+    hint: R`孰か―（や）`
+  },
+  {
+    id: 'knc53', chapter: 'chk', section: '疑問・反語',
+    title: '53 誰レ―（乎）',
+    front: R`誰レ―（乎）`,
+    back: R`【読み】誰か―（や）
+【訳】誰が―（疑問・反語）
+【分類】疑問・反語（チェックリスト53番）`,
+    hint: R`誰か―（や）`
+  },
+  {
+    id: 'knc54', chapter: 'chk', section: '疑問・反語',
+    title: '54 其レ―乎',
+    front: R`其レ―乎`,
+    back: R`【読み】其れ―せんや
+【訳】どうして―しようか（反語）＝―しない
+【分類】疑問・反語（チェックリスト54番）`,
+    hint: R`其れ―せんや`
+  },
+  {
+    id: 'knc55', chapter: 'chk', section: '疑問・反語',
+    title: '55 何レ也',
+    front: R`何レ也`,
+    back: R`【読み】何ぞや
+【訳】どうしてか
+【分類】疑問・反語（チェックリスト55番）`,
+    hint: R`何ぞや`
+  },
+  {
+    id: 'knc56', chapter: 'chk', section: '疑問・反語',
+    title: '56 幾何',
+    front: R`幾何`,
+    back: R`【読み】幾何ぞ
+【訳】どれくらいか（疑問）・たかが知れている（反語）
+【分類】疑問・反語（チェックリスト56番）`,
+    hint: R`幾何ぞ`
+  },
+  {
+    id: 'knc57', chapter: 'chk', section: '疑問・反語',
+    title: '57 如何・何若・何奈',
+    front: R`如何・何若・何奈`,
+    back: R`【読み】如何せん・何若せん・何奈せん
+【訳】どうしようか（疑問）・どうしようもない（反語）
+【分類】疑問・反語（チェックリスト57番）`,
+    hint: R`如何せん・何若せん・何奈せん`
+  },
+  {
+    id: 'knc58', chapter: 'chk', section: '疑問・反語',
+    title: '58 如何・若何・奈何',
+    front: R`如何・若何・奈何`,
+    back: R`【読み】如何せん・若何せん・奈何せん
+【訳】どうして―しようか（反語）＝しない
+【分類】疑問・反語（チェックリスト58番）`,
+    hint: R`如何せん・若何せん・奈何せん`
+  },
+  {
+    id: 'knc59', chapter: 'chk', section: '疑問・反語',
+    title: '59 如何・若何・奈何',
+    front: R`如何・若何・奈何`,
+    back: R`【読み】如何ぞ・若何ぞ・奈何ぞ
+【訳】どうして―しようか（反語）＝しない
+【分類】疑問・反語（チェックリスト59番）`,
+    note: R`「如何せん」は目的語を間にはさむこともある（例：「王の好まざるを如何せん」）。文頭にあれば「如何せん」、文末にあれば「如何ぞ」と見分ける。`,
+    hint: R`如何ぞ・若何ぞ・奈何ぞ`
+  },
+  {
+    id: 'knc60', chapter: 'chk', section: '反語（詠嘆）',
+    title: '60 不レ亦レ―乎',
+    front: R`不レ亦レ―乎`,
+    back: R`【読み】亦た―ならずや
+【訳】なんと―ではないか
+【分類】反語（詠嘆）（チェックリスト60番）`,
+    hint: R`亦た―ならずや`
+  },
+  {
+    id: 'knc61', chapter: 'chk', section: '反語（詠嘆）',
+    title: '61 豈レ不レ―乎',
+    front: R`豈レ不レ―乎`,
+    back: R`【読み】豈に―ならずや
+【訳】なんと―ではないか
+【分類】反語（詠嘆）（チェックリスト61番）`,
+    hint: R`豈に―ならずや`
+  },
+  {
+    id: 'knc62', chapter: 'chk', section: '反語（詠嘆）',
+    title: '62 豈レ不レ―乎（参考）',
+    front: R`豈レ不レ―乎（参考）`,
+    back: R`【読み】豈に―せざらんや
+【訳】どうして―しないことがあろうか＝する
+【分類】反語（詠嘆）（チェックリスト62番）`,
+    hint: R`豈に―せざらんや`
+  },
+  {
+    id: 'knc63', chapter: 'chk', section: '反語（詠嘆）',
+    title: '63 豈レ非レ―乎',
+    front: R`豈レ非レ―乎`,
+    back: R`【読み】豈に―に非ずや
+【訳】なんと―ではないか
+【分類】反語（詠嘆）（チェックリスト63番）`,
+    hint: R`豈に―に非ずや`
+  },
+  {
+    id: 'knc64', chapter: 'chk', section: '反語（詠嘆）',
+    title: '64 不レ―乎',
+    front: R`不レ―乎`,
+    back: R`【読み】―ずや
+【訳】―ではないか
+【分類】反語（詠嘆）（チェックリスト64番）`,
+    hint: R`―ずや`
+  },
+  {
+    id: 'knc65', chapter: 'chk', section: '比況・比較',
+    title: '65 ―如レ…／―若レ…',
+    front: R`―如レ…／―若レ…`,
+    back: R`【読み】―は（こと）…のごとし
+【訳】―はまるで…のようだ・―は…と同じだ
+【分類】比況・比較（チェックリスト65番）`,
+    hint: R`―は（こと）…のごとし`
+  },
+  {
+    id: 'knc66', chapter: 'chk', section: '比況・比較',
+    title: '66 不レ如レ―／不レ若レ―',
+    front: R`不レ如レ―／不レ若レ―`,
+    back: R`【読み】―に如かず／―に若かず
+【訳】―に及ばない・―した方がよい
+【分類】比況・比較（チェックリスト66番）`,
+    hint: R`―に如かず／―に若かず`
+  },
+  {
+    id: 'knc67', chapter: 'chk', section: '比況・比較',
+    title: '67 無レ如レ―／無レ若レ―',
+    front: R`無レ如レ―／無レ若レ―`,
+    back: R`【読み】―に如くは無し／―に若くは無し
+【訳】―に及ぶものはない・―がいちばんだ
+【分類】比況・比較（チェックリスト67番）`,
+    hint: R`―に如くは無し／―に若くは無し`
+  },
+  {
+    id: 'knc68', chapter: 'chk', section: '比況・比較',
+    title: '68 寧レ―',
+    front: R`寧レ―`,
+    back: R`【読み】寧ろ―せん
+【訳】いっそ―の方がよい
+【分類】比況・比較（チェックリスト68番）`,
+    hint: R`寧ろ―せん`
+  },
+  {
+    id: 'knc69', chapter: 'chk', section: '比況・比較',
+    title: '69 寧レ―勿レ…',
+    front: R`寧レ―勿レ…`,
+    back: R`【読み】寧ろ―するも…する勿かれ
+【訳】…するくらいなら―した方がよい
+【分類】比況・比較（チェックリスト69番）`,
+    hint: R`寧ろ―するも…する勿かれ`
+  },
+  {
+    id: 'knc70', chapter: 'chk', section: '限定・累加',
+    title: '70 唯レ―（耳）',
+    front: R`唯レ―（耳）`,
+    back: R`【読み】唯だ―（のみ）
+【訳】ただ―だけだ（限定）
+【分類】限定・累加（チェックリスト70番）`,
+    note: R`唯＝惟・只・但・直・特・徒とも書く。耳＝而已・已・爾。`,
+    hint: R`唯だ―（のみ）`
+  },
+  {
+    id: 'knc71', chapter: 'chk', section: '限定・累加',
+    title: '71 独レ―（耳）',
+    front: R`独レ―（耳）`,
+    back: R`【読み】独り―（のみ）
+【訳】ただ―だけだ（限定）
+【分類】限定・累加（チェックリスト71番）`,
+    hint: R`独り―（のみ）`
+  },
+  {
+    id: 'knc72', chapter: 'chk', section: '限定・累加',
+    title: '72 不レ唯レ―',
+    front: R`不レ唯レ―`,
+    back: R`【読み】唯だに―のみならず
+【訳】―だけではない・―どころではない
+【分類】限定・累加（チェックリスト72番）`,
+    hint: R`唯だに―のみならず`
+  },
+  {
+    id: 'knc73', chapter: 'chk', section: '限定・累加',
+    title: '73 非レ唯レ―',
+    front: R`非レ唯レ―`,
+    back: R`【読み】唯だに―のみにあらず
+【訳】―だけではない・―どころではない
+【分類】限定・累加（チェックリスト73番）`,
+    hint: R`唯だに―のみにあらず`
+  },
+  {
+    id: 'knc74', chapter: 'chk', section: '限定・累加',
+    title: '74 非レ独レ―',
+    front: R`非レ独レ―`,
+    back: R`【読み】独り―のみならず
+【訳】―だけではない・―どころではない
+【分類】限定・累加（チェックリスト74番）`,
+    hint: R`独り―のみならず`
+  },
+  {
+    id: 'knc75', chapter: 'chk', section: '限定・累加',
+    title: '75 非レ独レ―',
+    front: R`非レ独レ―`,
+    back: R`【読み】独り―のみにあらず
+【訳】―だけではない・―どころではない
+【分類】限定・累加（チェックリスト75番）`,
+    hint: R`独り―のみにあらず`
+  },
+  {
+    id: 'knc76', chapter: 'chk', section: '限定・累加',
+    title: '76 豈レ唯レ―',
+    front: R`豈レ唯レ―`,
+    back: R`【読み】豈に唯だに―のみならんや
+【訳】どうして―だけということがあろうか（反語）＝―だけではない
+【分類】限定・累加（チェックリスト76番）`,
+    hint: R`豈に唯だに―のみならんや`
+  },
+  {
+    id: 'knc77', chapter: 'chk', section: '限定・累加',
+    title: '77 豈レ独レ―／何レ独レ―',
+    front: R`豈レ独レ―／何レ独レ―`,
+    back: R`【読み】豈に（何ぞ）独り―のみならんや
+【訳】どうして―だけということがあろうか（反語）＝―だけではない
+【分類】限定・累加（チェックリスト77番）`,
+    hint: R`豈に（何ぞ）独り―のみならんや`
+  },
+  {
+    id: 'knc78', chapter: 'chk', section: '抑揚',
+    title: '78 A猶（且）B、況C（乎）',
+    front: R`A猶（且）B、況C（乎）`,
+    back: R`【読み】Aすら猶ほ（且つ）B、況やCをや
+【訳】AでさえBだ、ましてCならなおさらBだ
+【分類】抑揚（チェックリスト78番）`,
+    hint: R`Aすら猶ほ（且つ）B、況やCをや`
+  },
+  {
+    id: 'knc79', chapter: 'chk', section: '抑揚',
+    title: '79 ―（之）所レ…（者体言）',
+    front: R`―（之）所レ…（者体言）`,
+    back: R`【読み】―の…する所（の者・体言）
+【訳】―が…すること（もの・ひと・体言）
+【分類】抑揚（チェックリスト79番）`,
+    hint: R`―の…する所（の者・体言）`
+  },
+  {
+    id: 'knc80', chapter: 'chk', section: 'その他',
+    title: '80 体言之―',
+    front: R`体言之―`,
+    back: R`【読み】体言の―
+【訳】体言の―
+【分類】その他（チェックリスト80番）`,
+    hint: R`体言の―`
+  },
+  {
+    id: 'knc81', chapter: 'chk', section: 'その他',
+    title: '81 用言レ之―',
+    front: R`用言レ之―`,
+    back: R`【読み】之を（に・と）用言す
+【訳】これ（彼・彼女）を（に・と）用言する
+【分類】その他（チェックリスト81番）`,
+    hint: R`之を（に・と）用言す`
+  },
+  {
+    id: 'knc82', chapter: 'chk', section: 'その他',
+    title: '82 以レ―用言',
+    front: R`以レ―用言`,
+    back: R`【読み】―を以て用言す
+【訳】―を用言する（目的語の強調）
+【分類】その他（チェックリスト82番）`,
+    hint: R`―を以て用言す`
+  },
+  {
+    id: 'knc83', chapter: 'chk', section: 'その他',
+    title: '83 用言以レ―',
+    front: R`用言以レ―`,
+    back: R`【読み】用言するに―を以てす
+【訳】―によって用言する（方法・手段）／―のせいで用言する（原因・理由）
+【分類】その他（チェックリスト83番）`,
+    hint: R`用言するに―を以てす`
+  },
+  {
+    id: 'knc84', chapter: 'chk', section: 'その他',
+    title: '84 用言以用言',
+    front: R`用言以用言`,
+    back: R`【読み】用言して以て用言す
+【訳】用言して用言する（以ての訳し方は83と同じ）
+【分類】その他（チェックリスト84番）`,
+    hint: R`用言して以て用言す`
+  },
+  {
+    id: 'knc85', chapter: 'chk', section: 'その他',
+    title: '85 以レ―為レ…',
+    front: R`以レ―為レ…`,
+    back: R`【読み】―を以て…と為す
+【訳】―を…にする・―を…と見なす
+【分類】その他（チェックリスト85番）`,
+    hint: R`―を以て…と為す`
+  },
+  {
+    id: 'knc86', chapter: 'chk', section: 'その他',
+    title: '86 以為レ―',
+    front: R`以為レ―`,
+    back: R`【読み】以為へらく―と為す
+【訳】―と思う
+【分類】その他（チェックリスト86番）`,
+    hint: R`以為へらく―と為す`
+  },
+  {
+    id: 'knc87', chapter: 'chk', section: 'その他',
+    title: '87 与レ―…',
+    front: R`与レ―…`,
+    back: R`【読み】―と与に…す
+【訳】―と…する（withの「と」）
+【分類】その他（チェックリスト87番）`,
+    hint: R`―と与に…す`
+  },
+  {
+    id: 'knc88', chapter: 'chk', section: 'その他',
+    title: '88 ―与レ…',
+    front: R`―与レ…`,
+    back: R`【読み】―と…と
+【訳】―と…と（andの「と」）
+【分類】その他（チェックリスト88番）`,
+    hint: R`―と…と`
+  },
+  {
+    id: 'knc89', chapter: 'chk', section: 'その他',
+    title: '89 欲レ―',
+    front: R`欲レ―`,
+    back: R`【読み】―せんと欲す
+【訳】―しようとする・―したいと思う
+【分類】その他（チェックリスト89番）`,
+    hint: R`―せんと欲す`
+  },
+  {
+    id: 'knc90', chapter: 'chk', section: 'その他',
+    title: '90 ―如此（若此）',
+    front: R`―如此（若此）`,
+    back: R`【読み】―（かくのごとく）此のごとし
+【訳】このように―・―ほどのようだ
+【分類】その他（チェックリスト90番）`,
+    hint: R`―（かくのごとく）此のごとし`
   }
 ];
 
@@ -5839,6 +6654,636 @@ const KANBUN_QUIZZES = [
     choices: [R`〜かどうか`, R`まして〜はなおさらだ`, R`〜でさえもない`, R`〜というのか`],
     answerIndex: 1,
     explanation: R`抑揚の「況んや〜をや」は「まして〜はなおさらだ」。死んだ馬の骨を買う「千金の骨」の故事の一節です。`
+  },
+  {
+    id: 'q_knc1', chapter: 'chk', section: '再読文字', relatedCardId: 'knc1',
+    question: R`句形「未レ―」の読み方として正しいものはどれか。`,
+    choices: [R`未だ―せず`, R`将に―せんとす／且に―せんとす`, R`当に―すべし／応に―すべし`, R`―（に）…有り`],
+    answerIndex: 0,
+    explanation: R`「未レ―」は「未だ―せず」と読み、「まだ―しない」という意味です。（再読文字）`
+  },
+  {
+    id: 'q_knc2', chapter: 'chk', section: '再読文字', relatedCardId: 'knc2',
+    question: R`句形「将レ―／且レ―」の読み方として正しいものはどれか。`,
+    choices: [R`当に―すべし／応に―すべし`, R`将に―せんとす／且に―せんとす`, R`未だ―せず`, R`須らく―すべし`],
+    answerIndex: 1,
+    explanation: R`「将レ―／且レ―」は「将に―せんとす／且に―せんとす」と読み、「―しようとしている」という意味です。（再読文字）`
+  },
+  {
+    id: 'q_knc3', chapter: 'chk', section: '再読文字', relatedCardId: 'knc3',
+    question: R`句形「当レ―／応レ―」の読み方として正しいものはどれか。`,
+    choices: [R`須らく―すべし`, R`将に―せんとす／且に―せんとす`, R`当に―すべし／応に―すべし`, R`宜しく―すべし`],
+    answerIndex: 2,
+    explanation: R`「当レ―／応レ―」は「当に―すべし／応に―すべし」と読み、「―しなければならない・―する必要がある」という意味です。（再読文字）`
+  },
+  {
+    id: 'q_knc4', chapter: 'chk', section: '再読文字', relatedCardId: 'knc4',
+    question: R`句形「須レ―」の読み方として正しいものはどれか。`,
+    choices: [R`宜しく―すべし`, R`当に―すべし／応に―すべし`, R`猶ほ―のごとし`, R`須らく―すべし`],
+    answerIndex: 3,
+    explanation: R`「須レ―」は「須らく―すべし」と読み、「―した方がよい」という意味です。（再読文字）`
+  },
+  {
+    id: 'q_knc5', chapter: 'chk', section: '再読文字', relatedCardId: 'knc5',
+    question: R`句形「宜レ―」の読み方として正しいものはどれか。`,
+    choices: [R`宜しく―すべし`, R`猶ほ―のごとし`, R`須らく―すべし`, R`蓋ぞ―せざる`],
+    answerIndex: 0,
+    explanation: R`「宜レ―」は「宜しく―すべし」と読み、「―した方がよい」という意味です。（再読文字）`
+  },
+  {
+    id: 'q_knc6', chapter: 'chk', section: '再読文字', relatedCardId: 'knc6',
+    question: R`句形「猶レ―」の読み方として正しいものはどれか。`,
+    choices: [R`蓋ぞ―せざる`, R`猶ほ―のごとし`, R`宜しく―すべし`, R`―（に）…有り`],
+    answerIndex: 1,
+    explanation: R`「猶レ―」は「猶ほ―のごとし」と読み、「まるで―と同じだ・まるで―のようだ」という意味です。（再読文字）`
+  },
+  {
+    id: 'q_knc7', chapter: 'chk', section: '再読文字', relatedCardId: 'knc7',
+    question: R`句形「蓋レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―（に）…有り`, R`猶ほ―のごとし`, R`蓋ぞ―せざる`, R`―（に）…無（莫）し`],
+    answerIndex: 2,
+    explanation: R`「蓋レ―」は「蓋ぞ―せざる」と読み、「どうして―しないのか・―すればよいのに」という意味です。（再読文字）`
+  },
+  {
+    id: 'q_knc8', chapter: 'chk', section: '存在', relatedCardId: 'knc8',
+    question: R`句形「―有レ…」の読み方として正しいものはどれか。`,
+    choices: [R`―（に）…無（莫）し`, R`蓋ぞ―せざる`, R`―せざる（は）無（莫）し`, R`―（に）…有り`],
+    answerIndex: 3,
+    explanation: R`「―有レ…」は「―（に）…有り」と読み、「―に…がある／―が…する」という意味です。（存在）`
+  },
+  {
+    id: 'q_knc9', chapter: 'chk', section: '存在', relatedCardId: 'knc9',
+    question: R`句形「―無レ…／―莫レ…」の読み方として正しいものはどれか。`,
+    choices: [R`―（に）…無（莫）し`, R`―せざる（は）無（莫）し`, R`―（に）…有り`, R`―せざるに非ず`],
+    answerIndex: 0,
+    explanation: R`「―無レ…／―莫レ…」は「―（に）…無（莫）し」と読み、「―に…はない／―は…しない」という意味です。（存在）`
+  },
+  {
+    id: 'q_knc10', chapter: 'chk', section: '二重否定', relatedCardId: 'knc10',
+    question: R`句形「無レ不レ―／莫レ不レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―せざるに非ず`, R`―せざる（は）無（莫）し`, R`―（に）…無（莫）し`, R`―せざるべからず`],
+    answerIndex: 1,
+    explanation: R`「無レ不レ―／莫レ不レ―」は「―せざる（は）無（莫）し」と読み、「―しないことはない＝必ず―する」という意味です。（二重否定）`
+  },
+  {
+    id: 'q_knc11', chapter: 'chk', section: '二重否定', relatedCardId: 'knc11',
+    question: R`句形「非レ不レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―せざるべからず`, R`―せざる（は）無（莫）し`, R`―せざるに非ず`, R`―せざるを得ず`],
+    answerIndex: 2,
+    explanation: R`「非レ不レ―」は「―せざるに非ず」と読み、「―しないわけではない＝必ず―する」という意味です。（二重否定）`
+  },
+  {
+    id: 'q_knc12', chapter: 'chk', section: '二重否定', relatedCardId: 'knc12',
+    question: R`句形「不レ可レ不レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―せざるを得ず`, R`―せざるに非ず`, R`未だ嘗て―せずんばあらず`, R`―せざるべからず`],
+    answerIndex: 3,
+    explanation: R`「不レ可レ不レ―」は「―せざるべからず」と読み、「―しないわけにはいかない」という意味です。（二重否定）`
+  },
+  {
+    id: 'q_knc13', chapter: 'chk', section: '二重否定', relatedCardId: 'knc13',
+    question: R`句形「不レ得レ不レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―せざるを得ず`, R`未だ嘗て―せずんばあらず`, R`―せざるべからず`, R`未だ必ずしも―せずんばあらず`],
+    answerIndex: 0,
+    explanation: R`「不レ得レ不レ―」は「―せざるを得ず」と読み、「―しないわけにはいかない」という意味です。（二重否定）`
+  },
+  {
+    id: 'q_knc14', chapter: 'chk', section: '二重否定', relatedCardId: 'knc14',
+    question: R`句形「未レ嘗レ不レ―」の読み方として正しいものはどれか。`,
+    choices: [R`未だ必ずしも―せずんばあらず`, R`未だ嘗て―せずんばあらず`, R`―せざるを得ず`, R`敢へて―せずんばあらず`],
+    answerIndex: 1,
+    explanation: R`「未レ嘗レ不レ―」は「未だ嘗て―せずんばあらず」と読み、「―しなかったことはない＝ずっと―してきた」という意味です。（二重否定）`
+  },
+  {
+    id: 'q_knc15', chapter: 'chk', section: '二重否定', relatedCardId: 'knc15',
+    question: R`句形「未レ必レ不レ―」の読み方として正しいものはどれか。`,
+    choices: [R`敢へて―せずんばあらず`, R`未だ嘗て―せずんばあらず`, R`未だ必ずしも―せずんばあらず`, R`―せざれば…せず`],
+    answerIndex: 2,
+    explanation: R`「未レ必レ不レ―」は「未だ必ずしも―せずんばあらず」と読み、「必ずしも―しないわけではない＝―する場合もある」という意味です。（二重否定）`
+  },
+  {
+    id: 'q_knc16', chapter: 'chk', section: '二重否定', relatedCardId: 'knc16',
+    question: R`句形「不レ敢レ不レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―せざれば…せず`, R`未だ必ずしも―せずんばあらず`, R`―に非ざれば…せず`, R`敢へて―せずんばあらず`],
+    answerIndex: 3,
+    explanation: R`「不レ敢レ不レ―」は「敢へて―せずんばあらず」と読み、「―しないわけにはいかない＝必ず―する」という意味です。（二重否定）`
+  },
+  {
+    id: 'q_knc17', chapter: 'chk', section: '二重否定', relatedCardId: 'knc17',
+    question: R`句形「不レ―不レ…」の読み方として正しいものはどれか。`,
+    choices: [R`―せざれば…せず`, R`―に非ざれば…せず`, R`敢へて―せずんばあらず`, R`必ずしも―せず`],
+    answerIndex: 0,
+    explanation: R`「不レ―不レ…」は「―せざれば…せず」と読み、「―しなければ…しない」という意味です。（二重否定）`
+  },
+  {
+    id: 'q_knc18', chapter: 'chk', section: '二重否定', relatedCardId: 'knc18',
+    question: R`句形「非レ―不レ…」の読み方として正しいものはどれか。`,
+    choices: [R`必ずしも―せず`, R`―に非ざれば…せず`, R`―せざれば…せず`, R`常には―せず`],
+    answerIndex: 1,
+    explanation: R`「非レ―不レ…」は「―に非ざれば…せず」と読み、「―でなければ…しない」という意味です。（二重否定）`
+  },
+  {
+    id: 'q_knc19', chapter: 'chk', section: '部分否定', relatedCardId: 'knc19',
+    question: R`句形「不レ必レ―」の読み方として正しいものはどれか。`,
+    choices: [R`常には―せず`, R`―に非ざれば…せず`, R`必ずしも―せず`, R`復た―せず`],
+    answerIndex: 2,
+    explanation: R`「不レ必レ―」は「必ずしも―せず」と読み、「必ずしも―するとは限らない・―する必要はない」という意味です。（部分否定）`
+  },
+  {
+    id: 'q_knc20', chapter: 'chk', section: '部分否定', relatedCardId: 'knc20',
+    question: R`句形「不レ常レ―」の読み方として正しいものはどれか。`,
+    choices: [R`復た―せず`, R`必ずしも―せず`, R`倶には―せず`, R`常には―せず`],
+    answerIndex: 3,
+    explanation: R`「不レ常レ―」は「常には―せず」と読み、「いつも―するわけではない」という意味です。（部分否定）`
+  },
+  {
+    id: 'q_knc21', chapter: 'chk', section: '部分否定', relatedCardId: 'knc21',
+    question: R`句形「不レ復レ―」の読み方として正しいものはどれか。`,
+    choices: [R`復た―せず`, R`倶には―せず`, R`常には―せず`, R`尽くは―せず`],
+    answerIndex: 0,
+    explanation: R`「不レ復レ―」は「復た―せず」と読み、「二度と―しない」という意味です。（部分否定）`
+  },
+  {
+    id: 'q_knc22', chapter: 'chk', section: '部分否定', relatedCardId: 'knc22',
+    question: R`句形「不レ倶レ―」の読み方として正しいものはどれか。`,
+    choices: [R`尽くは―せず`, R`倶には―せず`, R`復た―せず`, R`甚だしくは―せず`],
+    answerIndex: 1,
+    explanation: R`「不レ倶レ―」は「倶には―せず」と読み、「二人とも―することはない（一方だけ―する）」という意味です。（部分否定）`
+  },
+  {
+    id: 'q_knc23', chapter: 'chk', section: '部分否定', relatedCardId: 'knc23',
+    question: R`句形「不レ尽レ―」の読み方として正しいものはどれか。`,
+    choices: [R`甚だしくは―せず`, R`倶には―せず`, R`尽くは―せず`, R`重ねては―せず`],
+    answerIndex: 2,
+    explanation: R`「不レ尽レ―」は「尽くは―せず」と読み、「すべて―するわけではない」という意味です。（部分否定）`
+  },
+  {
+    id: 'q_knc24', chapter: 'chk', section: '部分否定', relatedCardId: 'knc24',
+    question: R`句形「不レ甚レ―」の読み方として正しいものはどれか。`,
+    choices: [R`重ねては―せず`, R`尽くは―せず`, R`―する勿かれ`, R`甚だしくは―せず`],
+    answerIndex: 3,
+    explanation: R`「不レ甚レ―」は「甚だしくは―せず」と読み、「それほど―ではない」という意味です。（部分否定）`
+  },
+  {
+    id: 'q_knc25', chapter: 'chk', section: '部分否定', relatedCardId: 'knc25',
+    question: R`句形「不レ重レ―」の読み方として正しいものはどれか。`,
+    choices: [R`重ねては―せず`, R`―する勿かれ`, R`甚だしくは―せず`, R`敢へて―せず`],
+    answerIndex: 0,
+    explanation: R`「不レ重レ―」は「重ねては―せず」と読み、「ふたたび―することはない」という意味です。（部分否定）`
+  },
+  {
+    id: 'q_knc26', chapter: 'chk', section: '否定（その他）', relatedCardId: 'knc26',
+    question: R`句形「勿レ―」の読み方として正しいものはどれか。`,
+    choices: [R`敢へて―せず`, R`―する勿かれ`, R`重ねては―せず`, R`敢へて―せざらんや`],
+    answerIndex: 1,
+    explanation: R`「勿レ―」は「―する勿かれ」と読み、「―してはいけない（禁止）」という意味です。（否定（その他））`
+  },
+  {
+    id: 'q_knc27', chapter: 'chk', section: '否定（その他）', relatedCardId: 'knc27',
+    question: R`句形「不レ敢レ―」の読み方として正しいものはどれか。`,
+    choices: [R`敢へて―せざらんや`, R`―する勿かれ`, R`敢へて―せず`, R`肯へて―せず`],
+    answerIndex: 2,
+    explanation: R`「不レ敢レ―」は「敢へて―せず」と読み、「わざわざ―したりしない・―する勇気がない」という意味です。（否定（その他））`
+  },
+  {
+    id: 'q_knc28', chapter: 'chk', section: '否定（その他）', relatedCardId: 'knc28',
+    question: R`句形「敢レ不レ―（乎）」の読み方として正しいものはどれか。`,
+    choices: [R`肯へて―せず`, R`敢へて―せず`, R`―するを肯ぜず`, R`敢へて―せざらんや`],
+    answerIndex: 3,
+    explanation: R`「敢レ不レ―（乎）」は「敢へて―せざらんや」と読み、「―しないことなどあろうか（反語）＝―しないわけにはいかない」という意味です。（否定（その他））`
+  },
+  {
+    id: 'q_knc29', chapter: 'chk', section: '否定（その他）', relatedCardId: 'knc29',
+    question: R`句形「不レ肯レ―」の読み方として正しいものはどれか。`,
+    choices: [R`肯へて―せず`, R`―するを肯ぜず`, R`敢へて―せざらんや`, R`―すべし`],
+    answerIndex: 0,
+    explanation: R`「不レ肯レ―」は「肯へて―せず」と読み、「進んで―する気にならない」という意味です。（否定（その他））`
+  },
+  {
+    id: 'q_knc30', chapter: 'chk', section: '否定（その他）', relatedCardId: 'knc30',
+    question: R`句形「不レ肯レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―すべし`, R`―するを肯ぜず`, R`肯へて―せず`, R`―すべからず`],
+    answerIndex: 1,
+    explanation: R`「不レ肯レ―」は「―するを肯ぜず」と読み、「―することに賛成しない」という意味です。（否定（その他））`
+  },
+  {
+    id: 'q_knc31', chapter: 'chk', section: '可能', relatedCardId: 'knc31',
+    question: R`句形「可レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―すべからず`, R`―するを肯ぜず`, R`―すべし`, R`能く―す`],
+    answerIndex: 2,
+    explanation: R`「可レ―」は「―すべし」と読み、「―できる・―した方がよい・―しなければならない」という意味です。（可能）`
+  },
+  {
+    id: 'q_knc32', chapter: 'chk', section: '可能', relatedCardId: 'knc32',
+    question: R`句形「不レ可レ―」の読み方として正しいものはどれか。`,
+    choices: [R`能く―す`, R`―すべし`, R`―する能はず`, R`―すべからず`],
+    answerIndex: 3,
+    explanation: R`「不レ可レ―」は「―すべからず」と読み、「―できない・―してはいけない」という意味です。（可能）`
+  },
+  {
+    id: 'q_knc33', chapter: 'chk', section: '可能', relatedCardId: 'knc33',
+    question: R`句形「能レ―」の読み方として正しいものはどれか。`,
+    choices: [R`能く―す`, R`―する能はず`, R`―すべからず`, R`―するを得（得たり）／得て―す`],
+    answerIndex: 0,
+    explanation: R`「能レ―」は「能く―す」と読み、「―できる」という意味です。（可能）`
+  },
+  {
+    id: 'q_knc34', chapter: 'chk', section: '可能', relatedCardId: 'knc34',
+    question: R`句形「不レ能レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―するを得（得たり）／得て―す`, R`―する能はず`, R`能く―す`, R`―するを得ず／得て―せず`],
+    answerIndex: 1,
+    explanation: R`「不レ能レ―」は「―する能はず」と読み、「―できない」という意味です。（可能）`
+  },
+  {
+    id: 'q_knc35', chapter: 'chk', section: '可能', relatedCardId: 'knc35',
+    question: R`句形「得レ―／得レ而レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―するを得ず／得て―せず`, R`―する能はず`, R`―するを得（得たり）／得て―す`, R`―するに足る`],
+    answerIndex: 2,
+    explanation: R`「得レ―／得レ而レ―」は「―するを得（得たり）／得て―す」と読み、「―できた」という意味です。（可能）`
+  },
+  {
+    id: 'q_knc36', chapter: 'chk', section: '可能', relatedCardId: 'knc36',
+    question: R`句形「不レ得レ―／不レ得レ而レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―するに足る`, R`―するを得（得たり）／得て―す`, R`―するに足らず`, R`―するを得ず／得て―せず`],
+    answerIndex: 3,
+    explanation: R`「不レ得レ―／不レ得レ而レ―」は「―するを得ず／得て―せず」と読み、「―できない」という意味です。（可能）`
+  },
+  {
+    id: 'q_knc37', chapter: 'chk', section: '可能', relatedCardId: 'knc37',
+    question: R`句形「足レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―するに足る`, R`―するに足らず`, R`―するを得ず／得て―せず`, R`―せらる`],
+    answerIndex: 0,
+    explanation: R`「足レ―」は「―するに足る」と読み、「―できる／―に十分だ」という意味です。（可能）`
+  },
+  {
+    id: 'q_knc38', chapter: 'chk', section: '可能', relatedCardId: 'knc38',
+    question: R`句形「不レ足レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―せらる`, R`―するに足らず`, R`―するに足る`, R`―の…する所と為る`],
+    answerIndex: 1,
+    explanation: R`「不レ足レ―」は「―するに足らず」と読み、「―できない／―するほどでもない」という意味です。（可能）`
+  },
+  {
+    id: 'q_knc39', chapter: 'chk', section: '受身', relatedCardId: 'knc39',
+    question: R`句形「見レ―／被レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―の…する所と為る`, R`―するに足らず`, R`―せらる`, R`―をして…せしむ`],
+    answerIndex: 2,
+    explanation: R`「見レ―／被レ―」は「―せらる」と読み、「―される」という意味です。（受身）`
+  },
+  {
+    id: 'q_knc40', chapter: 'chk', section: '受身', relatedCardId: 'knc40',
+    question: R`句形「為レ―所レ…」の読み方として正しいものはどれか。`,
+    choices: [R`―をして…せしむ`, R`―せらる`, R`―に命じて…せしむ`, R`―の…する所と為る`],
+    answerIndex: 3,
+    explanation: R`「為レ―所レ…」は「―の…する所と為る」と読み、「―に…される」という意味です。（受身）`
+  },
+  {
+    id: 'q_knc41', chapter: 'chk', section: '使役', relatedCardId: 'knc41',
+    question: R`句形「使レ―…／令レ―…」の読み方として正しいものはどれか。`,
+    choices: [R`―をして…せしむ`, R`―に命じて…せしむ`, R`―の…する所と為る`, R`―を遣はして…せしむ`],
+    answerIndex: 0,
+    explanation: R`「使レ―…／令レ―…」は「―をして…せしむ」と読み、「―に…させる」という意味です。（使役）`
+  },
+  {
+    id: 'q_knc42', chapter: 'chk', section: '使役', relatedCardId: 'knc42',
+    question: R`句形「命レ―…」の読み方として正しいものはどれか。`,
+    choices: [R`―を遣はして…せしむ`, R`―に命じて…せしむ`, R`―をして…せしむ`, R`何ぞ―する（や）`],
+    answerIndex: 1,
+    explanation: R`「命レ―…」は「―に命じて…せしむ」と読み、「―に命令して…させる」という意味です。（使役）`
+  },
+  {
+    id: 'q_knc43', chapter: 'chk', section: '使役', relatedCardId: 'knc43',
+    question: R`句形「遣レ―…」の読み方として正しいものはどれか。`,
+    choices: [R`何ぞ―する（や）`, R`―に命じて…せしむ`, R`―を遣はして…せしむ`, R`何ぞ―せん（や）`],
+    answerIndex: 2,
+    explanation: R`「遣レ―…」は「―を遣はして…せしむ」と読み、「―を派遣して…させる」という意味です。（使役）`
+  },
+  {
+    id: 'q_knc44', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc44',
+    question: R`句形「何レ―（乎）」の読み方として正しいものはどれか。`,
+    choices: [R`何ぞ―せん（や）`, R`―を遣はして…せしむ`, R`何ぞ―せざる`, R`何ぞ―する（や）`],
+    answerIndex: 3,
+    explanation: R`「何レ―（乎）」は「何ぞ―する（や）」と読み、「なぜ―するのか（疑問）」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc45', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc45',
+    question: R`句形「何レ―（乎）」の読み方として正しいものはどれか。`,
+    choices: [R`何ぞ―せん（や）`, R`何ぞ―せざる`, R`何ぞ―する（や）`, R`安くにか―する（や）`],
+    answerIndex: 0,
+    explanation: R`「何レ―（乎）」は「何ぞ―せん（や）」と読み、「どうして―しようか（反語）＝―しない」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc46', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc46',
+    question: R`句形「何レ不レ―」の読み方として正しいものはどれか。`,
+    choices: [R`安くにか―する（や）`, R`何ぞ―せざる`, R`何ぞ―せん（や）`, R`安くんぞ―せん（や）`],
+    answerIndex: 1,
+    explanation: R`「何レ不レ―」は「何ぞ―せざる」と読み、「なぜ―しないのか・―すればよいのに」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc47', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc47',
+    question: R`句形「安レ―（乎）」の読み方として正しいものはどれか。`,
+    choices: [R`安くんぞ―せん（や）`, R`何ぞ―せざる`, R`安くにか―する（や）`, R`盍に―するか`],
+    answerIndex: 2,
+    explanation: R`「安レ―（乎）」は「安くにか―する（や）」と読み、「どこで―するのか（疑問）」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc48', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc48',
+    question: R`句形「安レ―（乎）」の読み方として正しいものはどれか。`,
+    choices: [R`盍に―するか`, R`安くにか―する（や）`, R`盍に―せんや`, R`安くんぞ―せん（や）`],
+    answerIndex: 3,
+    explanation: R`「安レ―（乎）」は「安くんぞ―せん（や）」と読み、「どうして―しようか（反語）＝―しない」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc49', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc49',
+    question: R`句形「盍レ―（乎）」の読み方として正しいものはどれか。`,
+    choices: [R`盍に―するか`, R`盍に―せんや`, R`安くんぞ―せん（や）`, R`孰れか―（や）`],
+    answerIndex: 0,
+    explanation: R`「盍レ―（乎）」は「盍に―するか」と読み、「―ではなかろうか（推量）」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc50', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc50',
+    question: R`句形「盍レ―（乎）」の読み方として正しいものはどれか。`,
+    choices: [R`孰れか―（や）`, R`盍に―せんや`, R`盍に―するか`, R`孰か―（や）`],
+    answerIndex: 1,
+    explanation: R`「盍レ―（乎）」は「盍に―せんや」と読み、「どうして―しようか（反語）＝―しない」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc51', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc51',
+    question: R`句形「孰レ―（乎）」の読み方として正しいものはどれか。`,
+    choices: [R`孰か―（や）`, R`盍に―せんや`, R`孰れか―（や）`, R`誰か―（や）`],
+    answerIndex: 2,
+    explanation: R`「孰レ―（乎）」は「孰れか―（や）」と読み、「どちらが―（疑問・反語）」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc52', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc52',
+    question: R`句形「孰レ―（乎）」の読み方として正しいものはどれか。`,
+    choices: [R`誰か―（や）`, R`孰れか―（や）`, R`其れ―せんや`, R`孰か―（や）`],
+    answerIndex: 3,
+    explanation: R`「孰レ―（乎）」は「孰か―（や）」と読み、「誰が―（疑問・反語）」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc53', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc53',
+    question: R`句形「誰レ―（乎）」の読み方として正しいものはどれか。`,
+    choices: [R`誰か―（や）`, R`其れ―せんや`, R`孰か―（や）`, R`何ぞや`],
+    answerIndex: 0,
+    explanation: R`「誰レ―（乎）」は「誰か―（や）」と読み、「誰が―（疑問・反語）」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc54', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc54',
+    question: R`句形「其レ―乎」の読み方として正しいものはどれか。`,
+    choices: [R`何ぞや`, R`其れ―せんや`, R`誰か―（や）`, R`幾何ぞ`],
+    answerIndex: 1,
+    explanation: R`「其レ―乎」は「其れ―せんや」と読み、「どうして―しようか（反語）＝―しない」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc55', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc55',
+    question: R`句形「何レ也」の読み方として正しいものはどれか。`,
+    choices: [R`幾何ぞ`, R`其れ―せんや`, R`何ぞや`, R`如何せん・何若せん・何奈せん`],
+    answerIndex: 2,
+    explanation: R`「何レ也」は「何ぞや」と読み、「どうしてか」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc56', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc56',
+    question: R`句形「幾何」の読み方として正しいものはどれか。`,
+    choices: [R`如何せん・何若せん・何奈せん`, R`何ぞや`, R`如何せん・若何せん・奈何せん`, R`幾何ぞ`],
+    answerIndex: 3,
+    explanation: R`「幾何」は「幾何ぞ」と読み、「どれくらいか（疑問）・たかが知れている（反語）」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc57', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc57',
+    question: R`句形「如何・何若・何奈」の読み方として正しいものはどれか。`,
+    choices: [R`如何せん・何若せん・何奈せん`, R`如何せん・若何せん・奈何せん`, R`幾何ぞ`, R`如何ぞ・若何ぞ・奈何ぞ`],
+    answerIndex: 0,
+    explanation: R`「如何・何若・何奈」は「如何せん・何若せん・何奈せん」と読み、「どうしようか（疑問）・どうしようもない（反語）」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc58', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc58',
+    question: R`句形「如何・若何・奈何」の読み方として正しいものはどれか。`,
+    choices: [R`如何ぞ・若何ぞ・奈何ぞ`, R`如何せん・若何せん・奈何せん`, R`如何せん・何若せん・何奈せん`, R`亦た―ならずや`],
+    answerIndex: 1,
+    explanation: R`「如何・若何・奈何」は「如何せん・若何せん・奈何せん」と読み、「どうして―しようか（反語）＝しない」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc59', chapter: 'chk', section: '疑問・反語', relatedCardId: 'knc59',
+    question: R`句形「如何・若何・奈何」の読み方として正しいものはどれか。`,
+    choices: [R`亦た―ならずや`, R`如何せん・若何せん・奈何せん`, R`如何ぞ・若何ぞ・奈何ぞ`, R`豈に―ならずや`],
+    answerIndex: 2,
+    explanation: R`「如何・若何・奈何」は「如何ぞ・若何ぞ・奈何ぞ」と読み、「どうして―しようか（反語）＝しない」という意味です。（疑問・反語）`
+  },
+  {
+    id: 'q_knc60', chapter: 'chk', section: '反語（詠嘆）', relatedCardId: 'knc60',
+    question: R`句形「不レ亦レ―乎」の読み方として正しいものはどれか。`,
+    choices: [R`豈に―ならずや`, R`如何ぞ・若何ぞ・奈何ぞ`, R`豈に―せざらんや`, R`亦た―ならずや`],
+    answerIndex: 3,
+    explanation: R`「不レ亦レ―乎」は「亦た―ならずや」と読み、「なんと―ではないか」という意味です。（反語（詠嘆））`
+  },
+  {
+    id: 'q_knc61', chapter: 'chk', section: '反語（詠嘆）', relatedCardId: 'knc61',
+    question: R`句形「豈レ不レ―乎」の読み方として正しいものはどれか。`,
+    choices: [R`豈に―ならずや`, R`豈に―せざらんや`, R`亦た―ならずや`, R`豈に―に非ずや`],
+    answerIndex: 0,
+    explanation: R`「豈レ不レ―乎」は「豈に―ならずや」と読み、「なんと―ではないか」という意味です。（反語（詠嘆））`
+  },
+  {
+    id: 'q_knc62', chapter: 'chk', section: '反語（詠嘆）', relatedCardId: 'knc62',
+    question: R`句形「豈レ不レ―乎（参考）」の読み方として正しいものはどれか。`,
+    choices: [R`豈に―に非ずや`, R`豈に―せざらんや`, R`豈に―ならずや`, R`―ずや`],
+    answerIndex: 1,
+    explanation: R`「豈レ不レ―乎（参考）」は「豈に―せざらんや」と読み、「どうして―しないことがあろうか＝する」という意味です。（反語（詠嘆））`
+  },
+  {
+    id: 'q_knc63', chapter: 'chk', section: '反語（詠嘆）', relatedCardId: 'knc63',
+    question: R`句形「豈レ非レ―乎」の読み方として正しいものはどれか。`,
+    choices: [R`―ずや`, R`豈に―せざらんや`, R`豈に―に非ずや`, R`―は（こと）…のごとし`],
+    answerIndex: 2,
+    explanation: R`「豈レ非レ―乎」は「豈に―に非ずや」と読み、「なんと―ではないか」という意味です。（反語（詠嘆））`
+  },
+  {
+    id: 'q_knc64', chapter: 'chk', section: '反語（詠嘆）', relatedCardId: 'knc64',
+    question: R`句形「不レ―乎」の読み方として正しいものはどれか。`,
+    choices: [R`―は（こと）…のごとし`, R`豈に―に非ずや`, R`―に如かず／―に若かず`, R`―ずや`],
+    answerIndex: 3,
+    explanation: R`「不レ―乎」は「―ずや」と読み、「―ではないか」という意味です。（反語（詠嘆））`
+  },
+  {
+    id: 'q_knc65', chapter: 'chk', section: '比況・比較', relatedCardId: 'knc65',
+    question: R`句形「―如レ…／―若レ…」の読み方として正しいものはどれか。`,
+    choices: [R`―は（こと）…のごとし`, R`―に如かず／―に若かず`, R`―ずや`, R`―に如くは無し／―に若くは無し`],
+    answerIndex: 0,
+    explanation: R`「―如レ…／―若レ…」は「―は（こと）…のごとし」と読み、「―はまるで…のようだ・―は…と同じだ」という意味です。（比況・比較）`
+  },
+  {
+    id: 'q_knc66', chapter: 'chk', section: '比況・比較', relatedCardId: 'knc66',
+    question: R`句形「不レ如レ―／不レ若レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―に如くは無し／―に若くは無し`, R`―に如かず／―に若かず`, R`―は（こと）…のごとし`, R`寧ろ―せん`],
+    answerIndex: 1,
+    explanation: R`「不レ如レ―／不レ若レ―」は「―に如かず／―に若かず」と読み、「―に及ばない・―した方がよい」という意味です。（比況・比較）`
+  },
+  {
+    id: 'q_knc67', chapter: 'chk', section: '比況・比較', relatedCardId: 'knc67',
+    question: R`句形「無レ如レ―／無レ若レ―」の読み方として正しいものはどれか。`,
+    choices: [R`寧ろ―せん`, R`―に如かず／―に若かず`, R`―に如くは無し／―に若くは無し`, R`寧ろ―するも…する勿かれ`],
+    answerIndex: 2,
+    explanation: R`「無レ如レ―／無レ若レ―」は「―に如くは無し／―に若くは無し」と読み、「―に及ぶものはない・―がいちばんだ」という意味です。（比況・比較）`
+  },
+  {
+    id: 'q_knc68', chapter: 'chk', section: '比況・比較', relatedCardId: 'knc68',
+    question: R`句形「寧レ―」の読み方として正しいものはどれか。`,
+    choices: [R`寧ろ―するも…する勿かれ`, R`―に如くは無し／―に若くは無し`, R`唯だ―（のみ）`, R`寧ろ―せん`],
+    answerIndex: 3,
+    explanation: R`「寧レ―」は「寧ろ―せん」と読み、「いっそ―の方がよい」という意味です。（比況・比較）`
+  },
+  {
+    id: 'q_knc69', chapter: 'chk', section: '比況・比較', relatedCardId: 'knc69',
+    question: R`句形「寧レ―勿レ…」の読み方として正しいものはどれか。`,
+    choices: [R`寧ろ―するも…する勿かれ`, R`唯だ―（のみ）`, R`寧ろ―せん`, R`独り―（のみ）`],
+    answerIndex: 0,
+    explanation: R`「寧レ―勿レ…」は「寧ろ―するも…する勿かれ」と読み、「…するくらいなら―した方がよい」という意味です。（比況・比較）`
+  },
+  {
+    id: 'q_knc70', chapter: 'chk', section: '限定・累加', relatedCardId: 'knc70',
+    question: R`句形「唯レ―（耳）」の読み方として正しいものはどれか。`,
+    choices: [R`独り―（のみ）`, R`唯だ―（のみ）`, R`寧ろ―するも…する勿かれ`, R`唯だに―のみならず`],
+    answerIndex: 1,
+    explanation: R`「唯レ―（耳）」は「唯だ―（のみ）」と読み、「ただ―だけだ（限定）」という意味です。（限定・累加）`
+  },
+  {
+    id: 'q_knc71', chapter: 'chk', section: '限定・累加', relatedCardId: 'knc71',
+    question: R`句形「独レ―（耳）」の読み方として正しいものはどれか。`,
+    choices: [R`唯だに―のみならず`, R`唯だ―（のみ）`, R`独り―（のみ）`, R`唯だに―のみにあらず`],
+    answerIndex: 2,
+    explanation: R`「独レ―（耳）」は「独り―（のみ）」と読み、「ただ―だけだ（限定）」という意味です。（限定・累加）`
+  },
+  {
+    id: 'q_knc72', chapter: 'chk', section: '限定・累加', relatedCardId: 'knc72',
+    question: R`句形「不レ唯レ―」の読み方として正しいものはどれか。`,
+    choices: [R`唯だに―のみにあらず`, R`独り―（のみ）`, R`独り―のみならず`, R`唯だに―のみならず`],
+    answerIndex: 3,
+    explanation: R`「不レ唯レ―」は「唯だに―のみならず」と読み、「―だけではない・―どころではない」という意味です。（限定・累加）`
+  },
+  {
+    id: 'q_knc73', chapter: 'chk', section: '限定・累加', relatedCardId: 'knc73',
+    question: R`句形「非レ唯レ―」の読み方として正しいものはどれか。`,
+    choices: [R`唯だに―のみにあらず`, R`独り―のみならず`, R`唯だに―のみならず`, R`独り―のみにあらず`],
+    answerIndex: 0,
+    explanation: R`「非レ唯レ―」は「唯だに―のみにあらず」と読み、「―だけではない・―どころではない」という意味です。（限定・累加）`
+  },
+  {
+    id: 'q_knc74', chapter: 'chk', section: '限定・累加', relatedCardId: 'knc74',
+    question: R`句形「非レ独レ―」の読み方として正しいものはどれか。`,
+    choices: [R`独り―のみにあらず`, R`独り―のみならず`, R`唯だに―のみにあらず`, R`豈に唯だに―のみならんや`],
+    answerIndex: 1,
+    explanation: R`「非レ独レ―」は「独り―のみならず」と読み、「―だけではない・―どころではない」という意味です。（限定・累加）`
+  },
+  {
+    id: 'q_knc75', chapter: 'chk', section: '限定・累加', relatedCardId: 'knc75',
+    question: R`句形「非レ独レ―」の読み方として正しいものはどれか。`,
+    choices: [R`豈に唯だに―のみならんや`, R`独り―のみならず`, R`独り―のみにあらず`, R`豈に（何ぞ）独り―のみならんや`],
+    answerIndex: 2,
+    explanation: R`「非レ独レ―」は「独り―のみにあらず」と読み、「―だけではない・―どころではない」という意味です。（限定・累加）`
+  },
+  {
+    id: 'q_knc76', chapter: 'chk', section: '限定・累加', relatedCardId: 'knc76',
+    question: R`句形「豈レ唯レ―」の読み方として正しいものはどれか。`,
+    choices: [R`豈に（何ぞ）独り―のみならんや`, R`独り―のみにあらず`, R`Aすら猶ほ（且つ）B、況やCをや`, R`豈に唯だに―のみならんや`],
+    answerIndex: 3,
+    explanation: R`「豈レ唯レ―」は「豈に唯だに―のみならんや」と読み、「どうして―だけということがあろうか（反語）＝―だけではない」という意味です。（限定・累加）`
+  },
+  {
+    id: 'q_knc77', chapter: 'chk', section: '限定・累加', relatedCardId: 'knc77',
+    question: R`句形「豈レ独レ―／何レ独レ―」の読み方として正しいものはどれか。`,
+    choices: [R`豈に（何ぞ）独り―のみならんや`, R`Aすら猶ほ（且つ）B、況やCをや`, R`豈に唯だに―のみならんや`, R`―の…する所（の者・体言）`],
+    answerIndex: 0,
+    explanation: R`「豈レ独レ―／何レ独レ―」は「豈に（何ぞ）独り―のみならんや」と読み、「どうして―だけということがあろうか（反語）＝―だけではない」という意味です。（限定・累加）`
+  },
+  {
+    id: 'q_knc78', chapter: 'chk', section: '抑揚', relatedCardId: 'knc78',
+    question: R`句形「A猶（且）B、況C（乎）」の読み方として正しいものはどれか。`,
+    choices: [R`―の…する所（の者・体言）`, R`Aすら猶ほ（且つ）B、況やCをや`, R`豈に（何ぞ）独り―のみならんや`, R`体言の―`],
+    answerIndex: 1,
+    explanation: R`「A猶（且）B、況C（乎）」は「Aすら猶ほ（且つ）B、況やCをや」と読み、「AでさえBだ、ましてCならなおさらBだ」という意味です。（抑揚）`
+  },
+  {
+    id: 'q_knc79', chapter: 'chk', section: '抑揚', relatedCardId: 'knc79',
+    question: R`句形「―（之）所レ…（者体言）」の読み方として正しいものはどれか。`,
+    choices: [R`体言の―`, R`Aすら猶ほ（且つ）B、況やCをや`, R`―の…する所（の者・体言）`, R`之を（に・と）用言す`],
+    answerIndex: 2,
+    explanation: R`「―（之）所レ…（者体言）」は「―の…する所（の者・体言）」と読み、「―が…すること（もの・ひと・体言）」という意味です。（抑揚）`
+  },
+  {
+    id: 'q_knc80', chapter: 'chk', section: 'その他', relatedCardId: 'knc80',
+    question: R`句形「体言之―」の読み方として正しいものはどれか。`,
+    choices: [R`之を（に・と）用言す`, R`―の…する所（の者・体言）`, R`―を以て用言す`, R`体言の―`],
+    answerIndex: 3,
+    explanation: R`「体言之―」は「体言の―」と読み、「体言の―」という意味です。（その他）`
+  },
+  {
+    id: 'q_knc81', chapter: 'chk', section: 'その他', relatedCardId: 'knc81',
+    question: R`句形「用言レ之―」の読み方として正しいものはどれか。`,
+    choices: [R`之を（に・と）用言す`, R`―を以て用言す`, R`体言の―`, R`用言するに―を以てす`],
+    answerIndex: 0,
+    explanation: R`「用言レ之―」は「之を（に・と）用言す」と読み、「これ（彼・彼女）を（に・と）用言する」という意味です。（その他）`
+  },
+  {
+    id: 'q_knc82', chapter: 'chk', section: 'その他', relatedCardId: 'knc82',
+    question: R`句形「以レ―用言」の読み方として正しいものはどれか。`,
+    choices: [R`用言するに―を以てす`, R`―を以て用言す`, R`之を（に・と）用言す`, R`用言して以て用言す`],
+    answerIndex: 1,
+    explanation: R`「以レ―用言」は「―を以て用言す」と読み、「―を用言する（目的語の強調）」という意味です。（その他）`
+  },
+  {
+    id: 'q_knc83', chapter: 'chk', section: 'その他', relatedCardId: 'knc83',
+    question: R`句形「用言以レ―」の読み方として正しいものはどれか。`,
+    choices: [R`用言して以て用言す`, R`―を以て用言す`, R`用言するに―を以てす`, R`―を以て…と為す`],
+    answerIndex: 2,
+    explanation: R`「用言以レ―」は「用言するに―を以てす」と読み、「―によって用言する（方法・手段）／―のせいで用言する（原因・理由）」という意味です。（その他）`
+  },
+  {
+    id: 'q_knc84', chapter: 'chk', section: 'その他', relatedCardId: 'knc84',
+    question: R`句形「用言以用言」の読み方として正しいものはどれか。`,
+    choices: [R`―を以て…と為す`, R`用言するに―を以てす`, R`以為へらく―と為す`, R`用言して以て用言す`],
+    answerIndex: 3,
+    explanation: R`「用言以用言」は「用言して以て用言す」と読み、「用言して用言する（以ての訳し方は83と同じ）」という意味です。（その他）`
+  },
+  {
+    id: 'q_knc85', chapter: 'chk', section: 'その他', relatedCardId: 'knc85',
+    question: R`句形「以レ―為レ…」の読み方として正しいものはどれか。`,
+    choices: [R`―を以て…と為す`, R`以為へらく―と為す`, R`用言して以て用言す`, R`―と与に…す`],
+    answerIndex: 0,
+    explanation: R`「以レ―為レ…」は「―を以て…と為す」と読み、「―を…にする・―を…と見なす」という意味です。（その他）`
+  },
+  {
+    id: 'q_knc86', chapter: 'chk', section: 'その他', relatedCardId: 'knc86',
+    question: R`句形「以為レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―と与に…す`, R`以為へらく―と為す`, R`―を以て…と為す`, R`―と…と`],
+    answerIndex: 1,
+    explanation: R`「以為レ―」は「以為へらく―と為す」と読み、「―と思う」という意味です。（その他）`
+  },
+  {
+    id: 'q_knc87', chapter: 'chk', section: 'その他', relatedCardId: 'knc87',
+    question: R`句形「与レ―…」の読み方として正しいものはどれか。`,
+    choices: [R`―と…と`, R`以為へらく―と為す`, R`―と与に…す`, R`―せんと欲す`],
+    answerIndex: 2,
+    explanation: R`「与レ―…」は「―と与に…す」と読み、「―と…する（withの「と」）」という意味です。（その他）`
+  },
+  {
+    id: 'q_knc88', chapter: 'chk', section: 'その他', relatedCardId: 'knc88',
+    question: R`句形「―与レ…」の読み方として正しいものはどれか。`,
+    choices: [R`―せんと欲す`, R`―と与に…す`, R`―（かくのごとく）此のごとし`, R`―と…と`],
+    answerIndex: 3,
+    explanation: R`「―与レ…」は「―と…と」と読み、「―と…と（andの「と」）」という意味です。（その他）`
+  },
+  {
+    id: 'q_knc89', chapter: 'chk', section: 'その他', relatedCardId: 'knc89',
+    question: R`句形「欲レ―」の読み方として正しいものはどれか。`,
+    choices: [R`―せんと欲す`, R`―（かくのごとく）此のごとし`, R`―と…と`, R`―と与に…す`],
+    answerIndex: 0,
+    explanation: R`「欲レ―」は「―せんと欲す」と読み、「―しようとする・―したいと思う」という意味です。（その他）`
+  },
+  {
+    id: 'q_knc90', chapter: 'chk', section: 'その他', relatedCardId: 'knc90',
+    question: R`句形「―如此（若此）」の読み方として正しいものはどれか。`,
+    choices: [R`―せんと欲す`, R`―（かくのごとく）此のごとし`, R`―と…と`, R`用言するに―を以てす`],
+    answerIndex: 1,
+    explanation: R`「―如此（若此）」は「―（かくのごとく）此のごとし」と読み、「このように―・―ほどのようだ」という意味です。（その他）`
   }
 ];
 
