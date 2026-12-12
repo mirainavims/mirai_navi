@@ -456,7 +456,7 @@
   </div>
 
   <!-- アカウント・データ管理モーダル -->
-  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+  <div id="account-modal" class="hidden fixed inset-0 z-[110] bg-slate-900/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold text-slate-900">アカウント（ゲスト / Google）</h3>
@@ -9340,7 +9340,17 @@ async function loadInfoData() {
 
 
     // === アカウント認証・JSONバックアップ ===
+    // システムメンテナンス中は管理者以外利用不可
+    const MAINTENANCE_MODE = true;
+    function applyMaintenanceGate() {
+      const ov = document.getElementById('maintenance-overlay');
+      if (!ov) return;
+      const allowed = !MAINTENANCE_MODE || (typeof googleUser !== 'undefined' && !!googleUser && googleUser.email === PROGRESS_OWNER_EMAIL);
+      ov.classList.toggle('hidden', allowed);
+    }
+
     function syncUserUI() {
+      applyMaintenanceGate();
       const label = document.getElementById('header-user-label');
       const isLoggedIn = Boolean(googleUser);
       label.textContent = googleUser ? (googleUser.email ? googleUser.email.split('@')[0] : 'Googleユーザー') : 'ゲスト';
@@ -9402,6 +9412,7 @@ async function loadInfoData() {
     async function loadGoogleProfile(user) {
       if (!user || !sbClient) return;
       googleUser = { id: user.id, email: user.email || '' };
+      applyMaintenanceGate();
       if (typeof loadInfoData === 'function') loadInfoData();
       if (typeof loadOwnerPack === 'function') loadOwnerPack();
       if (cloudLoadedFor === user.id) return; // 読み込み済みなら再読み込みで巻き戻さない
@@ -9549,6 +9560,16 @@ async function loadInfoData() {
       <p id="popup-notice-body" class="mt-2 text-sm text-slate-600 leading-relaxed text-left"></p>
       <button type="button" onclick="popupNoticeGoAccount()" class="mt-5 w-full py-2.5 rounded-2xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">Googleでログインする</button>
       <button type="button" onclick="closePopupNotice()" class="mt-2 w-full py-2.5 rounded-2xl bg-slate-100 text-slate-600 text-sm font-semibold hover:bg-slate-200 transition">閉じる</button>
+    </div>
+  </div>
+
+  <!-- システムメンテナンス（管理者以外は利用不可） -->
+  <div id="maintenance-overlay" class="hidden fixed inset-0 z-[100] bg-slate-100 flex items-center justify-center p-5">
+    <div class="bg-white rounded-3xl shadow-xl max-w-sm w-full p-6 text-center">
+      <img src="icon-512.png" alt="" class="w-20 h-20 rounded-[22px] shadow-md mx-auto">
+      <h3 class="mt-4 text-lg font-bold text-slate-900 leading-snug">システムメンテナンス中です</h3>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">現在メンテナンスを行っています。しばらくお待ちください。</p>
+      <button type="button" onclick="document.getElementById('account-modal').classList.remove('hidden')" class="mt-5 w-full py-2.5 rounded-2xl bg-slate-100 text-slate-600 text-sm font-semibold hover:bg-slate-200 transition">管理者ログイン</button>
     </div>
   </div>
 
