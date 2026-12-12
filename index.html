@@ -8419,7 +8419,12 @@ async function loadInfoData() {
           parts.push(`${SUBJECT_NAMES[sub] || sub} 習得${mastered}/${total}${quizPart}`);
         }
       });
-      return `【進捗 ${now.getMonth() + 1}/${now.getDate()}】` + parts.join('／');
+      let text = `【進捗 ${now.getMonth() + 1}/${now.getDate()}】` + parts.join('／');
+      const kobunReview = SUBJECT_DECKS.kobun[0].filter(c => progress[c.id] === 'review');
+      if (kobunReview.length > 0) {
+        text += `\n古文要復習（${kobunReview.length}語）：` + kobunReview.map(c => c.title).join('、');
+      }
+      return text;
     }
 
     async function copyProgressSummary() {
