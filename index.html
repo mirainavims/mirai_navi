@@ -7786,7 +7786,7 @@ async function loadInfoData() {
       renderChapterBar();
     }
     function isInfoOwner() {
-      return typeof googleUser !== 'undefined' && !!googleUser && googleUser.email === PROGRESS_OWNER_EMAIL;
+      return typeof googleUser !== 'undefined' && !!googleUser && isOwnerEmail(googleUser.email);
     }
     function isGoogleLoggedIn() {
       return typeof googleUser !== 'undefined' && !!googleUser;
@@ -8393,7 +8393,21 @@ async function loadInfoData() {
     }
 
     // === 4. 進捗管理描画 ===
-    const PROGRESS_OWNER_EMAIL = 'masato.hiroshima08@gmail.com';
+    const PROGRESS_OWNER_HASH = 'b61f3a94307ba7d43a95daeb00f78cb5';
+    function ownerHash(str, seed) {
+      let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+    }
+    function isOwnerEmail(email) {
+      return !!email && ownerHash(email, 0) + ownerHash(email, 1) === PROGRESS_OWNER_HASH;
+    }
     const SUBJECT_NAMES = { math: '数学II・B', math1a: '数学I・A', kobun: '古文単語', geo: '地理', eng: '英語文法', civ: '公共・政経', kanbun: '漢文', info: '情報I', chem: '化学基礎', phys: '物理基礎' };
 
     function buildProgressSummary() {
@@ -8445,7 +8459,7 @@ async function loadInfoData() {
     function renderProgressView() {
       const copyBtn = document.getElementById('btn-copy-progress');
       if (copyBtn) {
-        const isOwner = typeof googleUser !== 'undefined' && googleUser && googleUser.email === PROGRESS_OWNER_EMAIL;
+        const isOwner = typeof googleUser !== 'undefined' && googleUser && isOwnerEmail(googleUser.email);
         copyBtn.classList.toggle('hidden', !isOwner);
       }
       const barsEl = document.getElementById('progress-bars');
@@ -9350,7 +9364,7 @@ async function loadInfoData() {
     function applyMaintenanceGate() {
       const ov = document.getElementById('maintenance-overlay');
       if (!ov) return;
-      const allowed = !MAINTENANCE_MODE || (typeof googleUser !== 'undefined' && !!googleUser && googleUser.email === PROGRESS_OWNER_EMAIL);
+      const allowed = !MAINTENANCE_MODE || (typeof googleUser !== 'undefined' && !!googleUser && isOwnerEmail(googleUser.email));
       ov.classList.toggle('hidden', allowed);
     }
 
