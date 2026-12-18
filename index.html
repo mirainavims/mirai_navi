@@ -9360,7 +9360,7 @@ async function loadInfoData() {
 
     // === アカウント認証・JSONバックアップ ===
     // システムメンテナンス中は管理者以外利用不可
-    const MAINTENANCE_MODE = true;
+    const MAINTENANCE_MODE = false;
     function applyMaintenanceGate() {
       const ov = document.getElementById('maintenance-overlay');
       if (!ov) return;
