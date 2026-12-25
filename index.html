@@ -8048,6 +8048,10 @@ async function loadInfoData() {
         <button type="button" onclick="recordGeoWatch()" class="px-6 py-2.5 rounded-full bg-sky-500 font-bold">記録</button>
         <button type="button" onclick="resetGeoWatch()" class="px-6 py-2.5 rounded-full bg-slate-800 font-bold">リセット</button>
       </div>
+      <div class="flex justify-center gap-3 mt-3">
+        <button type="button" id="geo-loop-toggle" onclick="toggleGeoLoop()" class="px-6 py-2.5 rounded-full bg-violet-600 font-bold">2分で自動リピート開始</button>
+      </div>
+      <div id="geo-loop-info" class="text-center text-slate-300 mt-2"></div>
       <div id="geo-records" class="mt-4 space-y-1.5 text-slate-200"></div>
     </div>
 <div class="pb-10"></div>
@@ -8134,6 +8138,21 @@ function recordGeoWatch(){
   const sec=geoElapsed+(geoStart?(Date.now()-geoStart)/1000:0);
   geoRecords.unshift(geoField+"　"+fmtTimer(sec));
   document.getElementById("geo-records").innerHTML=geoRecords.map(r=>`<div class="rounded-xl bg-slate-800 px-4 py-2 font-bold">${r}</div>`).join("");
+}
+
+let geoLoopOn=false,geoLoopCount=0,geoLoopStart=null,geoLoopInt=null;
+function renderGeoLoop(){
+  if(!geoLoopOn)return;
+  const sec=(Date.now()-geoLoopStart)/1000;
+  if(sec>=120){geoLoopCount++;geoLoopStart=Date.now();try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}}
+  const remain=120-((Date.now()-geoLoopStart)/1000);
+  document.getElementById("geo-clock").textContent=fmtTimer(remain);
+  document.getElementById("geo-loop-info").textContent=geoField+"　"+(geoLoopCount+1)+"問目（2分で自動で次へ）";
+}
+function toggleGeoLoop(){
+  const b=document.getElementById("geo-loop-toggle");
+  if(geoLoopOn){geoLoopOn=false;clearInterval(geoLoopInt);b.textContent="2分で自動リピート開始";document.getElementById("geo-loop-info").textContent="終了："+geoLoopCount+"問分まわしました";renderGeoWatch();}
+  else{geoLoopOn=true;geoLoopCount=0;geoLoopStart=Date.now();geoLoopInt=setInterval(renderGeoLoop,200);b.textContent="自動リピート停止";renderGeoLoop();}
 }
 function resetGeoWatch(){geoStart=null;geoElapsed=0;clearInterval(geoInt);const b=document.getElementById("geo-toggle");if(b)b.textContent="開始";renderGeoWatch();}
 function resetExamTimer(){timerStart=null;timerElapsed=0;clearInterval(timerInt);document.getElementById("timer-toggle").textContent="開始";renderExamTimer();}
