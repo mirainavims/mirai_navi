@@ -8038,7 +8038,19 @@ async function loadInfoData() {
       <button type="button" id="timer-toggle" onclick="toggleExamTimer()" class="px-8 py-3 rounded-full bg-sky-500 font-bold text-lg">開始</button>
       <button type="button" onclick="resetExamTimer()" class="px-8 py-3 rounded-full bg-slate-800 font-bold text-lg">リセット</button>
     </div>
-    <div id="timer-list" class="space-y-2 pb-10"></div>
+    <div id="timer-list" class="space-y-2"></div>
+    <div class="mt-8 rounded-3xl bg-slate-900 border border-slate-700 p-5">
+      <h3 class="text-lg font-bold">地理 分野別ストップウォッチ</h3>
+      <div id="geo-fields" class="flex flex-wrap gap-2 mt-3"></div>
+      <div id="geo-clock" class="text-center font-bold my-4" style="font-size:clamp(56px,14vw,110px);line-height:1">0:00</div>
+      <div class="flex justify-center gap-3">
+        <button type="button" id="geo-toggle" onclick="toggleGeoWatch()" class="px-6 py-2.5 rounded-full bg-emerald-500 font-bold">開始</button>
+        <button type="button" onclick="recordGeoWatch()" class="px-6 py-2.5 rounded-full bg-sky-500 font-bold">記録</button>
+        <button type="button" onclick="resetGeoWatch()" class="px-6 py-2.5 rounded-full bg-slate-800 font-bold">リセット</button>
+      </div>
+      <div id="geo-records" class="mt-4 space-y-1.5 text-slate-200"></div>
+    </div>
+<div class="pb-10"></div>
   </div>
 </div>
 <script>
@@ -8082,7 +8094,7 @@ function renderExamTimer(){
   }).join("");
 }
 function setTimerSubject(k){timerSubject=k;resetExamTimer();renderTimerSubjects();}
-function openExamTimer(){document.getElementById("exam-timer").classList.remove("hidden");renderTimerSubjects();renderTimerModes();renderExamTimer();}
+function openExamTimer(){document.getElementById("exam-timer").classList.remove("hidden");renderTimerSubjects();renderTimerModes();renderExamTimer();renderGeoFields();renderGeoWatch();}
 function fullscreenExamTimer(){
   const el=document.getElementById("exam-timer");
   const on=el.classList.toggle("timer-full");
@@ -8101,6 +8113,29 @@ function toggleExamTimer(){
   else{timerStart=Date.now();timerInt=setInterval(renderExamTimer,250);b.textContent="一時停止";}
   renderExamTimer();
 }
+
+const GEO_FIELDS=["地形","気候","農業","工業・エネルギー","都市・人口","交通・貿易","地域（アジア）","地域（ヨーロッパ）","地域（南北アメリカ）","地域（アフリカ・オセアニア）","地図・GIS","環境・災害"];
+let geoField=GEO_FIELDS[0],geoStart=null,geoElapsed=0,geoInt=null,geoRecords=[];
+function renderGeoFields(){
+  document.getElementById("geo-fields").innerHTML=GEO_FIELDS.map(f=>`<button type="button" onclick="setGeoField('${f}')" class="px-3 py-1.5 rounded-full text-sm font-bold ${f===geoField?'bg-emerald-500':'bg-slate-800'}">${f}</button>`).join("");
+}
+function setGeoField(f){geoField=f;resetGeoWatch();renderGeoFields();}
+function renderGeoWatch(){
+  const sec=geoElapsed+(geoStart?(Date.now()-geoStart)/1000:0);
+  document.getElementById("geo-clock").textContent=fmtTimer(sec);
+}
+function toggleGeoWatch(){
+  const b=document.getElementById("geo-toggle");
+  if(geoStart){geoElapsed+=(Date.now()-geoStart)/1000;geoStart=null;clearInterval(geoInt);b.textContent="再開";}
+  else{geoStart=Date.now();geoInt=setInterval(renderGeoWatch,250);b.textContent="一時停止";}
+  renderGeoWatch();
+}
+function recordGeoWatch(){
+  const sec=geoElapsed+(geoStart?(Date.now()-geoStart)/1000:0);
+  geoRecords.unshift(geoField+"　"+fmtTimer(sec));
+  document.getElementById("geo-records").innerHTML=geoRecords.map(r=>`<div class="rounded-xl bg-slate-800 px-4 py-2 font-bold">${r}</div>`).join("");
+}
+function resetGeoWatch(){geoStart=null;geoElapsed=0;clearInterval(geoInt);const b=document.getElementById("geo-toggle");if(b)b.textContent="開始";renderGeoWatch();}
 function resetExamTimer(){timerStart=null;timerElapsed=0;clearInterval(timerInt);document.getElementById("timer-toggle").textContent="開始";renderExamTimer();}
 </script>
 </body>
