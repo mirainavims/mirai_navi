@@ -8068,7 +8068,7 @@ function renderExamTimer(){
   const nextRow=EXAM_TIMER_DATA[timerSubject].find(r=>sec<r[2]*60);
   const nextSec=nextRow?nextRow[2]*60-sec:0;
   document.getElementById("timer-clock").textContent=timerMode==="remain"?fmtTimer(totalSec-sec):timerMode==="next"?fmtTimer(nextSec):timerMode==="both"?fmtTimer(sec)+" / "+fmtTimer(totalSec-sec):fmtTimer(sec);
-  document.getElementById("timer-clock").style.fontSize=timerMode==="both"?"clamp(56px,13vw,130px)":"clamp(96px,22vw,220px)";
+  if(!document.getElementById("exam-timer").classList.contains("timer-full"))document.getElementById("timer-clock").style.fontSize=timerMode==="both"?"clamp(56px,13vw,130px)":"clamp(96px,22vw,220px)";
   const rows=EXAM_TIMER_DATA[timerSubject];
   let nowIdx=rows.findIndex(r=>sec<r[2]*60);
   if(nowIdx<0)nowIdx=rows.length-1;
@@ -8083,7 +8083,17 @@ function renderExamTimer(){
 }
 function setTimerSubject(k){timerSubject=k;resetExamTimer();renderTimerSubjects();}
 function openExamTimer(){document.getElementById("exam-timer").classList.remove("hidden");renderTimerSubjects();renderTimerModes();renderExamTimer();}
-function fullscreenExamTimer(){const el=document.getElementById("exam-timer");if(el.requestFullscreen)el.requestFullscreen();}
+function fullscreenExamTimer(){
+  const el=document.getElementById("exam-timer");
+  const on=el.classList.toggle("timer-full");
+  document.getElementById("timer-list").style.display=on?"none":"";
+  document.getElementById("timer-subjects").style.display=on?"none":"";
+  document.getElementById("timer-modes").style.display=on?"none":"";
+  document.getElementById("timer-clock").style.fontSize=on?"clamp(140px,34vw,340px)":"";
+  if(on&&el.requestFullscreen){try{const r=el.requestFullscreen();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+  if(!on&&document.fullscreenElement&&document.exitFullscreen){try{document.exitFullscreen();}catch(e){}}
+  renderExamTimer();
+}
 function closeExamTimer(){document.getElementById("exam-timer").classList.add("hidden");}
 function toggleExamTimer(){
   const b=document.getElementById("timer-toggle");
