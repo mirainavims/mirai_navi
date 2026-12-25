@@ -8090,8 +8090,8 @@ function fullscreenExamTimer(){
   document.getElementById("timer-subjects").style.display=on?"none":"";
   document.getElementById("timer-modes").style.display=on?"none":"";
   document.getElementById("timer-clock").style.fontSize=on?"clamp(140px,34vw,340px)":"";
-  if(on&&el.requestFullscreen){try{const r=el.requestFullscreen();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
-  if(!on&&document.fullscreenElement&&document.exitFullscreen){try{document.exitFullscreen();}catch(e){}}
+  if(on){try{const req=el.requestFullscreen||el.webkitRequestFullscreen;if(req){const r=req.call(el);if(r&&r.catch)r.catch(()=>{});}}catch(e){}}
+  if(!on&&(document.fullscreenElement||document.webkitFullscreenElement)){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}
   renderExamTimer();
 }
 function closeExamTimer(){document.getElementById("exam-timer").classList.add("hidden");}
