@@ -9732,5 +9732,103 @@ async function loadInfoData() {
       </div>
     </div>
   </div>
+<!-- 開発者モード（本人ログイン時のみ） -->
+<style>
+#devmode-btn{position:fixed;right:14px;bottom:14px;z-index:90;background:#0b1220;color:#34d399;border:1px solid #134e4a;border-radius:10px;padding:10px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+#devmode{position:fixed;inset:0;z-index:120;background:#05080f;color:#d1fae5;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-y:auto;padding:20px}
+#devmode .win{max-width:920px;margin:0 auto;background:#0b1220;border:1px solid #1e293b;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#devmode .bar{display:flex;align-items:center;gap:8px;background:#111827;padding:12px 16px;border-bottom:1px solid #1e293b}
+#devmode .dot{width:12px;height:12px;border-radius:50%}
+#devmode .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:16px}
+#devmode .card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:14px}
+#devmode .num{font-size:34px;font-weight:700;color:#34d399;line-height:1.1}
+#devmode .lbl{font-size:11px;letter-spacing:.12em;color:#94a3b8;text-transform:uppercase}
+#devmode .sec{padding:0 16px 16px}
+#devmode h3{color:#7dd3fc;font-size:13px;letter-spacing:.1em;margin:8px 0 10px}
+#devmode .row{display:flex;align-items:center;gap:10px;font-size:13px;padding:3px 0}
+#devmode .barwrap{flex:1;background:#1e293b;border-radius:4px;height:14px;overflow:hidden}
+#devmode .fill{height:100%;background:linear-gradient(90deg,#059669,#34d399)}
+#devmode .close{margin-left:auto;background:#1e293b;color:#e2e8f0;border:0;border-radius:8px;padding:8px 14px;font-family:inherit;cursor:pointer}
+#devmode .dim{color:#64748b;font-size:12px}
+#devmode .prompt{color:#34d399}
+</style>
+<script>
+(function(){
+  // 訪問カウント（1セッション1回）。テーブル未作成でもアプリは止まらない
+  try{
+    if(!sessionStorage.getItem('mn_pv')){
+      sessionStorage.setItem('mn_pv','1');
+      fetch(SUPABASE_URL+'/rest/v1/page_views',{method:'POST',
+        headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+        body:'{}'}).catch(function(){});
+    }
+  }catch(e){}
+
+  var btn=document.createElement('button');
+  btn.id='devmode-btn'; btn.textContent='>_ dev'; btn.style.display='none';
+  btn.onclick=openDev;
+  document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(btn);});
+  setInterval(function(){
+    try{ btn.style.display=(typeof isInfoOwner==='function'&&isInfoOwner())?'':'none'; }catch(e){}
+  },1500);
+
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  async function openDev(){
+    var old=document.getElementById('devmode'); if(old)old.remove();
+    var el=document.createElement('div'); el.id='devmode';
+    var decks=[];
+    try{ Object.keys(SUBJECT_DECKS).forEach(function(k){
+      var name=(typeof SUBJECT_NAMES!=='undefined'&&SUBJECT_NAMES[k])||k;
+      decks.push({name:name,n:SUBJECT_DECKS[k][0].length});
+    }); }catch(e){}
+    var totalCards=decks.reduce(function(a,d){return a+d.n;},0);
+    var maxDeck=Math.max.apply(null,decks.map(function(d){return d.n;}).concat([1]));
+    el.innerHTML='<div class="win">'
+      +'<div class="bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>'
+      +'<span style="margin-left:8px;color:#94a3b8;font-size:13px">mirai-navi — developer console</span>'
+      +'<button class="close" onclick="document.getElementById(\'devmode\').remove()">✕ close</button></div>'
+      +'<div style="padding:16px 16px 0;font-size:13px"><span class="prompt">$</span> mirai-navi status --live <span class="dim" id="dev-clock"></span></div>'
+      +'<div class="grid">'
+      +'<div class="card"><div class="lbl">Total visits</div><div class="num" id="dev-total">…</div><div class="dim">計測開始以降の累計</div></div>'
+      +'<div class="card"><div class="lbl">Today</div><div class="num" id="dev-today">…</div><div class="dim">本日の訪問</div></div>'
+      +'<div class="card"><div class="lbl">Last 7 days</div><div class="num" id="dev-week">…</div><div class="dim">直近7日間</div></div>'
+      +'<div class="card"><div class="lbl">Cards</div><div class="num">'+totalCards.toLocaleString()+'</div><div class="dim">全科目カード総数</div></div>'
+      +'</div>'
+      +'<div class="sec"><h3>// DAILY VISITS</h3><div id="dev-days" class="dim">loading…</div></div>'
+      +'<div class="sec"><h3>// SUBJECT DATA</h3>'
+      + decks.map(function(d){return '<div class="row"><span style="width:130px">'+esc(d.name)+'</span><span class="barwrap"><span class="fill" style="display:block;width:'+Math.round(d.n/maxDeck*100)+'%"></span></span><span style="width:70px;text-align:right">'+d.n.toLocaleString()+'</span></div>';}).join('')
+      +'</div>'
+      +'<div class="sec dim">※ 2026年のアクセス数は解析が入っていなかったため遡って取得できません。表示は計測開始以降の分です。</div>'
+      +'</div>';
+    document.body.appendChild(el);
+    var clock=document.getElementById('dev-clock');
+    if(clock)clock.textContent=new Date().toLocaleString('ja-JP');
+    try{
+      var r=await fetch(SUPABASE_URL+'/rest/v1/page_views?select=day&order=day.desc&limit=20000',
+        {headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY}});
+      if(!r.ok)throw new Error(r.status);
+      var rows=await r.json();
+      var byDay={}; rows.forEach(function(x){byDay[x.day]=(byDay[x.day]||0)+1;});
+      var days=Object.keys(byDay).sort().reverse();
+      var today=new Date(); var tkey=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+      var week=0; for(var i=0;i<7;i++){var d=new Date(today);d.setDate(d.getDate()-i);
+        var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); week+=byDay[k]||0;}
+      document.getElementById('dev-total').textContent=rows.length.toLocaleString();
+      document.getElementById('dev-today').textContent=(byDay[tkey]||0).toLocaleString();
+      document.getElementById('dev-week').textContent=week.toLocaleString();
+      var max=Math.max.apply(null,days.slice(0,14).map(function(d){return byDay[d];}).concat([1]));
+      document.getElementById('dev-days').innerHTML=days.slice(0,14).map(function(d){
+        return '<div class="row"><span style="width:110px">'+d+'</span><span class="barwrap"><span class="fill" style="display:block;width:'+Math.round(byDay[d]/max*100)+'%"></span></span><span style="width:50px;text-align:right">'+byDay[d]+'</span></div>';
+      }).join('')||'<span class="dim">まだデータがありません</span>';
+    }catch(e){
+      document.getElementById('dev-total').textContent='—';
+      document.getElementById('dev-today').textContent='—';
+      document.getElementById('dev-week').textContent='—';
+      document.getElementById('dev-days').innerHTML='<span style="color:#fbbf24">カウンタ用テーブルがまだ作成されていません。SupabaseのSQL Editorで page_views テーブル作成SQLを実行すると、ここに数字が出ます。</span>';
+    }
+  }
+})();
+</script>
 </body>
 </html>
