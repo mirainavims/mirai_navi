@@ -9675,6 +9675,15 @@ async function loadInfoData() {
             </div>
           </div>
         </button>
+        <button type="button" onclick="openSangyoQuiz()" class="w-full text-left bg-white rounded-3xl border-2 border-emerald-100 hover:border-emerald-400 p-5 shadow-sm transition">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-500 text-white flex items-center justify-center"><i data-lucide="trophy" class="w-6 h-6"></i></div>
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900">産業統計クイズ</p>
+              <p class="text-xs text-slate-500">農林水産の統計判定・書いて提出して○×（全57問）</p>
+            </div>
+          </div>
+        </button>
         <button type="button" onclick="setSubject('civ')" class="w-full text-left bg-white rounded-3xl border-2 border-amber-100 hover:border-amber-400 p-5 shadow-sm transition">
           <div class="flex items-center gap-3.5">
             <div class="w-11 h-11 shrink-0 rounded-2xl bg-amber-600 text-white flex items-center justify-center"><i data-lucide="landmark" class="w-6 h-6"></i></div>
@@ -9828,6 +9837,195 @@ async function loadInfoData() {
       document.getElementById('dev-days').innerHTML='<span style="color:#fbbf24">カウンタ用テーブルがまだ作成されていません。SupabaseのSQL Editorで page_views テーブル作成SQLを実行すると、ここに数字が出ます。</span>';
     }
   }
+})();
+</script>
+<!-- 産業統計クイズ -->
+<style>
+#sangyo-quiz{position:fixed;inset:0;z-index:130;background:#f8fafc;overflow-y:auto;color:#0f172a}
+#sangyo-quiz .wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+#sangyo-quiz .card{background:#fff;border:2px solid #a7f3d0;border-radius:24px;padding:22px;box-shadow:0 10px 30px rgba(15,23,42,.08)}
+#sangyo-quiz h2{font-size:30px;font-weight:800;line-height:1.25}
+#sangyo-quiz .btn{display:block;width:100%;text-align:left;background:#fff;border:2px solid #d1fae5;border-radius:18px;padding:16px 18px;font-size:18px;font-weight:700;cursor:pointer}
+#sangyo-quiz .btn:hover{border-color:#059669}
+#sangyo-quiz .primary{background:#059669;color:#fff;border-color:#059669;text-align:center}
+#sangyo-quiz .ghost{text-align:center;color:#475569}
+#sangyo-quiz input{width:100%;box-sizing:border-box;font-size:24px;font-weight:700;padding:16px;border:3px solid #6ee7b7;border-radius:16px;background:#fff;color:#0f172a}
+#sangyo-quiz input:disabled{color:#64748b;border-color:#cbd5e1}
+#sangyo-quiz .clue{font-size:18px;line-height:1.8;background:#fff;border:2px dashed #6ee7b7;border-radius:16px;padding:16px;word-break:break-word}
+#sangyo-quiz .mark{font-size:110px;line-height:1;font-weight:900;text-align:center;animation:sqpop .35s ease-out}
+@keyframes sqpop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+#sangyo-quiz .miss{border:2px solid #fecdd3;border-radius:16px;padding:14px 16px;background:#fff}
+@media(max-width:640px){#sangyo-quiz h2{font-size:24px}#sangyo-quiz .clue{font-size:16px}#sangyo-quiz .mark{font-size:88px}}
+</style>
+<script>
+(function(){
+var SQ_Q=[{"id": "s1", "cat": "演習I 国名判定", "q": "米の生産1位（25.8%）で、輸出も1位（33.9%）の国は？", "clue": "生産：？25.8%／中国25.8%／バングラデシュ7.3%／？6.7%／？5.4%／タイ・ミャンマー・フィリピン・？・カンボジア（割合表示なし）｜輸出：？33.9%／タイ16.8%／？13.1%／？8.7%／アメリカ4.4%／中国・ミャンマー・？・ウルグアイ・パラグアイ（割合表示なし）", "a": "インド", "why": "中国と生産割合は並ぶが、輸出1位まで出てくるのがインド。中国は自給的で輸出上位に来ない。", "al": []}, {"id": "s2", "cat": "演習I 国名判定", "q": "米の生産4位（6.7%）の国は？", "clue": "生産：？25.8%／中国25.8%／バングラデシュ7.3%／？6.7%／？5.4%／タイ・ミャンマー・フィリピン・？・カンボジア（割合表示なし）", "a": "インドネシア", "why": "米はモンスーンアジアの大人口国中心。生産上位にインド・中国・バングラデシュと並ぶ4位はインドネシア。", "al": []}, {"id": "s3", "cat": "演習I 国名判定", "q": "米の生産5位（5.4%）で、輸出3位（13.1%）の国は？", "clue": "生産：？25.8%／中国25.8%／バングラデシュ7.3%／？6.7%／？5.4%／タイ・ミャンマー・フィリピン・？・カンボジア（割合表示なし）｜輸出：？33.9%／タイ16.8%／？13.1%／？8.7%／アメリカ4.4%／中国・ミャンマー・？・ウルグアイ・パラグアイ（割合表示なし）", "a": "ベトナム", "why": "生産5位でも輸出3位まで上がるのがベトナム。輸出用稲作の国として見る。", "al": []}, {"id": "s4", "cat": "演習I 国名判定", "q": "米の生産では割合表示なしの上位国に入り、輸出4位（8.7%）の国は？", "clue": "生産：？25.8%／中国25.8%／バングラデシュ7.3%／？6.7%／？5.4%／タイ・ミャンマー・フィリピン・？・カンボジア（割合表示なし）｜輸出：？33.9%／タイ16.8%／？13.1%／？8.7%／アメリカ4.4%／中国・ミャンマー・？・ウルグアイ・パラグアイ（割合表示なし）", "a": "パキスタン", "why": "米輸出4位8.7%はパキスタン。生産上位のアジア勢の中でも輸出に出る国。", "al": []}, {"id": "s5", "cat": "演習I 国名判定", "q": "米の輸出で割合表示なしの上位国に入る南米の国は？（ウルグアイ・パラグアイと並ぶ）", "clue": "輸出：？33.9%／タイ16.8%／？13.1%／？8.7%／アメリカ4.4%／中国・ミャンマー・？・ウルグアイ・パラグアイ（割合表示なし）", "a": "ブラジル", "why": "米輸出上位に南米から入るのはブラジル。大豆・トウモロコシでも繰り返し出る顔。", "al": []}, {"id": "s6", "cat": "演習I 国名判定", "q": "小麦の生産2位（13.8%）の国は？", "clue": "生産：中国17.1%／？13.8%／？11.5%／アメリカ6.2%／オーストラリア5.2%／フランス・？・？・トルコ・ウクライナ（割合表示なし）", "a": "インド", "why": "小麦生産は中国1位、次がインド。ただし輸出上位には来ない大人口国型。", "al": []}, {"id": "s7", "cat": "演習I 国名判定", "q": "小麦の生産3位（11.5%）で、輸出1位（15.9%）の国は？", "clue": "生産：中国17.1%／？13.8%／？11.5%／アメリカ6.2%／オーストラリア5.2%／フランス・？・？・トルコ・ウクライナ（割合表示なし）｜輸出：？15.9%／オーストラリア14.7%／？12.8%／アメリカ9.0%／ウクライナ8.1%／フランス・ルーマニア・カザフスタン・ポーランド・ドイツ（割合表示なし）", "a": "ロシア", "why": "生産3位から輸出1位に上がるのがロシア。欧米の大規模・商業的農業国型。", "al": []}, {"id": "s8", "cat": "演習I 国名判定", "q": "小麦の生産で割合表示なしの上位国に入り、輸出3位（12.8%）の国は？", "clue": "生産：中国17.1%／？13.8%／？11.5%／アメリカ6.2%／オーストラリア5.2%／フランス・？・？・トルコ・ウクライナ（割合表示なし）｜輸出：？15.9%／オーストラリア14.7%／？12.8%／アメリカ9.0%／ウクライナ8.1%／フランス・ルーマニア・カザフスタン・ポーランド・ドイツ（割合表示なし）", "a": "カナダ", "why": "小麦輸出3位12.8%はカナダ。オーストラリア・ロシアと並ぶ輸出国。", "al": []}, {"id": "s9", "cat": "演習I 国名判定", "q": "小麦の生産で割合表示なしの上位国に入る南アジアの国は？", "clue": "生産：中国17.1%／？13.8%／？11.5%／アメリカ6.2%／オーストラリア5.2%／フランス・？・？・トルコ・ウクライナ（割合表示なし）", "a": "パキスタン", "why": "小麦生産上位の南アジア勢はインドとパキスタン。", "al": []}, {"id": "s10", "cat": "演習I 国名判定", "q": "トウモロコシの生産3位（10.6%）で、輸出1位（28.3%）の国は？", "clue": "生産：アメリカ31.4%／中国23.3%／？10.6%／？3.3%｜輸出：？28.3%／アメリカ23.2%／ウクライナ13.3%／？11.9%", "a": "ブラジル", "why": "生産3位から輸出1位。南北アメリカ中心で、ブラジルが輸出の顔。", "al": []}, {"id": "s11", "cat": "演習I 国名判定", "q": "トウモロコシの生産4位（3.3%）で、輸出4位（11.9%）の国は？", "clue": "生産：アメリカ31.4%／中国23.3%／ブラジル10.6%／？3.3%｜輸出：ブラジル28.3%／アメリカ23.2%／ウクライナ13.3%／？11.9%", "a": "アルゼンチン", "why": "トウモロコシ・大豆でブラジルと並ぶ南米の輸出国はアルゼンチン。", "al": []}, {"id": "s12", "cat": "演習I 国名判定", "q": "大豆の生産1位（41.0%）で、輸出1位（58.7%）の国は？", "clue": "生産：？41.0%／アメリカ30.5%／？6.7%／中国（割合表示なし）｜輸出：？58.7%／アメリカ28.1%／パラグアイ・？（割合表示なし）", "a": "ブラジル", "why": "大豆はブラジルが生産・輸出とも圧倒的。輸出は約6割。", "al": []}, {"id": "s13", "cat": "演習I 国名判定", "q": "大豆の生産3位（6.7%）の国は？", "clue": "生産：ブラジル41.0%／アメリカ30.5%／？6.7%／中国（割合表示なし）", "a": "アルゼンチン", "why": "大豆生産3位はアルゼンチン。輸入量1位の中国と取り違えない。", "al": []}, {"id": "s14", "cat": "演習I 国名判定", "q": "大豆の輸出で割合表示なしの上位国に入る北米の国は？", "clue": "輸出：ブラジル58.7%／アメリカ28.1%／パラグアイ・？（割合表示なし）", "a": "カナダ", "why": "大豆輸出上位に北米から入るのはカナダ。", "al": []}, {"id": "s15", "cat": "演習I 国名判定", "q": "原木の生産2位の国は？（アメリカ・中国・ブラジル・ロシア・インドネシア・エチオピアと並ぶ）", "clue": "原木生産の上位：アメリカ／？／中国／ブラジル／ロシア／インドネシア／エチオピア", "a": "インド", "why": "国土・人口の大きい国中心。アメリカに次ぐ2位はインド（薪炭材割合が高い）。", "al": []}, {"id": "s16", "cat": "演習I 国名判定", "q": "原木の生産4位の国は？（アメリカ・インド・中国に次ぐ）", "clue": "原木生産の上位：アメリカ／インド／中国／？／ロシア／インドネシア／エチオピア", "a": "ブラジル", "why": "原木生産4位はブラジル。森林面積の大きい国として出る。", "al": []}, {"id": "s17", "cat": "演習I 国名判定", "q": "原木の生産5位の国は？（用材割合94.0%・針葉樹割合77.5%）", "clue": "原木生産の上位：アメリカ／インド／中国／ブラジル／？／インドネシア／エチオピア", "a": "ロシア", "why": "用材・針葉樹の割合が高い冷帯の森林国はロシア。", "al": []}, {"id": "s18", "cat": "演習I 国名判定", "q": "原木の生産6位の国は？（用材割合74.1%・針葉樹割合0.2%）", "clue": "原木生産の上位：アメリカ／インド／中国／ブラジル／ロシア／？／エチオピア", "a": "インドネシア", "why": "熱帯で針葉樹割合がほぼ0、用材割合が高いのはインドネシア。", "al": []}, {"id": "s19", "cat": "演習I 国名判定", "q": "木材（原木・製材）の輸出1位（11.6%）の国は？", "clue": "輸出：？11.6%／ニュージーランド9.6%／ロシア・ドイツ・スウェーデン・アメリカ・フィンランド（割合表示なし）｜輸入：中国27.9%／アメリカ11.1%ほか", "a": "カナダ", "why": "木材輸出1位はカナダ。冷帯〜温帯の先進国中心。", "al": []}, {"id": "s20", "cat": "演習I 国名判定", "q": "木材（原木・製材）の輸出3位の国は？（カナダ・ニュージーランドに次ぐ）", "clue": "輸出：カナダ11.6%／ニュージーランド9.6%／？／ドイツ／スウェーデン／アメリカ／フィンランド", "a": "ロシア", "why": "木材輸出3位はロシア。原木生産でも用材割合の高さで出る。", "al": []}, {"id": "s21", "cat": "演習I 国名判定", "q": "木材（原木・製材）の輸出7位の国は？（北欧の国）", "clue": "輸出：カナダ／ニュージーランド／ロシア／ドイツ／スウェーデン／アメリカ／？", "a": "フィンランド", "why": "木材輸出上位の北欧勢はスウェーデンとフィンランド。最後はフィンランド。", "al": []}, {"id": "s22", "cat": "演習I 国名判定", "q": "漁獲量2位（8.5%）で、養殖業収穫量2位（11.3%）の国は？", "clue": "漁獲量：中国14.6%／？8.5%／？6.7%／？5.9%／アメリカ4.5%／？3.8%（変動大）／？3.7%／日本3.2%｜養殖：中国57.5%／？11.3%／？8.3%／？4.0%ほか", "a": "インドネシア", "why": "漁獲・養殖とも中国に次ぐ2位はインドネシア。発展途上国中心の養殖の顔。", "al": []}, {"id": "s23", "cat": "演習I 国名判定", "q": "漁獲量3位（6.7%）で、養殖業収穫量3位（8.3%）の国は？", "clue": "漁獲量：中国14.6%／インドネシア8.5%／？6.7%／ロシア5.9%ほか｜養殖：中国57.5%／インドネシア11.3%／？8.3%／ベトナム4.0%ほか", "a": "インド", "why": "漁獲・養殖とも3位はインド。水産物輸出上位にも入る。", "al": []}, {"id": "s24", "cat": "演習I 国名判定", "q": "漁獲量4位（5.9%）の国は？", "clue": "漁獲量：中国14.6%／インドネシア8.5%／インド6.7%／？5.9%／アメリカ4.5%／ペルー3.8%／ベトナム3.7%／日本3.2%", "a": "ロシア", "why": "漁獲量4位はロシア。", "al": []}, {"id": "s25", "cat": "演習I 国名判定", "q": "漁獲量6位（3.8%・変動大）の国は？", "clue": "漁獲量：中国14.6%／インドネシア8.5%／インド6.7%／ロシア5.9%／アメリカ4.5%／？3.8%（変動大）／ベトナム3.7%／日本3.2%", "a": "ペルー", "why": "変動大と書かれる漁獲国はペルー。アンチョビー漁の変動で覚える。", "al": []}, {"id": "s26", "cat": "演習I 国名判定", "q": "漁獲量7位（3.7%）で、養殖業収穫量4位（4.0%）の国は？", "clue": "漁獲量：…アメリカ4.5%／ペルー3.8%／？3.7%／日本3.2%｜養殖：中国57.5%／インドネシア11.3%／インド8.3%／？4.0%／バングラデシュ2.1%ほか", "a": "ベトナム", "why": "漁獲7位・養殖4位はベトナム。水産物輸出3位にも入る。", "al": []}, {"id": "s27", "cat": "演習I 国名判定", "q": "水産物の輸出3位の国は？（中国10.8%・ノルウェー8.7%に次ぐ）", "clue": "水産物輸出：中国10.8%／ノルウェー8.7%／？／エクアドル／チリ／インド／オランダ／スペイン", "a": "ベトナム", "why": "水産物輸出3位はベトナム。養殖の伸びとセットで出る。", "al": []}, {"id": "s28", "cat": "演習I 国名判定", "q": "水産物の輸出6位の国は？（中国・ノルウェー・ベトナム・エクアドル・チリに次ぐ）", "clue": "水産物輸出：中国／ノルウェー／ベトナム／エクアドル／チリ／？／オランダ／スペイン", "a": "インド", "why": "水産物輸出6位はインド。", "al": []}, {"id": "s29", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜ドイツ24.6%／ポーランド20.0%／ロシア13.4%／世界計1,268万t", "a": "ライ麦", "why": "冷涼国中心（ドイツ・ポーランド・ロシア）はライ麦。", "al": []}, {"id": "s30", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜ナイジェリア18.8%／コンゴ民主・タイ（割合表示なし）／世界計33,368万t", "a": "キャッサバ", "why": "熱帯国中心でナイジェリア1位はキャッサバ。世界計の大きさも手がかり。", "al": []}, {"id": "s31", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜中国22.7%／インド22.4%／ブラジル11.8%／世界計2,470万t", "a": "綿花", "why": "中国・インドが並ぶ温帯地域中心は綿花。加工でインドが上がる点も注意。", "al": ["綿"]}, {"id": "s32", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜タイ31.9%／インドネシア18.0%／コートジボワール（割合表示なし）／世界計14,757千t", "a": "天然ゴム", "why": "東南アジア中心（タイ・インドネシア）は天然ゴム。", "al": []}, {"id": "s33", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜コートジボワール42.5%／ガーナ11.7%／インドネシア（割合表示なし）／世界計5,600千t", "a": "カカオ豆", "why": "ギニア湾岸中心（コートジボワール・ガーナ）はカカオ豆。", "al": []}, {"id": "s34", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜バングラデシュ50.9%／インド43.8%／カンボジア（割合表示なし）／世界計3,694千t", "a": "ジュート", "why": "ガンジスデルタのバングラデシュ・インド2強はジュート。", "al": []}, {"id": "s35", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜ブラジル38.6%／インド24.2%／中国（割合表示なし）／世界計202,580万t", "a": "サトウキビ", "why": "熱帯国中心でブラジル・インド上位、世界計が巨大なのはサトウキビ。", "al": []}, {"id": "s36", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜ブラジル30.8%／ベトナム17.7%／インドネシア6.9%／世界計11,064千t", "a": "コーヒー豆", "why": "中南米と東南アジア中心（ブラジル・ベトナム）はコーヒー豆。", "al": []}, {"id": "s37", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜中国49.7%／インド19.7%／ケニア8.0%／世界計32,183千t", "a": "茶", "why": "中国＋旧イギリス領中心（インド・ケニア）は茶。", "al": ["お茶"]}, {"id": "s38", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜インド26.3%／中国・インドネシア（割合表示なし）／世界計13,928万t", "a": "バナナ", "why": "熱帯国中心でインド1位はバナナ。輸出用はエクアドル等が中心で生産とずれる。", "al": []}, {"id": "s39", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜スペイン25.1%／イタリア11.8%／トルコ（割合表示なし）／世界計20,296千t", "a": "オリーブ", "why": "地中海沿岸（スペイン・イタリア・トルコ）はオリーブ。", "al": []}, {"id": "s40", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜中国18.6%／イタリア9.2%／フランス8.6%／世界計7,249万t", "a": "ブドウ", "why": "地中海性気候のイタリア・フランスに中国1位が重なるのはブドウ。", "al": ["葡萄"]}, {"id": "s41", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜インドネシア59.2%／マレーシア23.3%／タイ（割合表示なし）／世界計7,957万t", "a": "パーム油", "why": "東南アジア輸出中心でインドネシア約6割はパーム油。", "al": []}, {"id": "s42", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜フィリピン38.8%／インドネシア20.7%／インド（割合表示なし）／世界計3,123千t", "a": "コプラ油", "why": "東南アジア中心でフィリピン1位はコプラ油（ココヤシ）。", "al": []}, {"id": "s43", "cat": "演習II 品目判定", "q": "この生産上位国の表は、どの品目？", "clue": "候補：オリーブ／カカオ豆／キャッサバ／コーヒー豆／コプラ油／サトウキビ／ジュート／茶／天然ゴム／ナツメヤシ／パーム油／バナナ／ブドウ／綿花／ライ麦｜エジプト19.3%／サウジアラビア17.0%／アルジェリア13.7%／世界計9,661千t", "a": "ナツメヤシ", "why": "乾燥地域（エジプト・サウジアラビア・アルジェリア）はナツメヤシ。", "al": []}, {"id": "s44", "cat": "演習II 畜産判定", "q": "この飼育頭数の表は、どの家畜？", "clue": "候補：牛の飼育頭数／羊の飼育頭数／豚の飼育頭数｜ブラジル15.1%／インド12.3%／アメリカ・中国（割合表示なし）／世界計157,577万頭", "a": "牛の飼育頭数", "why": "ブラジル・インド上位で世界計が最大級なのは牛。インドは頭数多くても牛肉生産・輸出は別。", "al": ["牛", "牛の頭数"]}, {"id": "s45", "cat": "演習II 畜産判定", "q": "この飼育頭数の表は、どの家畜？", "clue": "候補：牛の飼育頭数／羊の飼育頭数／豚の飼育頭数｜中国14.6%／インド5.8%／オーストラリア・イラン（割合表示なし）／世界計132,383万頭", "a": "羊の飼育頭数", "why": "中国・インドにオーストラリアが並ぶのは羊。羊毛のオーストラリア・ニュージーランドとつなげる。", "al": ["羊", "羊の頭数"]}, {"id": "s46", "cat": "演習II 畜産判定", "q": "この飼育頭数の表は、どの家畜？", "clue": "候補：牛の飼育頭数／羊の飼育頭数／豚の飼育頭数｜中国45.0%／アメリカ7.9%／ブラジル・スペイン（割合表示なし）／世界計96,452万頭", "a": "豚の飼育頭数", "why": "中国が45%と圧倒的なのは豚。豚肉生産も中国1位。", "al": ["豚", "豚の頭数"]}, {"id": "s47", "cat": "演習II 畜産判定", "q": "この生産量上位国の表は、どの畜産物？", "clue": "候補：牛肉／牛乳／豚肉／羊毛（脂付）｜中国／アメリカ／ブラジル／スペイン", "a": "豚肉", "why": "中国1位は豚肉。飼育頭数で中国45%だった豚とセット。", "al": []}, {"id": "s48", "cat": "演習II 畜産判定", "q": "この生産量上位国の表は、どの畜産物？", "clue": "候補：牛肉／牛乳／豚肉／羊毛（脂付）｜アメリカ／ブラジル／中国／アルゼンチン", "a": "牛肉", "why": "アメリカ・ブラジル・アルゼンチンの新大陸中心は牛肉。", "al": []}, {"id": "s49", "cat": "演習II 畜産判定", "q": "この生産量上位国の表は、どの畜産物？", "clue": "候補：牛肉／牛乳／豚肉／羊毛（脂付）｜インド／アメリカ／中国／ブラジル", "a": "牛乳", "why": "インド1位は牛乳。白い革命と結びつける。", "al": []}, {"id": "s50", "cat": "演習II 畜産判定", "q": "この生産量上位国の表は、どの畜産物？", "clue": "候補：牛肉／牛乳／豚肉／羊毛（脂付）｜中国／オーストラリア／ニュージーランド／トルコ", "a": "羊毛（脂付）", "why": "オーストラリア・ニュージーランドが並ぶのは羊毛。", "al": ["羊毛"]}, {"id": "s51", "cat": "演習II 原産地判定", "q": "米の主な原産地（栽培起源地）は？", "clue": "候補：①アマゾン流域／②アンデス高地／③エチオピア高原／④華南〜インド／⑤西アジア（地中海東部）／⑥ニューギニア島／⑦メキシコ", "a": "華南〜インド", "why": "米の主な原産地は華南〜インド。", "al": ["華南インド", "華南", "華南からインド"]}, {"id": "s52", "cat": "演習II 原産地判定", "q": "小麦の主な原産地（栽培起源地）は？", "clue": "候補：①アマゾン流域／②アンデス高地／③エチオピア高原／④華南〜インド／⑤西アジア（地中海東部）／⑥ニューギニア島／⑦メキシコ", "a": "西アジア（地中海東部）", "why": "小麦の主な原産地は西アジア（地中海東部）。", "al": ["西アジア", "地中海東部"]}, {"id": "s53", "cat": "演習II 原産地判定", "q": "トウモロコシの主な原産地（栽培起源地）は？", "clue": "候補：①アマゾン流域／②アンデス高地／③エチオピア高原／④華南〜インド／⑤西アジア（地中海東部）／⑥ニューギニア島／⑦メキシコ", "a": "メキシコ", "why": "トウモロコシの主な原産地はメキシコ。", "al": []}, {"id": "s54", "cat": "演習II 原産地判定", "q": "ジャガイモの主な原産地（栽培起源地）は？", "clue": "候補：①アマゾン流域／②アンデス高地／③エチオピア高原／④華南〜インド／⑤西アジア（地中海東部）／⑥ニューギニア島／⑦メキシコ", "a": "アンデス高地", "why": "ジャガイモの主な原産地はアンデス高地。", "al": ["アンデス"]}, {"id": "s55", "cat": "演習II 原産地判定", "q": "天然ゴムの主な原産地（栽培起源地）は？", "clue": "候補：①アマゾン流域／②アンデス高地／③エチオピア高原／④華南〜インド／⑤西アジア（地中海東部）／⑥ニューギニア島／⑦メキシコ", "a": "アマゾン流域", "why": "天然ゴムの主な原産地はアマゾン流域。生産中心の東南アジアと取り違えない。", "al": ["アマゾン"]}, {"id": "s56", "cat": "演習II 原産地判定", "q": "コーヒー豆の主な原産地（栽培起源地）は？", "clue": "候補：①アマゾン流域／②アンデス高地／③エチオピア高原／④華南〜インド／⑤西アジア（地中海東部）／⑥ニューギニア島／⑦メキシコ", "a": "エチオピア高原", "why": "コーヒー豆の主な原産地はエチオピア高原。生産1位ブラジルと取り違えない。", "al": ["エチオピア"]}, {"id": "s57", "cat": "演習II 原産地判定", "q": "サトウキビの主な原産地（栽培起源地）は？", "clue": "候補：①アマゾン流域／②アンデス高地／③エチオピア高原／④華南〜インド／⑤西アジア（地中海東部）／⑥ニューギニア島／⑦メキシコ", "a": "ニューギニア島", "why": "サトウキビの主な原産地はニューギニア島。", "al": ["ニューギニア"]}];
+var SQ_KEY='mirai_sangyo_quiz_v1';
+var sq={order:[],idx:0,results:{},submitted:false,cat:'全部'};
+function sqLoad(){try{return JSON.parse(localStorage.getItem(SQ_KEY)||'{}')}catch(e){return{}}}
+function sqSave(patch){var s=sqLoad();Object.keys(patch).forEach(function(k){s[k]=patch[k]});try{localStorage.setItem(SQ_KEY,JSON.stringify(s))}catch(e){}return s}
+function sqEsc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sqNorm(s){
+  s=String(s||'').trim();
+  s=s.replace(/[ぁ-ん]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+0x60)});
+  s=s.replace(/[\s　・･ー\-―〜~（）()]/g,'');
+  var map={'米国':'アメリカ','アメリカ合衆国':'アメリカ','コンゴ民主共和国':'コンゴ民主','お茶':'茶','綿':'綿花','葡萄':'ブドウ','牛':'牛ノ飼育頭数','牛ノ頭数':'牛ノ飼育頭数','羊':'羊ノ飼育頭数','羊ノ頭数':'羊ノ飼育頭数','豚':'豚ノ飼育頭数','豚ノ頭数':'豚ノ飼育頭数','羊毛':'羊毛脂付','華南インド':'華南インド','華南':'華南インド','西アジア':'西アジア地中海東部','地中海東部':'西アジア地中海東部','アンデス':'アンデス高地','アマゾン':'アマゾン流域','エチオピア':'エチオピア高原','ニューギニア':'ニューギニア島'};
+  return map[s]||s;
+}
+function sqCorrect(q,input){
+  var n=sqNorm(input); if(!n)return false;
+  var cands=[q.a].concat(q.al||[]);
+  return cands.some(function(c){return sqNorm(c)===n});
+}
+function sqEl(){
+  var el=document.getElementById('sangyo-quiz');
+  if(!el){el=document.createElement('div');el.id='sangyo-quiz';el.className='hidden';document.body.appendChild(el)}
+  return el;
+}
+window.openSangyoQuiz=function(){
+  if(typeof isGoogleLoggedIn==='function'&&!isGoogleLoggedIn()){
+    if(typeof showToast==='function')showToast('この科目はGoogleログインが必要です（ゲストで使えるのは古文単語だけです）');
+    var sm=document.getElementById('subject-modal'); if(sm)sm.classList.add('hidden');
+    document.body.style.overflow='';
+    if(typeof syncUserUI==='function')syncUserUI();
+    var am=document.getElementById('account-modal'); if(am)am.classList.remove('hidden');
+    return;
+  }
+  var sm2=document.getElementById('subject-modal'); if(sm2)sm2.classList.add('hidden');
+  document.body.style.overflow='hidden';
+  sqEl().classList.remove('hidden');
+  sqStart();
+};
+window.closeSangyoQuiz=function(){
+  sqEl().classList.add('hidden');
+  document.body.style.overflow='';
+  if(typeof openSubjectChooser==='function')openSubjectChooser();
+};
+function sqCats(){
+  var cats=['全部'];SQ_Q.forEach(function(q){if(cats.indexOf(q.cat)<0)cats.push(q.cat)});return cats;
+}
+function sqStart(){
+  var saved=sqLoad();
+  var miss=(saved.missIds||[]).filter(function(id){return SQ_Q.some(function(q){return q.id===id})});
+  var html='<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px">'
+    +'<div><div style="color:#059669;font-weight:800;letter-spacing:.08em">QUIZ SHOW</div><h2>産業統計クイズ</h2>'
+    +'<p style="color:#475569;margin-top:6px">農林水産の統計表を見て、答えを書いて提出。大きな○×で判定します。全'+SQ_Q.length+'問。</p></div>'
+    +'<button class="btn ghost" style="width:auto" onclick="closeSangyoQuiz()">科目選択へ戻る</button></div>';
+  if(saved.lastScore)html+='<p style="margin:14px 0;font-weight:700">前回：'+sqEsc(saved.lastScore)+'</p>';
+  if(saved.session&&saved.session.order&&saved.session.idx<saved.session.order.length){
+    html+='<button class="btn primary" style="margin:14px 0" onclick="sqResume()">つづきから（'+(saved.session.idx+1)+'問目／全'+saved.session.order.length+'問）</button>';
+  }
+  html+='<label style="display:flex;gap:10px;align-items:center;font-size:18px;font-weight:700;margin:16px 0"><input type="checkbox" id="sq-shuffle" checked style="width:24px;height:24px"> 出題順をシャッフルする</label>';
+  html+='<div style="display:grid;gap:12px">';
+  sqCats().forEach(function(c){
+    var n=c==='全部'?SQ_Q.length:SQ_Q.filter(function(q){return q.cat===c}).length;
+    html+='<button class="btn" onclick="sqBegin(\''+c+'\')">'+sqEsc(c)+'（'+n+'問）</button>';
+  });
+  if(miss.length)html+='<button class="btn" style="border-color:#fda4af" onclick="sqBeginMiss()">間違えた問題だけ再挑戦（'+miss.length+'問）</button>';
+  html+='</div></div>';
+  sqEl().innerHTML=html;
+}
+window.sqResume=function(){
+  var s=sqLoad().session; if(!s)return sqStart();
+  sq.order=s.order;sq.idx=s.idx;sq.results=s.results||{};sq.cat=s.cat||'全部';sq.submitted=false;sqRender();
+};
+window.sqBegin=function(cat){
+  var pool=SQ_Q.filter(function(q){return cat==='全部'||q.cat===cat});
+  sqBeginPool(pool,cat);
+};
+window.sqBeginMiss=function(){
+  var miss=sqLoad().missIds||[];
+  sqBeginPool(SQ_Q.filter(function(q){return miss.indexOf(q.id)>=0}),'間違えた問題だけ');
+};
+function sqBeginPool(pool,cat){
+  var sh=document.getElementById('sq-shuffle');
+  var arr=pool.slice();
+  if(!sh||sh.checked){for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t}}
+  sq.order=arr.map(function(q){return q.id});sq.idx=0;sq.results={};sq.cat=cat;sq.submitted=false;
+  sqSave({session:{order:sq.order,idx:0,results:{},cat:cat}});
+  sqRender();
+}
+function sqQ(id){return SQ_Q.filter(function(q){return q.id===id})[0]}
+function sqRender(){
+  if(sq.idx>=sq.order.length)return sqResult();
+  var q=sqQ(sq.order[sq.idx]);sq.submitted=false;
+  var done=Object.keys(sq.results).length;
+  var correct=Object.keys(sq.results).filter(function(k){return sq.results[k].ok}).length;
+  sqEl().innerHTML='<div class="wrap">'
+    +'<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><strong style="color:#059669">'+sqEsc(q.cat)+'</strong>'
+    +'<span style="color:#475569;font-weight:700">第'+(sq.idx+1)+'問／全'+sq.order.length+'問　正解 '+correct+'／'+done+'</span>'
+    +'<button class="btn ghost" style="width:auto;padding:10px 14px" onclick="sqQuit()">やめる</button></div>'
+    +'<div style="height:12px;border:2px solid #a7f3d0;border-radius:999px;margin:14px 0;overflow:hidden"><div style="height:100%;width:'+Math.round(sq.idx/sq.order.length*100)+'%;background:#059669"></div></div>'
+    +'<div class="card"><h2>'+sqEsc(q.q)+'</h2><div class="clue" style="margin:18px 0">'+sqEsc(q.clue)+'</div>'
+    +'<label style="font-weight:800">答えを書いてください</label>'
+    +'<input id="sq-answer" autocomplete="off" placeholder="ここに入力" style="margin:10px 0 14px" onkeydown="if(event.key===\'Enter\')sqSubmit()">'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><button id="sq-submit" class="btn primary" onclick="sqSubmit()">提出する</button>'
+    +'<button id="sq-dunno" class="btn ghost" onclick="sqSubmit(true)">覚えてない</button></div>'
+    +'<div id="sq-judge"></div></div></div>';
+  var inp=document.getElementById('sq-answer'); if(inp)inp.focus();
+}
+window.sqQuit=function(){sqStart()};
+window.sqSubmit=function(dunno){
+  if(sq.submitted)return;
+  var q=sqQ(sq.order[sq.idx]);
+  var inp=document.getElementById('sq-answer');
+  var val=dunno?'':(inp?inp.value.trim():'');
+  if(!dunno&&!val){if(inp)inp.focus();return}
+  sq.submitted=true;
+  var ok=!dunno&&sqCorrect(q,val);
+  sq.results[q.id]={ok:ok,input:val};
+  sqSave({session:{order:sq.order,idx:sq.idx,results:sq.results,cat:sq.cat}});
+  if(inp)inp.disabled=true;
+  ['sq-submit','sq-dunno'].forEach(function(id){var b=document.getElementById(id);if(b)b.disabled=true});
+  var last=sq.idx+1>=sq.order.length;
+  document.getElementById('sq-judge').innerHTML=
+    '<div class="mark" style="color:'+(ok?'#059669':'#e11d48')+'">'+(ok?'○':'×')+'</div>'
+    +'<p style="text-align:center;font-size:24px;font-weight:800">'+(ok?'正解！':'正解は「'+sqEsc(q.a)+'」')+'</p>'
+    +(ok?'':'<p style="text-align:center;color:#475569">あなたの答え：'+sqEsc(val||'覚えてない')+'</p>')
+    +'<p style="font-size:18px;line-height:1.8;margin:14px 0">'+sqEsc(q.why)+'</p>'
+    +'<button class="btn primary" onclick="sqNext()">'+(last?'結果を見る':'次の問題へ')+'</button>';
+};
+window.sqNext=function(){
+  sq.idx++;
+  sqSave({session:{order:sq.order,idx:sq.idx,results:sq.results,cat:sq.cat}});
+  sqRender();
+};
+function sqResult(){
+  var ids=sq.order;
+  var correct=ids.filter(function(id){return sq.results[id]&&sq.results[id].ok}).length;
+  var misses=ids.filter(function(id){return !(sq.results[id]&&sq.results[id].ok)});
+  var saved=sqLoad();
+  var missSet={};
+  (saved.missIds||[]).forEach(function(id){missSet[id]=true});
+  ids.forEach(function(id){if(sq.results[id]&&sq.results[id].ok)delete missSet[id];else missSet[id]=true});
+  sqSave({missIds:Object.keys(missSet),lastScore:correct+'／'+ids.length+'問正解（'+sq.cat+'）',session:null});
+  var html='<div class="wrap"><div class="card" style="text-align:center">'
+    +'<div style="color:#059669;font-weight:800;letter-spacing:.08em">RESULT</div>'
+    +'<h2 style="font-size:42px;margin:10px 0">'+correct+'／'+ids.length+'問正解</h2>'
+    +'<p style="color:#475569">'+sqEsc(sq.cat)+'</p></div>';
+  if(misses.length){
+    html+='<h2 style="margin:24px 0 12px">間違えた問題（'+misses.length+'問）</h2><div style="display:grid;gap:12px">';
+    misses.forEach(function(id){var q=sqQ(id);var r=sq.results[id]||{};
+      html+='<div class="miss"><strong>'+sqEsc(q.q)+'</strong><div style="color:#475569;margin:8px 0">'+sqEsc(q.clue)+'</div>'
+        +'<div>あなたの答え：'+sqEsc(r.input||'覚えてない')+'</div>'
+        +'<div style="font-weight:800;color:#e11d48">正解：'+sqEsc(q.a)+'</div>'
+        +'<div style="line-height:1.7;margin-top:6px">'+sqEsc(q.why)+'</div></div>';
+    });
+    html+='</div><button class="btn primary" style="margin:18px 0" onclick="sqRetryMisses()">間違えた問題だけ再挑戦（'+misses.length+'問）</button>';
+  }else{
+    html+='<p style="font-size:22px;font-weight:800;text-align:center;margin:24px 0">全問正解！</p>';
+  }
+  html+='<div style="display:grid;gap:12px"><button class="btn" onclick="sqStart()">もう一度えらぶ</button>'
+    +'<button class="btn ghost" onclick="closeSangyoQuiz()">科目選択へ戻る</button></div></div>';
+  sqEl().innerHTML=html;
+  window._sqLastMisses=misses;
+}
+window.sqRetryMisses=function(){
+  var miss=window._sqLastMisses||[];
+  sq.order=miss.slice();sq.idx=0;sq.results={};sq.cat='間違えた問題だけ';sq.submitted=false;
+  sqSave({session:{order:sq.order,idx:0,results:{},cat:sq.cat}});
+  sqRender();
+};
 })();
 </script>
 </body>
